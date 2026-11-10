@@ -5,8 +5,7 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPlainTextEdit
 )
 from qfluentwidgets import BodyLabel, CaptionLabel, ComboBox, PushButton, SubtitleLabel
-from PySide6.QtCore import Qt, Slot
-from PySide6.QtGui import QTextCursor, QColor, QTextCharFormat, QFont
+from PySide6.QtGui import QTextCursor, QFont
 import logging
 
 

@@ -1,13 +1,13 @@
+"""Settings dialog mixin: notifications."""
+
 from typing import TYPE_CHECKING
 
-"""Settings dialog mixin: notifications."""
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QFormLayout,
     QFrame,
     QGroupBox,
-    QLabel,
     QLineEdit,
     QMessageBox,
     QVBoxLayout,

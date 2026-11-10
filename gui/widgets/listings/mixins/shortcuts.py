@@ -1,18 +1,13 @@
-"""Mixin module: shortcuts."""
-
 # gui/listings_widget.py
 """All listings browser widget - Shows all scraped items"""
 
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QTableWidget, QTableWidgetItem, QHeaderView, QComboBox,
-    QLineEdit, QMessageBox, QMenu, QCheckBox
+    QMessageBox
 )
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QShortcut, QKeySequence
-from typing import Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
-from ....link_utils import open_external_url
 
 
 if TYPE_CHECKING:

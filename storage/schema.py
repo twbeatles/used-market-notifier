@@ -1,6 +1,7 @@
+"""SchemaMixin for DatabaseManager."""
+
 from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-"""SchemaMixin for DatabaseManager."""
 
 from .common import *
 

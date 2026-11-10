@@ -1,6 +1,7 @@
+"""MetadataEnrichmentMixin for MonitorEngine."""
+
 from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-"""MetadataEnrichmentMixin for MonitorEngine."""
 
 from .common import *
 

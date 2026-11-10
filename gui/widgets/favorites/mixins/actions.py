@@ -1,17 +1,13 @@
-from typing import TYPE_CHECKING
-"""Mixin module: actions."""
-
-# gui/favorites_widget.py
 """Favorites management widget"""
 
+from typing import TYPE_CHECKING
+
+# gui/favorites_widget.py
+
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QTableWidget, QTableWidgetItem,
-    QHeaderView, QPushButton, QLabel, QMessageBox, QMenu, QDialog,
-    QFormLayout, QLineEdit, QSpinBox, QTextEdit, QFrame
+    QMessageBox, QMenu, QDialog
 )
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QAction, QColor, QFont
-from db import DatabaseManager
+from PySide6.QtCore import Qt
 from ....link_utils import open_external_url
 from ..edit_dialog import FavoritesEditDialog
 

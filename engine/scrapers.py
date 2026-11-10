@@ -1,6 +1,7 @@
+"""ScraperLifecycleMixin for MonitorEngine."""
+
 from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-"""ScraperLifecycleMixin for MonitorEngine."""
 
 from .common import *
 

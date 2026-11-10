@@ -3,7 +3,6 @@
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
-    QLabel,
     QTabWidget,
     QVBoxLayout,
 )

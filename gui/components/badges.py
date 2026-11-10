@@ -4,14 +4,8 @@ Reusable modern UI components with animations and effects.
 """
 
 from PySide6.QtWidgets import (
-    QFrame, QPushButton, QLabel, QWidget,
-    QVBoxLayout, QHBoxLayout, QGraphicsDropShadowEffect
+    QLabel
 )
-from PySide6.QtCore import (
-    Qt, QPropertyAnimation, QEasingCurve, 
-    QTimer
-)
-from PySide6.QtGui import QColor, QFont
 
 class PlatformBadge(QLabel):
     """

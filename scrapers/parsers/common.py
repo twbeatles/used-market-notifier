@@ -6,11 +6,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from html.parser import HTMLParser
-from typing import Any, Iterable
-from urllib.parse import parse_qs, urlsplit, urlunsplit
+from typing import Any, Iterable  # noqa: F401 # hub re-export (metadata)
+from urllib.parse import parse_qs, urlsplit, urlunsplit  # noqa: F401 # hub re-export (listings,urls)
 
-from models import Item
-from price_utils import format_price_kr, parse_price_kr
+from models import Item  # noqa: F401 # hub re-export (metadata,monitor,scrapers,search_flow)
+from price_utils import format_price_kr, parse_price_kr  # noqa: F401 # hub re-export (joonggonara)
 
 
 def normalize_whitespace(value: str | None) -> str:

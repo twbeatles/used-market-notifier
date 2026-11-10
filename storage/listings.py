@@ -1,6 +1,7 @@
+"""ListingPersistenceMixin for DatabaseManager."""
+
 from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-"""ListingPersistenceMixin for DatabaseManager."""
 
 from price_utils import is_unknown_price_text
 

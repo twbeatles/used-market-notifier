@@ -1,6 +1,7 @@
+"""Title analysis: match tag rules against listing titles."""
+
 from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-"""Title analysis: match tag rules against listing titles."""
 
 from .tag_result import TagResult
 

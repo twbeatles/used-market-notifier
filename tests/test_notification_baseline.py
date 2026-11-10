@@ -1,6 +1,5 @@
 """Regression: per-(search signature, platform) notification baseline and burst limit (ISSUE-002)."""
 
-import asyncio
 import concurrent.futures
 import os
 import tempfile

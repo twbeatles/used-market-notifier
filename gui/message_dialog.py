@@ -3,7 +3,6 @@
 
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QGroupBox, QMessageBox
 from qfluentwidgets import BodyLabel, ComboBox, PrimaryPushButton, PushButton, SubtitleLabel, TextEdit
-from PySide6.QtCore import Qt
 from typing import Mapping, Sequence
 import sys
 import os

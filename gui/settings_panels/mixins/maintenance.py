@@ -1,6 +1,7 @@
+"""Settings dialog mixin: maintenance."""
+
 from typing import TYPE_CHECKING
 
-"""Settings dialog mixin: maintenance."""
 
 import os
 
@@ -11,7 +12,6 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
-    QLabel,
     QMessageBox,
     QScrollArea,
     QTableWidget,

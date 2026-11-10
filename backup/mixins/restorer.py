@@ -1,6 +1,7 @@
+"""Backup restore with manifest/basename allowlist validation."""
+
 from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-"""Backup restore with manifest/basename allowlist validation."""
 
 import os
 import shutil

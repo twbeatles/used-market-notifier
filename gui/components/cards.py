@@ -4,14 +4,9 @@ Reusable modern UI components with animations and effects.
 """
 
 from PySide6.QtWidgets import (
-    QFrame, QPushButton, QLabel, QWidget,
-    QVBoxLayout, QHBoxLayout, QGraphicsDropShadowEffect
+    QFrame, QLabel, QVBoxLayout, QHBoxLayout, QGraphicsDropShadowEffect
 )
-from PySide6.QtCore import (
-    Qt, QPropertyAnimation, QEasingCurve, 
-    QTimer
-)
-from PySide6.QtGui import QColor, QFont
+from PySide6.QtGui import QColor
 
 class GlassCard(QFrame):
     """
@@ -82,7 +77,7 @@ class StatCard(QFrame):
         header.addWidget(icon_label)
         
         title_label = QLabel(title)
-        title_label.setStyleSheet(f"""
+        title_label.setStyleSheet("""
             font-size: 11pt; 
             color: #a6adc8; 
             background: transparent;

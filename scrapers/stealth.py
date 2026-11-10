@@ -6,7 +6,6 @@ Implements comprehensive techniques to avoid detection by various anti-bot syste
 
 import random
 import logging
-from typing import Optional
 from playwright.async_api import BrowserContext, Page
 
 logger = logging.getLogger("StealthModule")

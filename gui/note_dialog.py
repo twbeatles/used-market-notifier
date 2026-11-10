@@ -3,7 +3,6 @@
 
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QGroupBox
 from qfluentwidgets import ComboBox, PrimaryPushButton, PushButton, SubtitleLabel, TextEdit
-from PySide6.QtCore import Qt
 
 
 STATUS_TAGS = {

@@ -3,10 +3,6 @@
 
 from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QDialog, QFormLayout
 from qfluentwidgets import PrimaryPushButton, PushButton, SpinBox, TextEdit
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QAction, QColor, QFont
-from db import DatabaseManager
-from ...link_utils import open_external_url
 
 class FavoritesEditDialog(QDialog):
     """Dialog to edit favorite notes and target price"""

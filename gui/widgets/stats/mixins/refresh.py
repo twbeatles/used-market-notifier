@@ -3,30 +3,12 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QFileDialog,
-    QHeaderView,
-    QLabel,
-    QMenu,
-    QMessageBox,
-    QPushButton,
-    QScrollArea,
-    QSizePolicy,
-    QTableWidget,
     QTableWidgetItem,
-    QTabWidget,
-    QVBoxLayout,
-    QWidget,
-    QHBoxLayout,
 )
 
-from export_manager import ExportManager
-from models import Item
 
-from ....charts import DailyChart, PlatformChart
-from ....components import StatCard
-from ....link_utils import open_external_url
 
 
 if TYPE_CHECKING:

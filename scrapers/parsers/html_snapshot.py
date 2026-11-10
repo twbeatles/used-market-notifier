@@ -1,6 +1,6 @@
 """HTML snapshot parser helpers."""
 
-from .common import HtmlAnchorSnapshot, HtmlDocumentSnapshot, _SnapshotHTMLParser
+from .common import HtmlAnchorSnapshot, HtmlDocumentSnapshot, _SnapshotHTMLParser  # noqa: F401 # hub re-export (bunjang)
 
 def parse_html_snapshot(html: str) -> HtmlDocumentSnapshot:
     parser = _SnapshotHTMLParser()

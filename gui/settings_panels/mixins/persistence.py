@@ -1,6 +1,7 @@
+"""Settings dialog mixin: persistence."""
+
 from typing import TYPE_CHECKING
 
-"""Settings dialog mixin: persistence."""
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMessageBox

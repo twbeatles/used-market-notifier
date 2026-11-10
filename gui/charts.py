@@ -170,9 +170,9 @@ class DailyChart(QWidget):
         x = range(len(dates))
         width = 0.35
         
-        bars1 = ax.bar([i - width/2 for i in x], items_found, width, 
+        ax.bar([i - width/2 for i in x], items_found, width,
                        label='검색됨', color='#7aa2f7', alpha=0.8)
-        bars2 = ax.bar([i + width/2 for i in x], new_items, width, 
+        ax.bar([i + width/2 for i in x], new_items, width,
                        label='새 상품', color='#9ece6a', alpha=0.8)
         
         ax.set_xticks(x)

@@ -1,6 +1,7 @@
+"""NotificationLogMixin for DatabaseManager."""
+
 from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-"""NotificationLogMixin for DatabaseManager."""
 
 from .common import *
 

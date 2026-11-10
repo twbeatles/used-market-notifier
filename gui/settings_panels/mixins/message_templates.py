@@ -1,11 +1,11 @@
+"""Settings dialog mixin: message_templates."""
+
 from typing import TYPE_CHECKING
 
-"""Settings dialog mixin: message_templates."""
 
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
-    QLabel,
     QMessageBox,
     QTableWidget,
     QTableWidgetItem,

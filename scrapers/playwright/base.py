@@ -1,30 +1,8 @@
 """Playwright scraper base package."""
 
-import asyncio
-import json
-import logging
-from abc import ABC, abstractmethod
-from datetime import datetime
+from abc import ABC
 from pathlib import Path
-from typing import Awaitable, Callable, Literal, Optional, TypeVar
-
-from playwright.async_api import async_playwright, Browser, BrowserContext, Page, Playwright
-
-from models import Item
-
-from ..stealth import (
-    apply_full_stealth,
-    get_random_user_agent,
-    get_random_viewport,
-    check_bot_detection,
-    random_delay,
-    scroll_like_human,
-)
-from ..debug import ScraperDebugger, capture_on_error
-from .retry import async_retry
-
-WaitUntil = Literal["commit", "domcontentloaded", "load", "networkidle"]
-T = TypeVar("T")
+from typing import Literal, TypeVar
 
 from .mixins import (
     PlaywrightLifecycleMixin,
@@ -33,6 +11,10 @@ from .mixins import (
     PlaywrightDebugMixin,
     PlaywrightFiltersMixin,
 )
+
+
+WaitUntil = Literal["commit", "domcontentloaded", "load", "networkidle"]
+T = TypeVar("T")
 
 class PlaywrightScraper(
     PlaywrightLifecycleMixin,  # pyright: ignore[reportGeneralTypeIssues]  # static-only cycle; runtime base is object

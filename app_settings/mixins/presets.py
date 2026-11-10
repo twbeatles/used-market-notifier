@@ -1,5 +1,6 @@
-from typing import TYPE_CHECKING
 """Mixin module: presets."""
+
+from typing import TYPE_CHECKING
 
 from models import KeywordPreset, SearchKeyword
 

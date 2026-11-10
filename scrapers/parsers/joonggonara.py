@@ -2,8 +2,8 @@
 
 from .common import *
 from .html_snapshot import parse_html_snapshot
-from .metadata import extract_label_value, extract_location_from_text
-from .normalization import normalize_location_value, normalize_multiline_text, normalize_price_text, normalize_whitespace
+from .metadata import extract_label_value
+from .normalization import normalize_location_value, normalize_whitespace
 from .urls import extract_numeric_article_id, normalize_url_for_match, validate_platform_url
 
 def is_valid_joonggonara_title(title: str) -> bool:

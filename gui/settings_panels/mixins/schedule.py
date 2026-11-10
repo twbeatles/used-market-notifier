@@ -1,6 +1,7 @@
+"""Settings dialog mixin: schedule."""
+
 from typing import TYPE_CHECKING
 
-"""Settings dialog mixin: schedule."""
 
 from PySide6.QtWidgets import (
     QFrame,

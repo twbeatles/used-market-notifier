@@ -4,13 +4,11 @@ Debugging helper module for scraping operations.
 Provides comprehensive debugging, logging, and diagnostics capabilities.
 """
 
-import os
 import json
-import asyncio
 import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Optional, Any
+from typing import Optional
 from dataclasses import dataclass, field, asdict
 from playwright.async_api import Page, Response, Request
 

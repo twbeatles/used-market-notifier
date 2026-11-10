@@ -1,6 +1,7 @@
+"""SearchFlowMixin for MonitorEngine."""
+
 from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-"""SearchFlowMixin for MonitorEngine."""
 
 import time
 from datetime import timezone

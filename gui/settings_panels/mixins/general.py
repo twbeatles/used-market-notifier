@@ -1,13 +1,13 @@
+"""Settings dialog mixin: general."""
+
 from typing import TYPE_CHECKING
 
-"""Settings dialog mixin: general."""
 
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
-    QLabel,
     QMessageBox,
     QVBoxLayout,
     QWidget,

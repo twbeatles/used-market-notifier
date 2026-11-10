@@ -89,7 +89,7 @@ def run_gui(settings_manager=None):
 
         error_msg = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
         logging.getLogger("Main").error(f"Uncaught exception:\n{error_msg}")
-        if exc_type != KeyboardInterrupt:
+        if exc_type is not KeyboardInterrupt:
             try:
                 QMessageBox.critical(None, "오류", f"예상하지 못한 오류가 발생했습니다:\n{exc_value}")
             except Exception:

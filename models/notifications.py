@@ -1,7 +1,6 @@
 """Notification log, schedule, and channel-config models."""
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 from .enums import NotificationType
 

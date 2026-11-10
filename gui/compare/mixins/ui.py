@@ -1,12 +1,11 @@
-from typing import TYPE_CHECKING
-"""Mixin module: ui."""
-
 """Enhanced dialog for comparing multiple listings side by side."""
 
+from typing import TYPE_CHECKING
+
+
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout,
-    QTableWidget, QTableWidgetItem, QHeaderView, QFrame,
-    QTextEdit, QMessageBox, QFileDialog, QApplication
+    QVBoxLayout, QHBoxLayout,
+    QTableWidget, QTableWidgetItem, QHeaderView, QFrame
 )
 from qfluentwidgets import (
     BodyLabel,
@@ -20,7 +19,6 @@ from qfluentwidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 
-from gui.link_utils import open_external_url
 
 
 if TYPE_CHECKING:
@@ -80,7 +78,7 @@ class CompareUiMixin(_HostBase_CompareUiMixin):
                 price_str = item.get('price', '')
                 try:
                     price_num = int(''.join(c for c in price_str if c.isdigit()) or '0')
-                except:
+                except Exception:
                     price_num = 0
             prices.append(price_num)
 

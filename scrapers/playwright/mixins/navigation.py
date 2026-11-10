@@ -1,29 +1,13 @@
-"""Mixin module: navigation."""
-
 """Playwright scraper base package."""
 
 import asyncio
-import json
-import logging
-from abc import ABC, abstractmethod
-from datetime import datetime
-from pathlib import Path
-from typing import Awaitable, Callable, Literal, Optional, TypeVar, TYPE_CHECKING
+from typing import Literal, TypeVar, TYPE_CHECKING
 
-from playwright.async_api import async_playwright, Browser, BrowserContext, Page, Playwright
 
-from models import Item
 
 from ...stealth import (
-    apply_full_stealth,
-    get_random_user_agent,
-    get_random_viewport,
     check_bot_detection,
-    random_delay,
-    scroll_like_human,
 )
-from ...debug import ScraperDebugger, capture_on_error
-from ..retry import async_retry
 
 WaitUntil = Literal["commit", "domcontentloaded", "load", "networkidle"]
 T = TypeVar("T")

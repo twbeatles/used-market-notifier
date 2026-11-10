@@ -1,18 +1,14 @@
-from typing import TYPE_CHECKING
-"""Mixin module: core."""
-
-# gui/favorites_widget.py
 """Favorites management widget"""
 
+from typing import TYPE_CHECKING
+
+# gui/favorites_widget.py
+
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QTableWidget, QTableWidgetItem,
-    QHeaderView, QPushButton, QLabel, QMessageBox, QMenu, QDialog,
-    QFormLayout, QLineEdit, QSpinBox, QTextEdit, QFrame
+    QTableWidgetItem
 )
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QAction, QColor, QFont
-from db import DatabaseManager
-from ....link_utils import open_external_url
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 
 
 if TYPE_CHECKING:

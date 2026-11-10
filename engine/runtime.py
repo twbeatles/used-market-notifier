@@ -1,6 +1,7 @@
+"""RuntimeMixin for MonitorEngine."""
+
 from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-"""RuntimeMixin for MonitorEngine."""
 
 from .common import *
 

@@ -1,11 +1,10 @@
-from typing import TYPE_CHECKING
 """Mixin module: serialization."""
+
+from typing import TYPE_CHECKING
 
 from app_settings.secrets import protect_secret
 from models import (
-    AppSettings, SearchKeyword, NotifierConfig,
-    NotificationSchedule, NotificationType, ThemeMode, SellerFilter,
-    KeywordPreset, TagRule, MessageTemplate
+    AppSettings
 )
 
 

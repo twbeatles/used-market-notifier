@@ -1,6 +1,7 @@
+"""Search baseline / listing last-seen persistence for DatabaseManager."""
+
 from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-"""Search baseline / listing last-seen persistence for DatabaseManager."""
 
 from .common import *
 

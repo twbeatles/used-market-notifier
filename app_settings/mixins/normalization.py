@@ -1,11 +1,7 @@
 """Mixin module: normalization."""
 
 from typing import Any, TYPE_CHECKING
-from models import (
-    AppSettings, SearchKeyword, NotifierConfig,
-    NotificationSchedule, NotificationType, ThemeMode, SellerFilter,
-    KeywordPreset, TagRule, MessageTemplate
-)
+from models import NotificationSchedule, ThemeMode
 
 
 if TYPE_CHECKING:

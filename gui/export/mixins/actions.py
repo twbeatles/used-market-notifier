@@ -1,16 +1,10 @@
-"""Mixin module: actions."""
-
 """Enhanced export dialog with filtering options."""
 
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QGroupBox, QCheckBox, QComboBox, QDateEdit, QRadioButton,
-    QButtonGroup, QFileDialog, QMessageBox, QProgressBar
+    QFileDialog, QMessageBox
 )
-from PySide6.QtCore import Qt, QDate
 from datetime import datetime
-from typing import Mapping, TYPE_CHECKING
-from export_manager import ExportManager
+from typing import TYPE_CHECKING
 
 
 if TYPE_CHECKING:

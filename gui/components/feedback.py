@@ -4,14 +4,12 @@ Reusable modern UI components with animations and effects.
 """
 
 from PySide6.QtWidgets import (
-    QFrame, QPushButton, QLabel, QWidget,
-    QVBoxLayout, QHBoxLayout, QGraphicsDropShadowEffect
+    QFrame, QPushButton, QLabel, QHBoxLayout, QGraphicsDropShadowEffect
 )
 from PySide6.QtCore import (
-    Qt, QPropertyAnimation, QEasingCurve, 
     QTimer
 )
-from PySide6.QtGui import QColor, QFont
+from PySide6.QtGui import QColor
 
 class Toast(QFrame):
     """
@@ -53,7 +51,7 @@ class Toast(QFrame):
         layout.addWidget(icon_label)
         
         msg_label = QLabel(message)
-        msg_label.setStyleSheet(f"color: #cdd6f4; font-size: 10pt; background: transparent;")
+        msg_label.setStyleSheet("color: #cdd6f4; font-size: 10pt; background: transparent;")
         msg_label.setWordWrap(True)
         layout.addWidget(msg_label, 1)
         

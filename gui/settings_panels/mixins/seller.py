@@ -1,11 +1,11 @@
+"""Settings dialog mixin: seller."""
+
 from typing import TYPE_CHECKING
 
-"""Settings dialog mixin: seller."""
 
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
-    QLabel,
     QMessageBox,
     QTableWidget,
     QTableWidgetItem,

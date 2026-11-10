@@ -2,14 +2,9 @@
 """Enhanced dialog for comparing multiple listings side by side"""
 
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QTableWidget, QTableWidgetItem, QHeaderView, QFrame,
-    QTextEdit, QMessageBox, QFileDialog, QApplication
+    QDialog
 )
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
 
-from ..link_utils import open_external_url
 
 from .mixins import (
     CompareUiMixin,

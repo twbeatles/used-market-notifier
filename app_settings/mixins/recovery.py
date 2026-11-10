@@ -9,8 +9,7 @@ from typing import Optional, TYPE_CHECKING
 
 from models import (
     AppSettings, SearchKeyword, NotifierConfig,
-    NotificationSchedule, NotificationType, ThemeMode, SellerFilter,
-    KeywordPreset, TagRule, MessageTemplate
+    NotificationType
 )
 from ..constants import SETTINGS_FILE
 from ..json_io import write_json_atomic

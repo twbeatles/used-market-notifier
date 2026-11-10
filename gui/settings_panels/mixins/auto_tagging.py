@@ -1,12 +1,12 @@
+"""Settings dialog mixin: auto_tagging."""
+
 from typing import TYPE_CHECKING
 
-"""Settings dialog mixin: auto_tagging."""
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
-    QLabel,
     QMessageBox,
     QTableWidget,
     QTableWidgetItem,

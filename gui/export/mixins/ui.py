@@ -1,15 +1,12 @@
-"""Mixin module: ui."""
-
 """Enhanced export dialog with filtering options."""
 
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout,
+    QVBoxLayout, QHBoxLayout,
     QGroupBox, QDateEdit,
-    QButtonGroup, QFileDialog, QMessageBox
+    QButtonGroup
 )
 from qfluentwidgets import (
     BodyLabel,
-    CaptionLabel,
     CheckBox,
     ComboBox,
     PrimaryPushButton,
@@ -18,9 +15,8 @@ from qfluentwidgets import (
     RadioButton,
     SubtitleLabel,
 )
-from PySide6.QtCore import Qt, QDate
-from datetime import datetime
-from typing import Mapping, TYPE_CHECKING
+from PySide6.QtCore import QDate
+from typing import TYPE_CHECKING
 
 
 if TYPE_CHECKING:

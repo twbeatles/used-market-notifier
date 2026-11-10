@@ -1,5 +1,3 @@
-"""Mixin module: ui."""
-
 # gui/listings_widget.py
 """All listings browser widget - Shows all scraped items"""
 

@@ -1,6 +1,7 @@
+"""FavoritesNotesMixin for DatabaseManager."""
+
 from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-"""FavoritesNotesMixin for DatabaseManager."""
 
 from .common import *
 

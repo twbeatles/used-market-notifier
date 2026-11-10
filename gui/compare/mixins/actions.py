@@ -1,15 +1,12 @@
-from typing import TYPE_CHECKING
-"""Mixin module: actions."""
-
 """Enhanced dialog for comparing multiple listings side by side."""
 
+from typing import TYPE_CHECKING
+
+
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QTableWidget, QTableWidgetItem, QHeaderView, QFrame,
-    QTextEdit, QMessageBox, QFileDialog, QApplication
+    QMessageBox, QFileDialog, QApplication
 )
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
 
 from gui.link_utils import open_external_url
 
