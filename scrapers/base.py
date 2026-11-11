@@ -58,7 +58,7 @@ class BaseScraper(ABC):
             self.logger.error(f"Search failed for '{keyword}': {e}")
             return []
 
-    def close(self):
+    def close(self):  # noqa: B027 -- intentional no-op lifecycle hook (cf. enrich_item); both scraper families override (SeleniumScraper, PlaywrightLifecycleMixin); @abstractmethod would break hook-less subclasses
         """Clean up resources (drivers, etc.)"""
         pass
 

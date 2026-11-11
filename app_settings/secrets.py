@@ -34,7 +34,7 @@ def _dpapi(data: bytes, protect: bool) -> bytes:
         buffer = ctypes.create_string_buffer(raw, len(raw))
         return DATA_BLOB(len(raw), ctypes.cast(buffer, ctypes.POINTER(ctypes.c_char))), buffer
 
-    windll = getattr(ctypes, "windll")
+    windll = ctypes.windll
     crypt32 = windll.crypt32
     kernel32 = windll.kernel32
     kernel32.LocalFree.argtypes = [ctypes.c_void_p]

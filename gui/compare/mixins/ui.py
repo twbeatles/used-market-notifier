@@ -86,7 +86,7 @@ class CompareUiMixin(_HostBase_CompareUiMixin):
         max_price = max(prices) if prices and max(prices) > 0 else 1
         min_price = min(p for p in prices if p > 0) if any(p > 0 for p in prices) else 0
 
-        for i, (item, price) in enumerate(zip(self.listings, prices)):
+        for i, (item, price) in enumerate(zip(self.listings, prices, strict=True)):
             bar_widget = QFrame()
             bar_layout = QVBoxLayout(bar_widget)
             bar_layout.setSpacing(4)

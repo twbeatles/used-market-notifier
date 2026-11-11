@@ -75,7 +75,7 @@ class ScheduleSettingsMixin(_HostBase_ScheduleSettingsMixin):
 
         self.day_checks = []
         day_names = ["월", "화", "수", "목", "금", "토", "일"]
-        for i, name in enumerate(day_names):
+        for _i, name in enumerate(day_names):
             cb = CheckBox(name)
             cb.setChecked(True)
             self.day_checks.append(cb)

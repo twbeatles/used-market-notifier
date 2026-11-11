@@ -1,5 +1,4 @@
-# Ruff S1 baseline: pyflakes + pycodestyle errors only (E4,E7,E9,F).
-# S2 (I) / S3 (B) / S4 (UP) intentionally deferred.
+# Ruff staged rollout: S1 (E4,E7,E9,F) -> S2 (I) -> S3 (B); S4 (UP) deferred.
 # Star architecture: <pkg>/common.py hub modules re-export shared
 # imports; sibling mixins consume via `from .common import *`
 # (+ `scrapers/marketplace_parsers.py <- .parsers`,
@@ -17,7 +16,7 @@
 line-length = 88
 
 [lint]
-select = ["E4", "E7", "E9", "F", "I"]
+select = ["E4", "E7", "E9", "F", "I", "B"]
 fixable = []
 
 [lint.per-file-ignores]

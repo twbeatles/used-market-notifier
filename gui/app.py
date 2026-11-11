@@ -64,7 +64,7 @@ def _check_gui_dependencies() -> None:
             from .qt_binding import format_gui_qt_binding_error, inspect_gui_qt_bindings
 
             print(format_gui_qt_binding_error(inspect_gui_qt_bindings()), file=sys.stderr)
-            raise SystemExit(1)
+            raise SystemExit(1) from exc
         packages = " ".join(missing)
         print(
             "GUI 실행에 필요한 패키지가 설치되지 않았습니다.\n"
@@ -75,7 +75,7 @@ def _check_gui_dependencies() -> None:
             "  pip install PySide6 PySide6-Fluent-Widgets darkdetect",
             file=sys.stderr,
         )
-        raise SystemExit(1)
+        raise SystemExit(1) from exc
 
     from .qt_binding import format_gui_qt_binding_error, inspect_gui_qt_bindings
 
