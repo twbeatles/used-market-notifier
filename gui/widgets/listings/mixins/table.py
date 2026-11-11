@@ -1,7 +1,7 @@
 # gui/listings_widget.py
 """All listings browser widget - Shows all scraped items"""
 
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QTableWidgetItem
@@ -15,7 +15,7 @@ else:
 class ListingsTableMixin(_HostBase_ListingsTableMixin):
     """Table behavior."""
 
-    def _make_table_signature(self, listings: list[dict], platform: Optional[str], status: Optional[str], offset: int):
+    def _make_table_signature(self, listings: list[dict], platform: str | None, status: str | None, offset: int):
         return (
             platform,
             status,

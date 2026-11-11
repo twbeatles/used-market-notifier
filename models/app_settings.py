@@ -1,7 +1,6 @@
 """Application settings and keyword presets."""
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 from .enums import ThemeMode
 from .favorites import SellerFilter
@@ -14,9 +13,9 @@ from .tagging import MessageTemplate, TagRule
 class KeywordPreset:
     """Preset for quickly applying keyword configurations"""
     name: str
-    min_price: Optional[int] = None
-    max_price: Optional[int] = None
-    location: Optional[str] = None
+    min_price: int | None = None
+    max_price: int | None = None
+    location: str | None = None
     exclude_keywords: list[str] = field(default_factory=list)
     platforms: list[str] = field(default_factory=lambda: ["danggeun", "bunjang", "joonggonara"])
 

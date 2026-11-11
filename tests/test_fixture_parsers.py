@@ -1,8 +1,9 @@
 import json
 import re
 import unittest
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping, cast
+from typing import Any, cast
 
 from models import Item
 from scrapers.marketplace_parsers import (

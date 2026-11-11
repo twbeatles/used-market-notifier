@@ -1,7 +1,7 @@
 """Playwright scraper base package."""
 
 import logging
-from typing import TYPE_CHECKING, Literal, Optional, TypeVar
+from typing import TYPE_CHECKING, Literal, TypeVar
 
 from playwright.async_api import (
     Browser,
@@ -62,14 +62,14 @@ class PlaywrightLifecycleMixin(_HostBase_PlaywrightLifecycleMixin):
         self._browser: Browser | None = None
         self._started = False
         self._last_failure_kind: str | None = None
-        self._page: Optional[Page] = None
+        self._page: Page | None = None
         self.use_stealth = use_stealth
         self.debug_mode = debug_mode
         self.debug_level = debug_level
         self.random_fingerprint = random_fingerprint
         
         # Debugger instance (created per search if debug_mode is True)
-        self.debugger: Optional[ScraperDebugger] = None
+        self.debugger: ScraperDebugger | None = None
         
         # Track bot detection status
         self._bot_detection_passed = None

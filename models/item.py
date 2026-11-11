@@ -1,7 +1,6 @@
 """Listing item model."""
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 from price_utils import parse_price_kr
 
@@ -15,11 +14,11 @@ class Item:
     price: str
     link: str
     keyword: str
-    thumbnail: Optional[str] = None
-    seller: Optional[str] = None
-    location: Optional[str] = None
-    sale_status: Optional[str] = None
-    price_numeric: Optional[int] = None  # Parsed price for filtering
+    thumbnail: str | None = None
+    seller: str | None = None
+    location: str | None = None
+    sale_status: str | None = None
+    price_numeric: int | None = None  # Parsed price for filtering
     # 엔진이 알림을 억제한 신규 매물(기준선 수집 등). UI 트레이 알림 판단용이며 저장되지 않음.
     notification_suppressed: bool = field(default=False, compare=False, repr=False)
 

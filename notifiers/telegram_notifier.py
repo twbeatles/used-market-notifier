@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Mapping
 from importlib import import_module
-from typing import Any, Mapping, Optional
+from typing import Any
 
 from models import Item
 
@@ -44,7 +45,7 @@ class TelegramNotifier(BaseNotifier):
             return value[:limit]
         return value[: limit - 3] + "..."
 
-    async def _read_telegram_retry_after(self, response: Any) -> Optional[int]:
+    async def _read_telegram_retry_after(self, response: Any) -> int | None:
         try:
             data = await response.json(content_type=None)
             params = data.get("parameters") or {}

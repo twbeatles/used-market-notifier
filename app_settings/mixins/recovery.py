@@ -5,7 +5,7 @@ import shutil
 import zipfile
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from models import AppSettings, NotificationType, NotifierConfig, SearchKeyword
 
@@ -61,7 +61,7 @@ class SettingsRecoveryMixin(_HostBase_SettingsRecoveryMixin):
 
     def _recover_from_broken_settings(self, error: Exception) -> AppSettings:
         """Quarantine a broken settings file and restore from backup when possible."""
-        broken_path: Optional[Path] = None
+        broken_path: Path | None = None
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
         try:
@@ -91,7 +91,7 @@ class SettingsRecoveryMixin(_HostBase_SettingsRecoveryMixin):
         return self._create_default()
 
 
-    def _restore_settings_from_backup(self) -> Optional[AppSettings]:
+    def _restore_settings_from_backup(self) -> AppSettings | None:
         """Restore settings from the newest valid backup archive."""
         backup_dir = self.settings_path.parent / "backup"
         if not backup_dir.exists():

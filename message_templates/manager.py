@@ -1,6 +1,6 @@
 """Template store: CRUD, lookup, and rendering orchestration."""
 
-from typing import Mapping, Sequence
+from collections.abc import Mapping, Sequence
 
 from .clipboard import copy_text_to_clipboard
 from .context import create_context_from_listing

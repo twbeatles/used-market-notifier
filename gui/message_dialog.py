@@ -3,7 +3,7 @@
 
 import os
 import sys
-from typing import Mapping, Sequence
+from collections.abc import Mapping, Sequence
 
 from PySide6.QtWidgets import QDialog, QGroupBox, QHBoxLayout, QMessageBox, QVBoxLayout
 from qfluentwidgets import (

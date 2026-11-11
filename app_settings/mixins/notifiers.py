@@ -1,6 +1,6 @@
 """Mixin module: notifiers."""
 
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from models import NotificationType, NotifierConfig
 
@@ -13,21 +13,21 @@ else:
 class NotifierSettingsMixin(_HostBase_NotifierSettingsMixin):
     """Notifiers behavior."""
 
-    def get_telegram_config(self) -> Optional[NotifierConfig]:
+    def get_telegram_config(self) -> NotifierConfig | None:
         for n in self.settings.notifiers:
             if n.type == NotificationType.TELEGRAM:
                 return n
         return None
 
 
-    def get_discord_config(self) -> Optional[NotifierConfig]:
+    def get_discord_config(self) -> NotifierConfig | None:
         for n in self.settings.notifiers:
             if n.type == NotificationType.DISCORD:
                 return n
         return None
 
 
-    def get_slack_config(self) -> Optional[NotifierConfig]:
+    def get_slack_config(self) -> NotifierConfig | None:
         for n in self.settings.notifiers:
             if n.type == NotificationType.SLACK:
                 return n

@@ -1,7 +1,6 @@
 """Favorite and seller-filter models."""
 
 from dataclasses import dataclass
-from typing import Optional
 
 
 @dataclass
@@ -10,7 +9,7 @@ class FavoriteItem:
     listing_id: int
     added_at: str  # ISO format string
     notes: str = ""
-    target_price: Optional[int] = None
+    target_price: int | None = None
 
 
 @dataclass

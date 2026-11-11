@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, Callable, Mapping
+from typing import Any
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
@@ -13,7 +14,7 @@ from .normalization import normalize_whitespace
 
 REGION_KEYWORD_URL = "https://www.daangn.com/kr/api/v1/regions/keyword"
 _REGION_SLUG_RE = re.compile(r"^(.+)-(\d+)$")
-_cache: dict[str, "DanggeunRegion"] = {}
+_cache: dict[str, DanggeunRegion] = {}
 
 
 @dataclass(frozen=True, slots=True)

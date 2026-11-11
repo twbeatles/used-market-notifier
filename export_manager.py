@@ -3,7 +3,8 @@
 
 import csv
 import logging
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 # 스프레드시트가 수식으로 해석하는 선행 문자 (OWASP CSV Injection)
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")

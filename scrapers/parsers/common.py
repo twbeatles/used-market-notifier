@@ -4,9 +4,10 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable  # noqa: F401 # hub re-export (metadata)
 from dataclasses import dataclass
 from html.parser import HTMLParser
-from typing import Any, Iterable  # noqa: F401 # hub re-export (metadata)
+from typing import Any
 from urllib.parse import parse_qs, urlsplit, urlunsplit  # noqa: F401 # hub re-export (listings,urls)
 
 from models import Item  # noqa: F401 # hub re-export (metadata,monitor,scrapers,search_flow)

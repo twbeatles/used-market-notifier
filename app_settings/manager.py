@@ -3,7 +3,6 @@
 import json
 import logging
 from pathlib import Path
-from typing import Optional
 
 from models import AppSettings
 
@@ -34,7 +33,7 @@ class SettingsManager(
     VALID_PLATFORMS = ("danggeun", "bunjang", "joonggonara")
     VALID_SCRAPER_MODES = ("playwright_primary", "selenium_primary", "selenium_only")
 
-    def __init__(self, settings_path: Optional[str] = None):
+    def __init__(self, settings_path: str | None = None):
         self.settings_path = Path(settings_path or SETTINGS_FILE)
         self.logger = logging.getLogger("SettingsManager")
         self.load_recovery_state: dict[str, object] = {
@@ -46,7 +45,7 @@ class SettingsManager(
             "normalized_fields": [],
             "secret_decrypt_failed": [],
         }
-        self.last_recovered_backup: Optional[str] = None
+        self.last_recovered_backup: str | None = None
         self.settings = self.load()
 
 
@@ -57,7 +56,7 @@ class SettingsManager(
             return self._create_default()
 
         try:
-            with open(self.settings_path, 'r', encoding='utf-8') as f:
+            with open(self.settings_path, encoding='utf-8') as f:
                 data = json.load(f)
             self._reset_load_recovery_state()
             return self._from_dict(data)

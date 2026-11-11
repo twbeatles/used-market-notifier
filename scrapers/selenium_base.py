@@ -3,7 +3,7 @@
 
 import functools
 import time
-from typing import Any, List, cast
+from typing import Any, cast
 
 try:
     from selenium import webdriver
@@ -127,7 +127,7 @@ class SeleniumScraper(BaseScraper):
             self.logger.error(f"Failed to initialize Chrome driver: {e}")
             raise e
     
-    def search(self, keyword: str, location: str | None = None) -> List[Item]:
+    def search(self, keyword: str, location: str | None = None) -> list[Item]:
         """
         Abstract search method - must be implemented by subclasses.
         
@@ -141,7 +141,7 @@ class SeleniumScraper(BaseScraper):
         raise NotImplementedError("Subclasses must implement search()")
     
     @retry(max_attempts=3, delay=1.0)
-    def safe_search(self, keyword: str, location: str | None = None) -> List[Item]:
+    def safe_search(self, keyword: str, location: str | None = None) -> list[Item]:
         """Search with automatic retry on failure"""
         return self.search(keyword, location)
     

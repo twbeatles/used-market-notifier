@@ -3,7 +3,7 @@
 
 import os
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from backup.manager import BackupManager
@@ -39,7 +39,7 @@ class RegistryMixin(_HostBase_RegistryMixin):
 
     def auto_backup_if_needed(self, max_age_days: int = 7,
                                db_path: str = "listings.db",
-                               settings_path: str = "settings.json") -> Optional[str]:
+                               settings_path: str = "settings.json") -> str | None:
         """
         Create backup if last backup is older than max_age_days.
 

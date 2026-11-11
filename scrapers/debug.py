@@ -9,7 +9,6 @@ import logging
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 
 from playwright.async_api import Page, Request, Response
 
@@ -26,7 +25,7 @@ class RequestLog:
     timestamp: str
     url: str
     method: str
-    status: Optional[int] = None
+    status: int | None = None
     resource_type: str = ""
     headers: dict = field(default_factory=dict)
     response_headers: dict = field(default_factory=dict)
@@ -186,7 +185,7 @@ class ScraperDebugger:
         page: Page, 
         name: str = "screenshot",
         full_page: bool = True
-    ) -> Optional[str]:
+    ) -> str | None:
         """
         Take a screenshot and save it.
         
@@ -212,7 +211,7 @@ class ScraperDebugger:
             self.logger.error(f"Failed to take screenshot: {e}")
             return None
     
-    async def save_page_html(self, page: Page, name: str = "page") -> Optional[str]:
+    async def save_page_html(self, page: Page, name: str = "page") -> str | None:
         """
         Save page HTML content.
         

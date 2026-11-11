@@ -1,7 +1,6 @@
 """Search keyword model with per-keyword filters."""
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 from .item import Item
 
@@ -10,15 +9,15 @@ from .item import Item
 class SearchKeyword:
     """Represents a search keyword with filters"""
     keyword: str
-    min_price: Optional[int] = None
-    max_price: Optional[int] = None
-    location: Optional[str] = None
+    min_price: int | None = None
+    max_price: int | None = None
+    location: str | None = None
     exclude_keywords: list[str] = field(default_factory=list)
     platforms: list[str] = field(default_factory=lambda: ["danggeun", "bunjang", "joonggonara"])
     enabled: bool = True
-    group_name: Optional[str] = None
-    custom_interval: Optional[int] = None
-    target_price: Optional[int] = None
+    group_name: str | None = None
+    custom_interval: int | None = None
+    target_price: int | None = None
     notify_enabled: bool = True  # Per-keyword notification toggle
 
     def matches_price(self, item: Item) -> bool:

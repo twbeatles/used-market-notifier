@@ -1,7 +1,7 @@
 # gui/export_dialog.py
 """Enhanced export dialog with filtering options"""
 
-from typing import Mapping
+from collections.abc import Mapping
 
 from PySide6.QtWidgets import QDialog
 

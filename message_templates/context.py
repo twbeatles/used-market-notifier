@@ -1,6 +1,6 @@
 """Build a render context dict from a listing row."""
 
-from typing import Mapping
+from collections.abc import Mapping
 
 
 def create_context_from_listing(

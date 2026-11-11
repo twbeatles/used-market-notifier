@@ -8,7 +8,7 @@ import tempfile
 import zipfile
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from backup.manager import BackupManager
@@ -20,7 +20,7 @@ class CreatorMixin(_HostBase_CreatorMixin):
     """Backup-archive creation behavior (needs ``backup_dir``/``logger``)."""
 
     def create_backup(self, db_path: str = "listings.db",
-                      settings_path: str = "settings.json") -> Optional[str]:
+                      settings_path: str = "settings.json") -> str | None:
         """
         Create a backup of database and settings.
 

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 from models import AppSettings, Item
 
@@ -14,9 +13,9 @@ class NotificationJob:
 
     item: Item
     is_price_change: bool = False
-    old_price: Optional[str] = None
-    new_price: Optional[str] = None
-    listing_id: Optional[int] = None
+    old_price: str | None = None
+    new_price: str | None = None
+    listing_id: int | None = None
     attempts: int = 0
     enqueued_at: float = 0.0
     target_channels: list[str] = field(default_factory=list)

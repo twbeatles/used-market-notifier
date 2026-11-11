@@ -2,7 +2,8 @@
 
 import asyncio
 from abc import abstractmethod
-from typing import TYPE_CHECKING, Awaitable, Callable, Literal, TypeVar
+from collections.abc import Awaitable, Callable
+from typing import TYPE_CHECKING, Literal, TypeVar
 
 from models import Item
 
