@@ -8,8 +8,11 @@ import sys
 from pathlib import Path
 from typing import Any, Callable
 
-from version import __version__
-from updater.constants import UPDATE_MANIFEST_URL, UPDATE_PUBLIC_KEY_B64, app_storage_root
+from updater.constants import (
+    UPDATE_MANIFEST_URL,
+    UPDATE_PUBLIC_KEY_B64,
+    app_storage_root,
+)
 from updater.installer import (
     consume_update_result,
     launch_update_helper,
@@ -24,6 +27,7 @@ from updater.manifest import (
     download_release_manifest,
     verify_release_manifest,
 )
+from version import __version__
 
 logger = logging.getLogger("UpdateService")
 

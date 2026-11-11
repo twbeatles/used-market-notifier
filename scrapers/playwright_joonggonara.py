@@ -7,7 +7,10 @@ from urllib.parse import quote
 
 from models import Item
 
-from .marketplace_parsers import parse_joonggonara_detail_text, parse_joonggonara_search_items
+from .marketplace_parsers import (
+    parse_joonggonara_detail_text,
+    parse_joonggonara_search_items,
+)
 from .playwright_base import PlaywrightScraper
 
 

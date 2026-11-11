@@ -1,15 +1,14 @@
 # gui/favorites_widget.py
 """Favorites management widget"""
 
-from PySide6.QtWidgets import (
-    QWidget
-)
+from PySide6.QtWidgets import QWidget
 
 from .mixins import (
+    FavoritesActionsMixin,
     FavoritesCoreMixin,
     FavoritesUiMixin,
-    FavoritesActionsMixin,
 )
+
 
 class FavoritesWidget(
     FavoritesCoreMixin,  # pyright: ignore[reportGeneralTypeIssues]  # static-only cycle; runtime base is object

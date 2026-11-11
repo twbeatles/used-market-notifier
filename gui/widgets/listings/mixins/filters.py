@@ -3,8 +3,6 @@
 
 from typing import TYPE_CHECKING
 
-
-
 if TYPE_CHECKING:
     from gui.widgets.listings.browser import ListingsWidget
     _HostBase_ListingsFiltersMixin = ListingsWidget

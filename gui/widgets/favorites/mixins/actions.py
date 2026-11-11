@@ -2,15 +2,13 @@
 
 from typing import TYPE_CHECKING
 
-# gui/favorites_widget.py
-
-from PySide6.QtWidgets import (
-    QMessageBox, QMenu, QDialog
-)
 from PySide6.QtCore import Qt
+
+# gui/favorites_widget.py
+from PySide6.QtWidgets import QDialog, QMenu, QMessageBox
+
 from ....link_utils import open_external_url
 from ..edit_dialog import FavoritesEditDialog
-
 
 if TYPE_CHECKING:
     from gui.widgets.favorites.widget import FavoritesWidget

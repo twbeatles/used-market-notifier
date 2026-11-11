@@ -1,17 +1,22 @@
 """Playwright scraper base package."""
 
 import logging
-from typing import Literal, Optional, TypeVar, TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, Optional, TypeVar
 
-from playwright.async_api import async_playwright, Browser, BrowserContext, Page, Playwright
+from playwright.async_api import (
+    Browser,
+    BrowserContext,
+    Page,
+    Playwright,
+    async_playwright,
+)
 
-
+from ...debug import ScraperDebugger
 from ...stealth import (
     apply_full_stealth,
     get_random_user_agent,
     get_random_viewport,
 )
-from ...debug import ScraperDebugger
 
 WaitUntil = Literal["commit", "domcontentloaded", "load", "networkidle"]
 T = TypeVar("T")

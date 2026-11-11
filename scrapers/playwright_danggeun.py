@@ -3,10 +3,11 @@
 
 from __future__ import annotations
 
-from collections import Counter
 import hashlib
 import json
 import re
+from collections import Counter
+
 from models import Item
 
 from .marketplace_parsers import (

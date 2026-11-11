@@ -1,9 +1,9 @@
 """Scrape quality helpers."""
 
 from .common import *
-from .urls import _host_from_url
 from .normalization import is_malformed_listing_title
-from .urls import validate_platform_url
+from .urls import _host_from_url, validate_platform_url
+
 
 def evaluate_scrape_quality(platform: str, items: list[Item]) -> dict[str, object]:
     total = len(items or [])

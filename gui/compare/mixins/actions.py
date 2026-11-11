@@ -2,14 +2,10 @@
 
 from typing import TYPE_CHECKING
 
-
-from PySide6.QtWidgets import (
-    QMessageBox, QFileDialog, QApplication
-)
 from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 from gui.link_utils import open_external_url
-
 
 if TYPE_CHECKING:
     from gui.compare.dialog import CompareDialog

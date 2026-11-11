@@ -1,9 +1,7 @@
 """Settings dialog mixin: maintenance."""
 
-from typing import TYPE_CHECKING
-
-
 import os
+from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (

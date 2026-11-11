@@ -20,6 +20,7 @@ from qfluentwidgets import (
 from gui.link_utils import open_external_url
 from updater.constants import UPDATE_RELEASES_URL
 from version import __version__
+
 from ..host import resolve_settings_host
 
 _UPDATE_COLORS = {

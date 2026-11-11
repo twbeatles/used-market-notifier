@@ -4,11 +4,15 @@ from typing import TYPE_CHECKING
 
 from app_settings.secrets import unprotect_secret
 from models import (
-    AppSettings, SearchKeyword, NotifierConfig,
-    NotificationType, SellerFilter,
-    KeywordPreset, TagRule, MessageTemplate
+    AppSettings,
+    KeywordPreset,
+    MessageTemplate,
+    NotificationType,
+    NotifierConfig,
+    SearchKeyword,
+    SellerFilter,
+    TagRule,
 )
-
 
 if TYPE_CHECKING:
     from app_settings.manager import SettingsManager

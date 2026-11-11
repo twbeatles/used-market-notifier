@@ -1,6 +1,5 @@
 import unittest
 
-
 from notifiers.telegram_notifier import TelegramNotifier
 
 

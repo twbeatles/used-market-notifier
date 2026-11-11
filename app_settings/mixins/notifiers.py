@@ -1,8 +1,8 @@
 """Mixin module: notifiers."""
 
-from typing import Optional, TYPE_CHECKING
-from models import NotifierConfig, NotificationType
+from typing import TYPE_CHECKING, Optional
 
+from models import NotificationType, NotifierConfig
 
 if TYPE_CHECKING:
     from app_settings.manager import SettingsManager

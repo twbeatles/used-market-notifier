@@ -1,10 +1,9 @@
 # gui/listings_widget.py
 """All listings browser widget - Shows all scraped items"""
 
-from PySide6.QtCore import QTimer
 from typing import TYPE_CHECKING
 
-
+from PySide6.QtCore import QTimer
 
 if TYPE_CHECKING:
     from gui.widgets.listings.browser import ListingsWidget

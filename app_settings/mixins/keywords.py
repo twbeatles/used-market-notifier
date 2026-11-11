@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 from models import SearchKeyword
 
-
 if TYPE_CHECKING:
     from app_settings.manager import SettingsManager
     _HostBase_KeywordSettingsMixin = SettingsManager

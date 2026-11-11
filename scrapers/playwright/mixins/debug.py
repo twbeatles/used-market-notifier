@@ -2,9 +2,7 @@
 
 import json
 from datetime import datetime
-from typing import Literal, TypeVar, TYPE_CHECKING
-
-
+from typing import TYPE_CHECKING, Literal, TypeVar
 
 from ...debug import ScraperDebugger
 

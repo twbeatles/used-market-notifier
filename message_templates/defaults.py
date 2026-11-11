@@ -2,7 +2,6 @@
 
 from .template import MessageTemplate
 
-
 DEFAULT_TEMPLATES = [
     MessageTemplate(
         name="기본 문의",

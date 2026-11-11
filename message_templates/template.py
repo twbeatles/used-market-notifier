@@ -1,8 +1,8 @@
 """Seller message template with variable substitution."""
 
+import re
 from dataclasses import dataclass
 from typing import Mapping
-import re
 
 
 @dataclass

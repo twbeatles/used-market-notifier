@@ -11,6 +11,7 @@ import aiohttp
 from models import Item
 
 from .marketplace_parsers import (
+    extract_bunjang_product_id,
     merge_item_metadata,
     normalize_location_value,
     parse_bunjang_card_text,
@@ -18,7 +19,6 @@ from .marketplace_parsers import (
     parse_bunjang_search_items,
     parse_html_snapshot,
     pick_seller_candidate,
-    extract_bunjang_product_id,
 )
 from .playwright_base import PlaywrightScraper
 

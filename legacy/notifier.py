@@ -1,5 +1,6 @@
-import telegram
 import asyncio
+
+import telegram
 from config import TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 
 

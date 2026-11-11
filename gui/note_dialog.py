@@ -1,9 +1,14 @@
 # gui/note_dialog.py
 """Dialog for adding/editing notes on listings"""
 
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QGroupBox
-from qfluentwidgets import ComboBox, PrimaryPushButton, PushButton, SubtitleLabel, TextEdit
-
+from PySide6.QtWidgets import QDialog, QGroupBox, QHBoxLayout, QVBoxLayout
+from qfluentwidgets import (
+    ComboBox,
+    PrimaryPushButton,
+    PushButton,
+    SubtitleLabel,
+    TextEdit,
+)
 
 STATUS_TAGS = {
     "interested": ("관심있음", "#89b4fa"),

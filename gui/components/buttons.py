@@ -3,13 +3,9 @@
 Reusable modern UI components with animations and effects.
 """
 
-from PySide6.QtWidgets import (
-    QPushButton, QLabel
-)
-from PySide6.QtCore import (
-    QPropertyAnimation, QEasingCurve,
-    QTimer
-)
+from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QTimer
+from PySide6.QtWidgets import QLabel, QPushButton
+
 
 class AnimatedButton(QPushButton):
     """

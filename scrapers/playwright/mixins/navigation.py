@@ -1,9 +1,7 @@
 """Playwright scraper base package."""
 
 import asyncio
-from typing import Literal, TypeVar, TYPE_CHECKING
-
-
+from typing import TYPE_CHECKING, Literal, TypeVar
 
 from ...stealth import (
     check_bot_detection,

@@ -29,5 +29,4 @@ from .notifications import (  # noqa: F401 # hub re-export (monitor)
     NotificationPolicy,
     NotificationPolicyDecision,
 )
-
 from .types import NotifierProtocol, ScraperProtocol, SettingsProvider  # noqa: F401 # hub re-export (metadata,monitor,runtime,scrapers)

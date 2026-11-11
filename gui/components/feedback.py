@@ -3,13 +3,16 @@
 Reusable modern UI components with animations and effects.
 """
 
-from PySide6.QtWidgets import (
-    QFrame, QPushButton, QLabel, QHBoxLayout, QGraphicsDropShadowEffect
-)
-from PySide6.QtCore import (
-    QTimer
-)
+from PySide6.QtCore import QTimer
 from PySide6.QtGui import QColor
+from PySide6.QtWidgets import (
+    QFrame,
+    QGraphicsDropShadowEffect,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+)
+
 
 class Toast(QFrame):
     """

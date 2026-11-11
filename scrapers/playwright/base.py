@@ -5,13 +5,12 @@ from pathlib import Path
 from typing import Literal, TypeVar
 
 from .mixins import (
+    PlaywrightDebugMixin,
+    PlaywrightFiltersMixin,
     PlaywrightLifecycleMixin,
     PlaywrightNavigationMixin,
     PlaywrightSearchRuntimeMixin,
-    PlaywrightDebugMixin,
-    PlaywrightFiltersMixin,
 )
-
 
 WaitUntil = Literal["commit", "domcontentloaded", "load", "networkidle"]
 T = TypeVar("T")

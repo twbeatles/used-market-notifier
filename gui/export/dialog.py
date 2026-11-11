@@ -1,15 +1,15 @@
 # gui/export_dialog.py
 """Enhanced export dialog with filtering options"""
 
-from PySide6.QtWidgets import (
-    QDialog
-)
 from typing import Mapping
 
+from PySide6.QtWidgets import QDialog
+
 from .mixins import (
-    ExportUiMixin,
     ExportActionsMixin,
+    ExportUiMixin,
 )
+
 
 class ExportDialog(
     ExportUiMixin,  # pyright: ignore[reportGeneralTypeIssues]  # static-only cycle; runtime base is object

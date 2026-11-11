@@ -1,15 +1,13 @@
 # gui/compare_dialog.py
 """Enhanced dialog for comparing multiple listings side by side"""
 
-from PySide6.QtWidgets import (
-    QDialog
-)
-
+from PySide6.QtWidgets import QDialog
 
 from .mixins import (
-    CompareUiMixin,
     CompareActionsMixin,
+    CompareUiMixin,
 )
+
 
 class CompareDialog(
     CompareUiMixin,  # pyright: ignore[reportGeneralTypeIssues]  # static-only cycle; runtime base is object

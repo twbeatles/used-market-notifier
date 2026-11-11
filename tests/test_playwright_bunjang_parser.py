@@ -1,8 +1,12 @@
 import unittest
 
-from scrapers.marketplace_parsers import merge_item_metadata, parse_bunjang_card_text, pick_seller_candidate
-from scrapers.playwright_bunjang import PlaywrightBunjangScraper
 from models import Item
+from scrapers.marketplace_parsers import (
+    merge_item_metadata,
+    parse_bunjang_card_text,
+    pick_seller_candidate,
+)
+from scrapers.playwright_bunjang import PlaywrightBunjangScraper
 
 
 class TestPlaywrightBunjangParser(unittest.TestCase):

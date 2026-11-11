@@ -1,10 +1,9 @@
 """Title analysis: match tag rules against listing titles."""
 
 from typing import TYPE_CHECKING
+
 # pyright: reportAttributeAccessIssue=false
-
 from .tag_result import TagResult
-
 
 if TYPE_CHECKING:
     from auto_tagger.tagger import AutoTagger

@@ -1,8 +1,9 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout
-from PySide6.QtCore import Qt
-from qfluentwidgets import CaptionLabel, isDarkTheme
-from typing import Any
 import warnings
+from typing import Any
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QVBoxLayout, QWidget
+from qfluentwidgets import CaptionLabel, isDarkTheme
 
 FigureCanvas: Any = None
 Figure: Any = None
@@ -10,9 +11,9 @@ Figure: Any = None
 try:
     import matplotlib
     matplotlib.use('Qt5Agg')
+    import matplotlib.pyplot as plt
     from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
     from matplotlib.figure import Figure
-    import matplotlib.pyplot as plt
     
     # Configure Korean font
     plt.rcParams['font.family'] = ['Malgun Gothic', 'DejaVu Sans']

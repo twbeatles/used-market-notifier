@@ -1,6 +1,6 @@
 """Compatibility facade for settings recovery."""
 
-from .mixins.recovery import SettingsRecoveryMixin
 from .manager import SettingsManager
+from .mixins.recovery import SettingsRecoveryMixin
 
 __all__ = ["SettingsManager", "SettingsRecoveryMixin"]

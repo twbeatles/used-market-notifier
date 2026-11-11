@@ -11,7 +11,6 @@ from scrapers.marketplace_parsers import (
     resolve_danggeun_region,
 )
 
-
 YEOKSAM = {
     "locations": [
         {

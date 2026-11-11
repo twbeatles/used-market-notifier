@@ -2,10 +2,15 @@
 
 from typing import TYPE_CHECKING
 
-
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QVBoxLayout, QHBoxLayout,
-    QTableWidget, QTableWidgetItem, QHeaderView, QFrame
+    QFrame,
+    QHBoxLayout,
+    QHeaderView,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
 )
 from qfluentwidgets import (
     BodyLabel,
@@ -16,10 +21,6 @@ from qfluentwidgets import (
     SubtitleLabel,
     TextEdit,
 )
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
-
-
 
 if TYPE_CHECKING:
     from gui.compare.dialog import CompareDialog

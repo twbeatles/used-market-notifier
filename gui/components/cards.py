@@ -3,10 +3,15 @@
 Reusable modern UI components with animations and effects.
 """
 
-from PySide6.QtWidgets import (
-    QFrame, QLabel, QVBoxLayout, QHBoxLayout, QGraphicsDropShadowEffect
-)
 from PySide6.QtGui import QColor
+from PySide6.QtWidgets import (
+    QFrame,
+    QGraphicsDropShadowEffect,
+    QHBoxLayout,
+    QLabel,
+    QVBoxLayout,
+)
+
 
 class GlassCard(QFrame):
     """

@@ -2,6 +2,7 @@
 
 from .common import *
 
+
 def normalize_whitespace(value: str | None) -> str:
     return " ".join(str(value or "").split())
 

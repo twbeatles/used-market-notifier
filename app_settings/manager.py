@@ -13,11 +13,12 @@ from .mixins import (
     KeywordSettingsMixin,
     NotifierSettingsMixin,
     PresetSettingsMixin,
+    SettingsDeserializationMixin,
     SettingsNormalizationMixin,
     SettingsRecoveryMixin,
     SettingsSerializationMixin,
-    SettingsDeserializationMixin,
 )
+
 
 class SettingsManager(
     SettingsNormalizationMixin,  # pyright: ignore[reportGeneralTypeIssues]  # static-only cycle; runtime base is object

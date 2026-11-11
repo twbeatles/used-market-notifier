@@ -2,14 +2,12 @@
 
 from typing import TYPE_CHECKING
 
-# gui/favorites_widget.py
-
-from PySide6.QtWidgets import (
-    QVBoxLayout, QHBoxLayout, QTableWidget, QHeaderView
-)
 from PySide6.QtCore import Qt
-from qfluentwidgets import FluentIcon as FIF, PushButton, SubtitleLabel
 
+# gui/favorites_widget.py
+from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QTableWidget, QVBoxLayout
+from qfluentwidgets import FluentIcon as FIF
+from qfluentwidgets import PushButton, SubtitleLabel
 
 if TYPE_CHECKING:
     from gui.widgets.favorites.widget import FavoritesWidget

@@ -3,10 +3,7 @@
 from typing import TYPE_CHECKING
 
 from app_settings.secrets import protect_secret
-from models import (
-    AppSettings
-)
-
+from models import AppSettings
 
 if TYPE_CHECKING:
     from app_settings.manager import SettingsManager

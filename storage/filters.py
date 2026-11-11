@@ -1,10 +1,9 @@
 """SellerFilterMixin for DatabaseManager."""
 
 from typing import TYPE_CHECKING
+
 # pyright: reportAttributeAccessIssue=false
-
 from .common import *
-
 
 if TYPE_CHECKING:
     from storage.database import DatabaseManager

@@ -1,8 +1,9 @@
 # gui/favorites_widget.py
 """Favorites management widget"""
 
-from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QDialog, QFormLayout
+from PySide6.QtWidgets import QDialog, QFormLayout, QHBoxLayout, QVBoxLayout
 from qfluentwidgets import PrimaryPushButton, PushButton, SpinBox, TextEdit
+
 
 class FavoritesEditDialog(QDialog):
     """Dialog to edit favorite notes and target price"""

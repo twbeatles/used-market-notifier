@@ -1,8 +1,8 @@
 """Mixin module: normalization."""
 
-from typing import Any, TYPE_CHECKING
-from models import NotificationSchedule, ThemeMode
+from typing import TYPE_CHECKING, Any
 
+from models import NotificationSchedule, ThemeMode
 
 if TYPE_CHECKING:
     from app_settings.manager import SettingsManager

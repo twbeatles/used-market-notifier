@@ -1,6 +1,34 @@
 """Compatibility facade for marketplace parser helpers."""
 
+from .bunjang import (
+    BunjangCardParseResult,
+    parse_bunjang_card_text,
+    parse_bunjang_detail_payload,
+    parse_bunjang_search_items,
+)
+from .danggeun_region import (
+    DanggeunRegion,
+    choose_danggeun_region,
+    clear_danggeun_region_cache,
+    parse_region_locations,
+    parse_region_slug,
+    resolve_danggeun_region,
+)
 from .html_snapshot import HtmlAnchorSnapshot, HtmlDocumentSnapshot, parse_html_snapshot
+from .joonggonara import (
+    classify_joonggonara_candidate,
+    is_valid_joonggonara_title,
+    parse_joonggonara_detail_text,
+    parse_joonggonara_search_items,
+)
+from .metadata import (
+    extract_label_value,
+    extract_location_from_text,
+    extract_profile_name_from_aria_label,
+    merge_item_metadata,
+    normalize_sale_status,
+    pick_seller_candidate,
+)
 from .normalization import (
     is_count_or_metric_line,
     is_malformed_listing_title,
@@ -11,36 +39,13 @@ from .normalization import (
     normalize_price_text,
     normalize_whitespace,
 )
-from .metadata import (
-    extract_label_value,
-    extract_location_from_text,
-    extract_profile_name_from_aria_label,
-    merge_item_metadata,
-    normalize_sale_status,
-    pick_seller_candidate,
-)
-from .danggeun_region import (
-    DanggeunRegion,
-    choose_danggeun_region,
-    clear_danggeun_region_cache,
-    parse_region_locations,
-    parse_region_slug,
-    resolve_danggeun_region,
-)
+from .quality import evaluate_scrape_quality
 from .urls import (
     build_danggeun_search_url,
     extract_bunjang_product_id,
     extract_numeric_article_id,
     normalize_url_for_match,
     validate_platform_url,
-)
-from .bunjang import BunjangCardParseResult, parse_bunjang_card_text, parse_bunjang_detail_payload, parse_bunjang_search_items
-from .quality import evaluate_scrape_quality
-from .joonggonara import (
-    classify_joonggonara_candidate,
-    is_valid_joonggonara_title,
-    parse_joonggonara_detail_text,
-    parse_joonggonara_search_items,
 )
 
 __all__ = [

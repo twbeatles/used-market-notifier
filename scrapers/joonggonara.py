@@ -15,7 +15,7 @@ from .marketplace_parsers import (
     parse_joonggonara_detail_text,
     parse_joonggonara_search_items,
 )
-from .selenium_base import By, EC, SeleniumScraper, WebDriverWait
+from .selenium_base import EC, By, SeleniumScraper, WebDriverWait
 
 
 class JoonggonaraScraper(SeleniumScraper):

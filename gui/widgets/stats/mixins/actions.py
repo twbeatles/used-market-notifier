@@ -1,6 +1,7 @@
 """Mixin module: actions."""
 
 from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
@@ -15,7 +16,6 @@ from export_manager import ExportManager
 from models import Item
 
 from ....link_utils import open_external_url
-
 
 if TYPE_CHECKING:
     from gui.widgets.stats.dashboard import StatsWidget

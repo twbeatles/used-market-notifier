@@ -1,14 +1,23 @@
 # gui/message_dialog.py
 """Dialog for generating and copying messages to sellers"""
 
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QGroupBox, QMessageBox
-from qfluentwidgets import BodyLabel, ComboBox, PrimaryPushButton, PushButton, SubtitleLabel, TextEdit
-from typing import Mapping, Sequence
-import sys
 import os
+import sys
+from typing import Mapping, Sequence
+
+from PySide6.QtWidgets import QDialog, QGroupBox, QHBoxLayout, QMessageBox, QVBoxLayout
+from qfluentwidgets import (
+    BodyLabel,
+    ComboBox,
+    PrimaryPushButton,
+    PushButton,
+    SubtitleLabel,
+    TextEdit,
+)
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from message_templates import MessageTemplateManager
+
 from .link_utils import open_external_url
 
 

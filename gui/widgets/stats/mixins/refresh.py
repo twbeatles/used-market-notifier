@@ -1,15 +1,13 @@
 """Mixin module: refresh."""
 
 from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QTableWidgetItem,
 )
-
-
-
 
 if TYPE_CHECKING:
     from gui.widgets.stats.dashboard import StatsWidget

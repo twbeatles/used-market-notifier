@@ -1,11 +1,9 @@
 """Enhanced export dialog with filtering options."""
 
-from PySide6.QtWidgets import (
-    QFileDialog, QMessageBox
-)
 from datetime import datetime
 from typing import TYPE_CHECKING
 
+from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 if TYPE_CHECKING:
     from gui.export.dialog import ExportDialog

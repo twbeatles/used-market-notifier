@@ -1,9 +1,9 @@
 # gui/system_tray.py
 """System tray icon with context menu"""
 
-from PySide6.QtWidgets import QSystemTrayIcon, QMenu
-from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor
 from PySide6.QtCore import Signal
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
+from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
 
 def create_tray_icon() -> QIcon:

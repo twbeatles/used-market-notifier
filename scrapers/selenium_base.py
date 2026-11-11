@@ -1,17 +1,17 @@
 # scrapers/selenium_base.py
 """Selenium-based scraper base class for web scraping"""
 
-import time
 import functools
+import time
 from typing import Any, List, cast
 
 try:
     from selenium import webdriver
-    from selenium.webdriver.chrome.service import Service
     from selenium.webdriver.chrome.options import Options
+    from selenium.webdriver.chrome.service import Service
     from selenium.webdriver.common.by import By
-    from selenium.webdriver.support.ui import WebDriverWait
     from selenium.webdriver.support import expected_conditions as EC
+    from selenium.webdriver.support.ui import WebDriverWait
     from webdriver_manager.chrome import ChromeDriverManager
     SELENIUM_IMPORT_ERROR: Exception | None = None
 except Exception as exc:  # pragma: no cover - exercised via import-safety tests

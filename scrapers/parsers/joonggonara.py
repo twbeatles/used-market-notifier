@@ -4,7 +4,12 @@ from .common import *
 from .html_snapshot import parse_html_snapshot
 from .metadata import extract_label_value
 from .normalization import normalize_location_value, normalize_whitespace
-from .urls import extract_numeric_article_id, normalize_url_for_match, validate_platform_url
+from .urls import (
+    extract_numeric_article_id,
+    normalize_url_for_match,
+    validate_platform_url,
+)
+
 
 def is_valid_joonggonara_title(title: str) -> bool:
     cleaned = normalize_whitespace(title)

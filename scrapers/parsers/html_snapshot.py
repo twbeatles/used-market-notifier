@@ -2,6 +2,7 @@
 
 from .common import HtmlAnchorSnapshot, HtmlDocumentSnapshot, _SnapshotHTMLParser  # noqa: F401 # hub re-export (bunjang)
 
+
 def parse_html_snapshot(html: str) -> HtmlDocumentSnapshot:
     parser = _SnapshotHTMLParser()
     parser.feed(str(html or ""))

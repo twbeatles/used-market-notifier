@@ -1,25 +1,24 @@
 """Mixin module: ui."""
 
 from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPixmap
 from PySide6.QtWidgets import (
-    QLabel,
+    QHBoxLayout,
     QHeaderView,
+    QLabel,
     QSizePolicy,
     QTableWidget,
     QTabWidget,
     QVBoxLayout,
     QWidget,
-    QHBoxLayout,
 )
 from qfluentwidgets import CaptionLabel, PushButton, ScrollArea, SubtitleLabel
 
-
 from ....charts import DailyChart, PlatformChart
-
 
 if TYPE_CHECKING:
     from gui.widgets.stats.dashboard import StatsWidget

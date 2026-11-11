@@ -3,6 +3,7 @@
 from .common import *
 from .normalization import normalize_location_value
 
+
 def extract_label_value(text: str, labels: Iterable[str], *, max_chars: int = 80) -> str | None:
     text_value = str(text or "")
     for label in labels:

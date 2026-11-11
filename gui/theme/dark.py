@@ -2,13 +2,13 @@
 
 from .dark_sections import (
     BASE_QSS,
-    TABS_QSS,
     BUTTONS_QSS,
+    CARDS_QSS,
+    CHROME_QSS,
     INPUTS_QSS,
     LISTS_QSS,
-    CHROME_QSS,
     OVERLAYS_QSS,
-    CARDS_QSS,
+    TABS_QSS,
 )
 
 DARK_STYLE = (

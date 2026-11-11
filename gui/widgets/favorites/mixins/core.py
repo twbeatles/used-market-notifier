@@ -2,14 +2,11 @@
 
 from typing import TYPE_CHECKING
 
-# gui/favorites_widget.py
-
-from PySide6.QtWidgets import (
-    QTableWidgetItem
-)
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 
+# gui/favorites_widget.py
+from PySide6.QtWidgets import QTableWidgetItem
 
 if TYPE_CHECKING:
     from gui.widgets.favorites.widget import FavoritesWidget

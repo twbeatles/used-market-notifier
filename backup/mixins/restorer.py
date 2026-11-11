@@ -1,13 +1,11 @@
 """Backup restore with manifest/basename allowlist validation."""
 
-from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-
 import os
 import shutil
 import sqlite3
 import zipfile
-
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from backup.manager import BackupManager

@@ -1,7 +1,7 @@
 import unittest
 
-from price_utils import parse_price_kr
 from models import Item
+from price_utils import parse_price_kr
 
 
 class TestPriceParseKR(unittest.TestCase):

@@ -2,8 +2,17 @@
 
 from .common import *
 from .metadata import _first_non_empty, _lookup_path, normalize_sale_status
-from .normalization import is_count_or_metric_line, is_malformed_listing_title, is_strict_price_line, looks_like_time_line, normalize_location_value, normalize_price_text, normalize_whitespace
+from .normalization import (
+    is_count_or_metric_line,
+    is_malformed_listing_title,
+    is_strict_price_line,
+    looks_like_time_line,
+    normalize_location_value,
+    normalize_price_text,
+    normalize_whitespace,
+)
 from .urls import extract_bunjang_product_id, validate_platform_url
+
 
 def parse_bunjang_detail_payload(payload: dict[str, Any] | None) -> dict[str, Any]:
     root = payload or {}

@@ -1,12 +1,12 @@
 """mixins mixins."""
 
-from .normalization import SettingsNormalizationMixin
 from .deserialization import SettingsDeserializationMixin
-from .serialization import SettingsSerializationMixin
-from .recovery import SettingsRecoveryMixin
 from .keywords import KeywordSettingsMixin
+from .normalization import SettingsNormalizationMixin
 from .notifiers import NotifierSettingsMixin
 from .presets import PresetSettingsMixin
+from .recovery import SettingsRecoveryMixin
+from .serialization import SettingsSerializationMixin
 
 __all__ = [
     "SettingsNormalizationMixin",

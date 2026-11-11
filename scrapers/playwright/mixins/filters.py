@@ -1,10 +1,8 @@
 """Playwright scraper base package."""
 
-from typing import Literal, TypeVar, TYPE_CHECKING
-
+from typing import TYPE_CHECKING, Literal, TypeVar
 
 from models import Item
-
 
 WaitUntil = Literal["commit", "domcontentloaded", "load", "networkidle"]
 T = TypeVar("T")

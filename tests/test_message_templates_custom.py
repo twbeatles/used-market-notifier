@@ -1,8 +1,7 @@
 import unittest
 
-
-from models import MessageTemplate as ModelTemplate
 from message_templates import MessageTemplateManager
+from models import MessageTemplate as ModelTemplate
 
 
 class TestMessageTemplatesCustom(unittest.TestCase):

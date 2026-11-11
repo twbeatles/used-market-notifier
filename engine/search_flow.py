@@ -1,15 +1,13 @@
 """SearchFlowMixin for MonitorEngine."""
 
-from typing import TYPE_CHECKING
 # pyright: reportAttributeAccessIssue=false
-
 import time
 from datetime import timezone
+from typing import TYPE_CHECKING
 
 from storage.baselines import keyword_search_signature
 
 from .common import *
-
 
 if TYPE_CHECKING:
     from engine.monitor import MonitorEngine

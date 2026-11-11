@@ -1,19 +1,17 @@
 # gui/listings_widget.py
 """All listings browser widget - Shows all scraped items"""
 
-from PySide6.QtWidgets import (
-    QWidget
-)
-
+from PySide6.QtWidgets import QWidget
 
 from .mixins import (
-    ListingsCoreMixin,
-    ListingsShortcutsMixin,
-    ListingsUiMixin,
-    ListingsFiltersMixin,
-    ListingsTableMixin,
     ListingsActionsMixin,
+    ListingsCoreMixin,
+    ListingsFiltersMixin,
+    ListingsShortcutsMixin,
+    ListingsTableMixin,
+    ListingsUiMixin,
 )
+
 
 class ListingsWidget(
     ListingsCoreMixin,  # pyright: ignore[reportGeneralTypeIssues]  # static-only cycle; runtime base is object

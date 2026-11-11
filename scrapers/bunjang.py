@@ -18,7 +18,7 @@ from .marketplace_parsers import (
     parse_html_snapshot,
     pick_seller_candidate,
 )
-from .selenium_base import By, EC, SeleniumScraper, WebDriverWait
+from .selenium_base import EC, By, SeleniumScraper, WebDriverWait
 
 
 class BunjangScraper(SeleniumScraper):

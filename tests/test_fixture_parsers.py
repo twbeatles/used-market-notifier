@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from typing import Any, Mapping, cast
 
+from models import Item
 from scrapers.marketplace_parsers import (
     build_danggeun_search_url,
     classify_joonggonara_candidate,
@@ -15,8 +16,6 @@ from scrapers.marketplace_parsers import (
 )
 from scrapers.playwright_bunjang import PlaywrightBunjangScraper
 from scrapers.playwright_danggeun import PlaywrightDanggeunScraper
-from models import Item
-
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

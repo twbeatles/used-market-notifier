@@ -5,15 +5,12 @@ import shutil
 import zipfile
 from datetime import datetime
 from pathlib import Path
-from typing import Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
-from models import (
-    AppSettings, SearchKeyword, NotifierConfig,
-    NotificationType
-)
+from models import AppSettings, NotificationType, NotifierConfig, SearchKeyword
+
 from ..constants import SETTINGS_FILE
 from ..json_io import write_json_atomic
-
 
 if TYPE_CHECKING:
     from app_settings.manager import SettingsManager

@@ -3,9 +3,8 @@
 Reusable modern UI components with animations and effects.
 """
 
-from PySide6.QtWidgets import (
-    QLabel
-)
+from PySide6.QtWidgets import QLabel
+
 
 class PlatformBadge(QLabel):
     """

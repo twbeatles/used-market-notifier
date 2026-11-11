@@ -1,7 +1,7 @@
 """Keyword manager widget."""
 
-from .common import *
 from .cards import KeywordCard
+from .common import *
 from .dialog import KeywordEditDialog
 
 

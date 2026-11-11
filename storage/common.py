@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from typing import Any, Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from models import Item, FavoriteItem, NotificationLog, SellerFilter
+from models import FavoriteItem, Item, NotificationLog, SellerFilter
 
 _UNSET = object()
 

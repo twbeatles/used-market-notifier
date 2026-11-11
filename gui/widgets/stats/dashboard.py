@@ -6,13 +6,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-
 from .mixins import (
-    StatsCoreMixin,
-    StatsUiMixin,
-    StatsRefreshMixin,
     StatsActionsMixin,
+    StatsCoreMixin,
+    StatsRefreshMixin,
+    StatsUiMixin,
 )
+
 
 class StatsWidget(
     StatsCoreMixin,  # pyright: ignore[reportGeneralTypeIssues]  # static-only cycle; runtime base is object

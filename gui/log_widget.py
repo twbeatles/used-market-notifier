@@ -1,12 +1,11 @@
 # gui/log_widget.py
 """Enhanced real-time log viewer with modern styling"""
 
-from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QPlainTextEdit
-)
-from qfluentwidgets import BodyLabel, CaptionLabel, ComboBox, PushButton, SubtitleLabel
-from PySide6.QtGui import QTextCursor, QFont
 import logging
+
+from PySide6.QtGui import QFont, QTextCursor
+from PySide6.QtWidgets import QHBoxLayout, QPlainTextEdit, QVBoxLayout, QWidget
+from qfluentwidgets import BodyLabel, CaptionLabel, ComboBox, PushButton, SubtitleLabel
 
 
 class QTextEditHandler(logging.Handler):

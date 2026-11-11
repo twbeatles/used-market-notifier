@@ -3,13 +3,9 @@
 Reusable modern UI components with animations and effects.
 """
 
-from PySide6.QtWidgets import (
-    QPushButton, QLabel, QWidget,
-    QVBoxLayout, QHBoxLayout
-)
-from PySide6.QtCore import (
-    Qt
-)
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+
 
 class SectionHeader(QWidget):
     """

@@ -17,9 +17,6 @@ from models import MessageTemplate, TagRule
 
 from .editors import MessageTemplateEditDialog as MessageTemplateEditDialog
 from .editors import TagRuleEditDialog as TagRuleEditDialog
-from .workers import CleanupWorker as CleanupWorker
-from .workers import NotificationTestThread as NotificationTestThread
-
 from .mixins import (
     AutoTaggingSettingsMixin,
     GeneralSettingsMixin,
@@ -31,6 +28,8 @@ from .mixins import (
     SettingsPersistenceMixin,
     UpdateSettingsMixin,
 )
+from .workers import CleanupWorker as CleanupWorker
+from .workers import NotificationTestThread as NotificationTestThread
 
 
 class SettingsDialog(

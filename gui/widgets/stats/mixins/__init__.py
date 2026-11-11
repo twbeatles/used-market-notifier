@@ -1,9 +1,9 @@
 """mixins mixins."""
 
-from .core import StatsCoreMixin
-from .ui import StatsUiMixin
-from .refresh import StatsRefreshMixin
 from .actions import StatsActionsMixin
+from .core import StatsCoreMixin
+from .refresh import StatsRefreshMixin
+from .ui import StatsUiMixin
 
 __all__ = [
     "StatsCoreMixin",

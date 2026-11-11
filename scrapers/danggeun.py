@@ -14,7 +14,7 @@ from .marketplace_parsers import (
     pick_seller_candidate,
     resolve_danggeun_region,
 )
-from .selenium_base import By, EC, SeleniumScraper, WebDriverWait
+from .selenium_base import EC, By, SeleniumScraper, WebDriverWait
 
 
 def _xpath_literal(value: str) -> str:

@@ -1,14 +1,12 @@
 # gui/listings_widget.py
 """All listings browser widget - Shows all scraped items"""
 
-from PySide6.QtWidgets import (
-    QMessageBox, QMenu
-)
-from PySide6.QtCore import Qt
 from typing import TYPE_CHECKING
 
-from ....link_utils import open_external_url
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QMenu, QMessageBox
 
+from ....link_utils import open_external_url
 
 if TYPE_CHECKING:
     from gui.widgets.listings.browser import ListingsWidget

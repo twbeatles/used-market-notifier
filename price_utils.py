@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import re
 
-
 _FREE_KEYWORDS = (
     "무료나눔",
     "무료",

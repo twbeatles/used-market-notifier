@@ -1,4 +1,5 @@
 from typing import TYPE_CHECKING
+
 # pyright: reportAttributeAccessIssue=false
 """Tag display helpers: icon/color lookup and HTML badge rendering."""
 

@@ -1,7 +1,7 @@
 """mixins mixins."""
 
-from .ui import CompareUiMixin
 from .actions import CompareActionsMixin
+from .ui import CompareUiMixin
 
 __all__ = [
     "CompareUiMixin",

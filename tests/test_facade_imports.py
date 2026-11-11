@@ -3,6 +3,10 @@ import unittest
 
 class TestFacadeImports(unittest.TestCase):
     def test_legacy_core_imports_still_work(self):
+        from app_settings import SETTINGS_FILE
+        from app_settings.presets import PresetSettingsMixin
+        from app_settings.recovery import SettingsRecoveryMixin
+        from app_settings.serialization import SettingsSerializationMixin
         from db import DatabaseManager
         from monitor_engine import (
             MonitorEngine,
@@ -15,10 +19,6 @@ class TestFacadeImports(unittest.TestCase):
             SettingsProvider,
         )
         from settings_manager import SettingsManager
-        from app_settings import SETTINGS_FILE
-        from app_settings.serialization import SettingsSerializationMixin
-        from app_settings.recovery import SettingsRecoveryMixin
-        from app_settings.presets import PresetSettingsMixin
 
         self.assertTrue(DatabaseManager)
         self.assertTrue(MonitorEngine)
@@ -75,8 +75,18 @@ class TestFacadeImports(unittest.TestCase):
         self.assertEqual(missing, [])
 
     def test_legacy_gui_imports_still_work(self):
-        from gui.keyword_manager import KeywordCard, KeywordEditDialog, KeywordManagerWidget
+        from backup_manager import BackupManager
+        from gui.compare_dialog import CompareDialog
+        from gui.components import GlassCard, PulsingDot, StatCard
+        from gui.export_dialog import ExportDialog
+        from gui.favorites_widget import FavoritesEditDialog, FavoritesWidget
+        from gui.keyword_manager import (
+            KeywordCard,
+            KeywordEditDialog,
+            KeywordManagerWidget,
+        )
         from gui.listings_widget import ListingsWidget
+        from gui.main_window import MaintenanceCleanupThread, MainWindow, MonitorThread
         from gui.settings_dialog import (
             CleanupWorker,
             MessageTemplateEditDialog,
@@ -85,13 +95,7 @@ class TestFacadeImports(unittest.TestCase):
             TagRuleEditDialog,
         )
         from gui.stats_widget import StatsWidget
-        from gui.main_window import MainWindow, MaintenanceCleanupThread, MonitorThread
         from gui.styles import CATPPUCCIN_MOCHA, DARK_STYLE, LIGHT_STYLE, PLATFORM_INFO
-        from gui.components import GlassCard, PulsingDot, StatCard
-        from backup_manager import BackupManager
-        from gui.export_dialog import ExportDialog
-        from gui.compare_dialog import CompareDialog
-        from gui.favorites_widget import FavoritesEditDialog, FavoritesWidget
         from scrapers.playwright_base import PlaywrightScraper, async_retry
 
         self.assertTrue(KeywordCard)

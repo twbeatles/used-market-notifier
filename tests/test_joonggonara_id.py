@@ -1,6 +1,5 @@
 import unittest
 
-
 from scrapers.joonggonara import JoonggonaraScraper
 
 

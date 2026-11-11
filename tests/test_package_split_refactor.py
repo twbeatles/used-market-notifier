@@ -50,8 +50,8 @@ class TestMessageTemplatesPackage(unittest.TestCase):
         self.assertIn("아이폰", rendered or "")
 
     def test_normalize_models_and_dicts(self):
-        from models import MessageTemplate as ModelTemplate
         from message_templates import MessageTemplate, MessageTemplateManager
+        from models import MessageTemplate as ModelTemplate
 
         mgr = MessageTemplateManager(custom_templates=[
             ModelTemplate(name="m", content="hi {title}", platform="all"),

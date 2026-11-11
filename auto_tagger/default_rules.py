@@ -2,7 +2,6 @@
 
 from typing import Any
 
-
 # Default tag rules - can be customized via settings
 DEFAULT_RULES: list[dict[str, Any]] = [
     {
