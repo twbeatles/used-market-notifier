@@ -143,7 +143,9 @@ def inspect_gui_qt_bindings(
 ) -> QtBindingReport:
     """현재 해석되는 Fluent/Frameless 패키지가 PySide6용인지 검사."""
     fluent_path = _resolved_source("qfluentwidgets", ignore_user_site=ignore_user_site)
-    frameless_path = _resolved_source("qframelesswindow", ignore_user_site=ignore_user_site)
+    frameless_path = _resolved_source(
+        "qframelesswindow", ignore_user_site=ignore_user_site
+    )
     conflicts = installed_conflicting_dists() if check_conflicting_dists else ()
 
     if fluent_path is None and frameless_path is None and not conflicts:
@@ -171,7 +173,9 @@ def inspect_gui_qt_bindings(
                 f"qfluentwidgets가 {fluent_binding} 바인딩입니다: {fluent_path}"
             )
     elif not ignore_user_site:
-        errors.append("qfluentwidgets를 찾을 수 없습니다 (PySide6-Fluent-Widgets 필요).")
+        errors.append(
+            "qfluentwidgets를 찾을 수 없습니다 (PySide6-Fluent-Widgets 필요)."
+        )
 
     if frameless_path is not None:
         frameless_binding = binding_from_source(
@@ -200,8 +204,10 @@ def inspect_gui_qt_bindings(
 def format_gui_qt_binding_error(report: QtBindingReport) -> str:
     lines = [
         "중고거래 알리미 GUI는 PySide6-Fluent-Widgets가 필요합니다.",
-        ("PyQt6-Fluent-Widgets가 같은 환경에 있으면 "
-        "``No module named 'PyQt6'``로 실행·빌드가 실패합니다."),
+        (
+            "PyQt6-Fluent-Widgets가 같은 환경에 있으면 "
+            "``No module named 'PyQt6'``로 실행·빌드가 실패합니다."
+        ),
         "",
         *report.errors,
         "",

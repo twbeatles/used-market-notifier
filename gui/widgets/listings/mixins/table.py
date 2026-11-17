@@ -8,14 +8,22 @@ from PySide6.QtWidgets import QTableWidgetItem
 
 if TYPE_CHECKING:
     from gui.widgets.listings.browser import ListingsWidget
+
     _HostBase_ListingsTableMixin = ListingsWidget
 else:
     _HostBase_ListingsTableMixin = object
 
+
 class ListingsTableMixin(_HostBase_ListingsTableMixin):
     """Table behavior."""
 
-    def _make_table_signature(self, listings: list[dict], platform: str | None, status: str | None, offset: int):
+    def _make_table_signature(
+        self,
+        listings: list[dict],
+        platform: str | None,
+        status: str | None,
+        offset: int,
+    ):
         return (
             platform,
             status,
@@ -39,11 +47,10 @@ class ListingsTableMixin(_HostBase_ListingsTableMixin):
             ),
         )
 
-
     def refresh_listings(self, force: bool = False):
         # Get DB from engine or standalone
         db = None
-        if self.engine and hasattr(self.engine, 'db'):
+        if self.engine and hasattr(self.engine, "db"):
             db = self.engine.db
         elif self._standalone_db:
             db = self._standalone_db
@@ -64,7 +71,7 @@ class ListingsTableMixin(_HostBase_ListingsTableMixin):
                 platform=platform,
                 search=self.search_text,
                 limit=self.page_size,
-                offset=offset
+                offset=offset,
             )
 
             # Get total count (approximate when filtering)
@@ -76,7 +83,9 @@ class ListingsTableMixin(_HostBase_ListingsTableMixin):
 
             signature = self._make_table_signature(listings, platform, status, offset)
             if not force and signature == self._last_table_signature:
-                total_pages = max(1, (self.total_count + self.page_size - 1) // self.page_size)
+                total_pages = max(
+                    1, (self.total_count + self.page_size - 1) // self.page_size
+                )
                 self.page_label.setText(f"{self.current_page + 1} / {total_pages}")
                 self.count_label.setText(f"총 {self.total_count:,}개")
                 self.prev_btn.setEnabled(self.current_page > 0)
@@ -87,35 +96,41 @@ class ListingsTableMixin(_HostBase_ListingsTableMixin):
             self.table.setRowCount(len(listings))
             for i, item in enumerate(listings):
                 # Platform - colorful icon display
-                platform = item.get('platform', '')
+                platform = item.get("platform", "")
                 platform_icons = {
-                    'danggeun': '당근',
-                    'bunjang': '번개',
-                    'joonggonara': '중고'
+                    "danggeun": "당근",
+                    "bunjang": "번개",
+                    "joonggonara": "중고",
                 }
-                platform_item = QTableWidgetItem(str(platform_icons.get(platform, platform) or ""))
-                platform_item.setData(Qt.ItemDataRole.UserRole, item)  # Store full item data
-                platform_item.setData(Qt.ItemDataRole.UserRole + 1, item.get('id'))
+                platform_item = QTableWidgetItem(
+                    str(platform_icons.get(platform, platform) or "")
+                )
+                platform_item.setData(
+                    Qt.ItemDataRole.UserRole, item
+                )  # Store full item data
+                platform_item.setData(Qt.ItemDataRole.UserRole + 1, item.get("id"))
                 self.table.setItem(i, 0, platform_item)
 
                 # Title with truncation hint
-                title = item.get('title', '')
-                title_item = QTableWidgetItem(title[:60] + '...' if len(title) > 60 else title)
+                title = item.get("title", "")
+                title_item = QTableWidgetItem(
+                    title[:60] + "..." if len(title) > 60 else title
+                )
                 title_item.setToolTip(title)  # Full title on hover
                 self.table.setItem(i, 1, title_item)
 
                 # Price with formatting
-                price = item.get('price', '')
+                price = item.get("price", "")
                 price_item = QTableWidgetItem(price)
                 self.table.setItem(i, 2, price_item)
 
                 # Keyword
-                self.table.setItem(i, 3, QTableWidgetItem(item.get('keyword', '')))
+                self.table.setItem(i, 3, QTableWidgetItem(item.get("keyword", "")))
 
                 # Date - formatted nicely
-                created = item.get('created_at', '')
+                created = item.get("created_at", "")
                 if created:
-                    created = created[:16].replace('T', ' ')
+                    created = created[:16].replace("T", " ")
                 self.table.setItem(i, 4, QTableWidgetItem(created))
 
                 # Link button with better visibility
@@ -124,7 +139,9 @@ class ListingsTableMixin(_HostBase_ListingsTableMixin):
                 self.table.setItem(i, 5, link_item)
 
             # Update pagination
-            total_pages = max(1, (self.total_count + self.page_size - 1) // self.page_size)
+            total_pages = max(
+                1, (self.total_count + self.page_size - 1) // self.page_size
+            )
             self.page_label.setText(f"{self.current_page + 1} / {total_pages}")
             self.count_label.setText(f"총 {self.total_count:,}개")
 
@@ -136,12 +153,10 @@ class ListingsTableMixin(_HostBase_ListingsTableMixin):
         except Exception as e:
             print(f"Error refreshing listings: {e}")
 
-
     def prev_page(self):
         if self.current_page > 0:
             self.current_page -= 1
             self.refresh_listings(force=True)
-
 
     def next_page(self):
         total_pages = (self.total_count + self.page_size - 1) // self.page_size

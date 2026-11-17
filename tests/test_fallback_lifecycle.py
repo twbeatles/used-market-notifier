@@ -78,7 +78,13 @@ class FallbackLifecycleTest(unittest.IsolatedAsyncioTestCase):
         await engine.initialize_scrapers(["joonggonara"])
         created_before = len(self.created)
         await engine._enrich_items_with_budget(
-            "joonggonara", "k", _items(10), 10, phase="prefilter", predicate=lambda _: True, force=True
+            "joonggonara",
+            "k",
+            _items(10),
+            10,
+            phase="prefilter",
+            predicate=lambda _: True,
+            force=True,
         )
         self.assertEqual(len(self.created), created_before)
         self.assertFalse(any(s.closed for s in self.created))
@@ -94,7 +100,9 @@ class FallbackLifecycleTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await engine._ensure_scraper("joonggonara", use_fallback=True))
         self.assertEqual([s.kind for s in self.created], ["playwright", "selenium"])
         self.assertTrue(await engine._ensure_scraper("joonggonara", use_fallback=True))
-        self.assertEqual(len(self.created), 2, "an existing healthy fallback must be reused")
+        self.assertEqual(
+            len(self.created), 2, "an existing healthy fallback must be reused"
+        )
         engine._executor.shutdown(wait=True)
 
     async def test_failed_fallback_enters_cooldown_and_keeps_primary(self):

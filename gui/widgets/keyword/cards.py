@@ -43,7 +43,9 @@ class KeywordCard(CardWidget):
         header.addWidget(name_label, 1)
 
         for platform in self.keyword.platforms:
-            header.addWidget(CaptionLabel(PLATFORM_SHORT_NAMES.get(platform, platform), self))
+            header.addWidget(
+                CaptionLabel(PLATFORM_SHORT_NAMES.get(platform, platform), self)
+            )
 
         layout.addLayout(header)
 

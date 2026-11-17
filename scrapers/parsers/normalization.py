@@ -6,9 +6,11 @@ from .common import *
 def normalize_whitespace(value: str | None) -> str:
     return " ".join(str(value or "").split())
 
+
 def normalize_multiline_text(value: str | None) -> str:
     lines = [normalize_whitespace(line) for line in str(value or "").splitlines()]
     return "\n".join(line for line in lines if line)
+
 
 def normalize_price_text(value: Any, *, unknown: str = "가격문의") -> str:
     digits = re.sub(r"[^\d]", "", str(value or ""))
@@ -16,11 +18,15 @@ def normalize_price_text(value: Any, *, unknown: str = "가격문의") -> str:
         return unknown
     return f"{int(digits):,}원"
 
+
 def looks_like_time_line(value: Any) -> bool:
     text = normalize_whitespace(str(value or ""))
     if not text:
         return False
-    return TIME_TEXT_RE.fullmatch(text) is not None or any(marker in text for marker in TIME_MARKERS)
+    return TIME_TEXT_RE.fullmatch(text) is not None or any(
+        marker in text for marker in TIME_MARKERS
+    )
+
 
 def is_strict_price_line(value: Any) -> bool:
     text = normalize_whitespace(str(value or ""))
@@ -31,11 +37,13 @@ def is_strict_price_line(value: Any) -> bool:
         return True
     return STRICT_PRICE_LINE_RE.fullmatch(compact) is not None
 
+
 def is_count_or_metric_line(value: Any) -> bool:
     text = normalize_whitespace(str(value or ""))
     if not text:
         return True
     return re.fullmatch(r"\d{1,3}\+?", text) is not None
+
 
 def is_malformed_listing_title(value: Any) -> bool:
     text = normalize_whitespace(str(value or ""))
@@ -47,7 +55,16 @@ def is_malformed_listing_title(value: Any) -> bool:
     lowered = text.lower()
     if any(
         marker in lowered
-        for marker in ("광고", "no title", "제목 없음", "판매완료", "예약중", "거래완료", "배송비포함", "검수가능")
+        for marker in (
+            "광고",
+            "no title",
+            "제목 없음",
+            "판매완료",
+            "예약중",
+            "거래완료",
+            "배송비포함",
+            "검수가능",
+        )
     ):
         return True
     if text in UNKNOWN_LOCATION_TEXTS or text.replace(" ", "") == "지역정보없음":
@@ -57,6 +74,7 @@ def is_malformed_listing_title(value: Any) -> bool:
     if looks_like_time_line(text) or is_count_or_metric_line(text):
         return True
     return False
+
 
 def normalize_location_value(value: Any) -> str | None:
     text = normalize_whitespace(str(value or ""))
@@ -72,6 +90,10 @@ def normalize_location_value(value: Any) -> str | None:
     compact = text.replace(" ", "")
     if compact in {"지역정보없음"} or text in UNKNOWN_LOCATION_TEXTS:
         return None
-    if looks_like_time_line(text) or is_count_or_metric_line(text) or is_strict_price_line(text):
+    if (
+        looks_like_time_line(text)
+        or is_count_or_metric_line(text)
+        or is_strict_price_line(text)
+    ):
         return None
     return text

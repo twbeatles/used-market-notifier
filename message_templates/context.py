@@ -18,13 +18,17 @@ def create_context_from_listing(
         Context dict for template rendering
     """
     platform_names = {
-        'danggeun': '당근마켓',
-        'bunjang': '번개장터',
-        'joonggonara': '중고나라'
+        "danggeun": "당근마켓",
+        "bunjang": "번개장터",
+        "joonggonara": "중고나라",
     }
 
-    platform_key_raw = listing.get('platform', '')
-    platform_key = platform_key_raw if isinstance(platform_key_raw, str) else str(platform_key_raw or "")
+    platform_key_raw = listing.get("platform", "")
+    platform_key = (
+        platform_key_raw
+        if isinstance(platform_key_raw, str)
+        else str(platform_key_raw or "")
+    )
 
     def _as_text(value: object, default: str = "") -> str:
         if isinstance(value, str):
@@ -34,12 +38,12 @@ def create_context_from_listing(
         return str(value)
 
     return {
-        'title': _as_text(listing.get('title', '')),
-        'price': _as_text(listing.get('price', '')),
-        'seller': _as_text(listing.get('seller', '')),
-        'location': _as_text(listing.get('location', '')),
-        'platform': platform_names.get(platform_key, platform_key),
-        'target_price': f"{target_price:,}원" if target_price is not None else '',
+        "title": _as_text(listing.get("title", "")),
+        "price": _as_text(listing.get("price", "")),
+        "seller": _as_text(listing.get("seller", "")),
+        "location": _as_text(listing.get("location", "")),
+        "platform": platform_names.get(platform_key, platform_key),
+        "target_price": f"{target_price:,}원" if target_price is not None else "",
     }
 
 

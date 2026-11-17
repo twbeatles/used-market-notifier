@@ -20,7 +20,9 @@ class UpdaterMixin(QWidget):
     """MainWindow에 붙는 업데이트 조율."""
 
     def _start_auto_update_check_if_enabled(self) -> None:
-        enabled = bool(getattr(self.settings_manager.settings, "auto_check_update", True))
+        enabled = bool(
+            getattr(self.settings_manager.settings, "auto_check_update", True)
+        )
         if not enabled:
             return
         self.request_update_check(interactive=False)
@@ -57,7 +59,9 @@ class UpdaterMixin(QWidget):
     def request_update_check(self, *, interactive: bool) -> None:
         if self._update_thread_running():
             if interactive:
-                self._publish_update_status("이미 업데이트 작업을 진행 중입니다.", "warning")
+                self._publish_update_status(
+                    "이미 업데이트 작업을 진행 중입니다.", "warning"
+                )
             return
         self._update_interactive = interactive
         if interactive:
@@ -93,7 +97,9 @@ class UpdaterMixin(QWidget):
         self._pending_manifest = manifest
         size_mb = manifest.artifact_size / (1024 * 1024)
         expires = manifest.expires_at.strftime("%Y-%m-%d")
-        self._publish_update_status(f"새 버전 v{manifest.version}", "accent", force=True)
+        self._publish_update_status(
+            f"새 버전 v{manifest.version}", "accent", force=True
+        )
         proceed = QMessageBox.question(
             self,
             "업데이트",
@@ -122,7 +128,9 @@ class UpdaterMixin(QWidget):
         if not getattr(self, "_update_interactive", False):
             logger.warning("자동 업데이트 확인 실패: %s", error_message)
             return
-        self._publish_update_status(f"확인 실패: {error_message}", "warning", force=True)
+        self._publish_update_status(
+            f"확인 실패: {error_message}", "warning", force=True
+        )
         QMessageBox.warning(
             self,
             "업데이트 확인 실패",
@@ -134,7 +142,9 @@ class UpdaterMixin(QWidget):
         self._update_service = service
         self._pending_manifest = manifest
         self._publish_update_busy(checking=False, downloading=True)
-        self._publish_update_status("다운로드하고 서명을 검증하는 중...", "accent", force=True)
+        self._publish_update_status(
+            "다운로드하고 서명을 검증하는 중...", "accent", force=True
+        )
         thread = UpdateDownloadThread(manifest, service, self)
         thread.progress.connect(self._on_update_progress)
         thread.completed.connect(self._on_update_download_complete)
@@ -158,7 +168,9 @@ class UpdaterMixin(QWidget):
 
     def _on_update_download_failed(self, error_message: str) -> None:
         self._publish_update_busy(checking=False, downloading=False)
-        self._publish_update_status(f"다운로드 실패: {error_message}", "warning", force=True)
+        self._publish_update_status(
+            f"다운로드 실패: {error_message}", "warning", force=True
+        )
         QMessageBox.critical(
             self,
             "업데이트 실패",
@@ -169,18 +181,21 @@ class UpdaterMixin(QWidget):
         self._publish_update_busy(checking=False, downloading=False)
         manifest = getattr(self, "_pending_manifest", None)
         service = getattr(self, "_update_service", None)
-        if not isinstance(manifest, ReleaseManifest) or not isinstance(service, UpdateService):
+        if not isinstance(manifest, ReleaseManifest) or not isinstance(
+            service, UpdateService
+        ):
             self._on_update_download_failed("다운로드 결과를 확인할 수 없습니다.")
             return
-        self._publish_update_status(f"v{manifest.version} 검증이 끝났습니다.", "success", force=True)
+        self._publish_update_status(
+            f"v{manifest.version} 검증이 끝났습니다.", "success", force=True
+        )
         import sys
 
         if not getattr(sys, "frozen", False):
             QMessageBox.information(
                 self,
                 "개발 환경",
-                "패키징된 실행 파일에서만 교체합니다.\n"
-                f"검증된 파일: {staged_path}",
+                f"패키징된 실행 파일에서만 교체합니다.\n검증된 파일: {staged_path}",
             )
             return
         apply_now = QMessageBox.question(
@@ -197,7 +212,9 @@ class UpdaterMixin(QWidget):
                 before_exit=self._prepare_process_exit_for_update,
             )
         except Exception as exc:
-            QMessageBox.critical(self, "업데이트 적용 실패", f"업데이트를 시작하지 못했습니다.\n{exc}")
+            QMessageBox.critical(
+                self, "업데이트 적용 실패", f"업데이트를 시작하지 못했습니다.\n{exc}"
+            )
 
     def _prepare_process_exit_for_update(self) -> None:
         self._is_quitting = True
@@ -214,7 +231,9 @@ class UpdaterMixin(QWidget):
         if callable(hide):
             hide()
 
-    def _publish_update_status(self, text: str, kind: str, *, force: bool = False) -> None:
+    def _publish_update_status(
+        self, text: str, kind: str, *, force: bool = False
+    ) -> None:
         hooks = getattr(self, "_update_ui_hooks", None)
         setter = getattr(hooks, "set_update_status", None)
         if callable(setter):

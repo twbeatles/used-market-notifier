@@ -26,17 +26,20 @@ def parse_bunjang_detail_payload(payload: dict[str, Any] | None) -> dict[str, An
     if not isinstance(shop, dict):
         shop = {}
 
-    seller = normalize_whitespace(
-        _first_non_empty(
-            shop.get("name"),
-            shop.get("shopName"),
-            shop.get("userName"),
-            product.get("sellerName"),
-            product.get("userName"),
-            _lookup_path(shop, ("seller", "name")),
+    seller = (
+        normalize_whitespace(
+            _first_non_empty(
+                shop.get("name"),
+                shop.get("shopName"),
+                shop.get("userName"),
+                product.get("sellerName"),
+                product.get("userName"),
+                _lookup_path(shop, ("seller", "name")),
+            )
+            or ""
         )
-        or ""
-    ) or None
+        or None
+    )
 
     location = normalize_location_value(
         _first_non_empty(
@@ -79,14 +82,17 @@ def parse_bunjang_detail_payload(payload: dict[str, Any] | None) -> dict[str, An
         )
     )
 
-    title = normalize_whitespace(
-        _first_non_empty(
-            product.get("name"),
-            product.get("title"),
-            root.get("name"),
+    title = (
+        normalize_whitespace(
+            _first_non_empty(
+                product.get("name"),
+                product.get("title"),
+                root.get("name"),
+            )
+            or ""
         )
-        or ""
-    ) or None
+        or None
+    )
 
     return {
         "seller": seller,
@@ -97,14 +103,21 @@ def parse_bunjang_detail_payload(payload: dict[str, Any] | None) -> dict[str, An
         "title": title,
     }
 
+
 def parse_bunjang_card_text(text: str) -> BunjangCardParseResult:
     raw_lines = [normalize_whitespace(line) for line in str(text or "").splitlines()]
-    lines = [line for line in raw_lines if line and line != "·" and line not in BUNJANG_BADGE_LINES]
+    lines = [
+        line
+        for line in raw_lines
+        if line and line != "·" and line not in BUNJANG_BADGE_LINES
+    ]
 
     is_ad = any(line.upper() in BUNJANG_AD_TEXTS for line in lines[:2])
     lines = [line for line in lines if line.upper() not in BUNJANG_AD_TEXTS]
     if not lines:
-        return BunjangCardParseResult("", "N/A", None, is_ad=is_ad, malformed_reason="empty")
+        return BunjangCardParseResult(
+            "", "N/A", None, is_ad=is_ad, malformed_reason="empty"
+        )
 
     price = "N/A"
     price_idx = -1
@@ -131,7 +144,7 @@ def parse_bunjang_card_text(text: str) -> BunjangCardParseResult:
 
     title = ""
     if price_idx >= 0:
-        for line in lines[price_idx + 1:]:
+        for line in lines[price_idx + 1 :]:
             if valid_title_candidate(line):
                 title = line
                 break
@@ -149,9 +162,14 @@ def parse_bunjang_card_text(text: str) -> BunjangCardParseResult:
     location: str | None = None
     if title:
         title_index = lines.index(title) if title in lines else -1
-        search_lines = lines[title_index + 1:] if title_index >= 0 else lines
+        search_lines = lines[title_index + 1 :] if title_index >= 0 else lines
         for line in reversed(search_lines):
-            if line == title or is_strict_price_line(line) or looks_like_time_line(line) or is_count_or_metric_line(line):
+            if (
+                line == title
+                or is_strict_price_line(line)
+                or looks_like_time_line(line)
+                or is_count_or_metric_line(line)
+            ):
                 continue
             normalized = normalize_location_value(line)
             if normalized and LOCATION_RE.search(normalized):
@@ -164,7 +182,10 @@ def parse_bunjang_card_text(text: str) -> BunjangCardParseResult:
     elif is_malformed_listing_title(title):
         malformed_reason = "malformed_title"
 
-    return BunjangCardParseResult(title, price, location, is_ad=is_ad, malformed_reason=malformed_reason)
+    return BunjangCardParseResult(
+        title, price, location, is_ad=is_ad, malformed_reason=malformed_reason
+    )
+
 
 def parse_bunjang_search_items(
     snapshot: HtmlDocumentSnapshot,
@@ -194,7 +215,9 @@ def parse_bunjang_search_items(
     ]
     metrics["dom_product_link_count"] = len(product_links)
 
-    data_pid_cards = [anchor for anchor in snapshot.anchors if anchor.attrs.get("data-pid")]
+    data_pid_cards = [
+        anchor for anchor in snapshot.anchors if anchor.attrs.get("data-pid")
+    ]
     metrics["dom_card_count"] = len(data_pid_cards)
 
     def append_anchor(anchor: HtmlAnchorSnapshot, *, from_data_pid: bool) -> None:
@@ -250,6 +273,8 @@ def parse_bunjang_search_items(
             break
         append_anchor(anchor, from_data_pid=True)
 
-    metrics["items_after_data_pid"] = max(0, len(items) - int(metrics["items_after_dom_fallback"]))
+    metrics["items_after_data_pid"] = max(
+        0, len(items) - int(metrics["items_after_dom_fallback"])
+    )
     metrics["drop_reason_count"] = drop_reasons
     return items, metrics

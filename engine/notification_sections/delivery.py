@@ -5,7 +5,9 @@ from ..notifications import NotificationDeliveryResult, NotificationJob
 
 
 class NotificationDeliveryMixin:
-    async def _deliver_notification(self, job: NotificationJob, queue_wait_ms: float = 0.0) -> bool:
+    async def _deliver_notification(
+        self, job: NotificationJob, queue_wait_ms: float = 0.0
+    ) -> bool:
         """Send one notification job to all configured channels."""
         decision = self._notification_policy()
         if not decision.allowed:
@@ -28,10 +30,10 @@ class NotificationDeliveryMixin:
                 if success:
                     sent_count += 1
                     if job.listing_id:
-                        noti_type = notifier.__class__.__name__.replace("Notifier", "").lower()
-                        msg_preview = (
-                            f"{'📉 Price change' if job.is_price_change else '🆕 New item'}: {job.item.title}"
-                        )
+                        noti_type = notifier.__class__.__name__.replace(
+                            "Notifier", ""
+                        ).lower()
+                        msg_preview = f"{'📉 Price change' if job.is_price_change else '🆕 New item'}: {job.item.title}"
                         self.db.log_notification(job.listing_id, noti_type, msg_preview)
             except Exception as e:
                 self.logger.error(f"Notification error: {e}")
@@ -52,17 +54,25 @@ class NotificationDeliveryMixin:
             self._log_notification_skip(job, decision.status, decision.reason)
             return result
         if not self.notifiers:
-            self._log_notification_skip(job, "skipped_no_channel", "no notifier channels configured")
+            self._log_notification_skip(
+                job, "skipped_no_channel", "no notifier channels configured"
+            )
             return result
 
-        target_channels = {channel.strip().lower() for channel in (job.target_channels or []) if channel}
+        target_channels = {
+            channel.strip().lower()
+            for channel in (job.target_channels or [])
+            if channel
+        }
         target_notifiers = [
             notifier
             for notifier in self.notifiers
             if not target_channels or self._notifier_type(notifier) in target_channels
         ]
         if not target_notifiers:
-            self._log_notification_skip(job, "skipped_target_channel", "no target notifier matched retry scope")
+            self._log_notification_skip(
+                job, "skipped_target_channel", "no target notifier matched retry scope"
+            )
             return result
 
         msg_preview = self._build_notification_preview(job)
@@ -83,7 +93,9 @@ class NotificationDeliveryMixin:
                     success = await notifier.send_item(job.item, with_image=True)
 
                 delivery_meta = (
-                    notifier.get_last_delivery_result() if hasattr(notifier, "get_last_delivery_result") else {}
+                    notifier.get_last_delivery_result()
+                    if hasattr(notifier, "get_last_delivery_result")
+                    else {}
                 )
                 if isinstance(delivery_meta, dict):
                     rate_limited = bool(delivery_meta.get("rate_limited"))

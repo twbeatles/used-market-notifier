@@ -7,6 +7,7 @@ from qfluentwidgets import PrimaryPushButton, PushButton, SpinBox, TextEdit
 
 class FavoritesEditDialog(QDialog):
     """Dialog to edit favorite notes and target price"""
+
     def __init__(self, notes: str, target_price: int | None, parent=None):
         super().__init__(parent)
         self.setWindowTitle("즐겨찾기 수정")
@@ -46,6 +47,6 @@ class FavoritesEditDialog(QDialog):
     def get_data(self):
         tp = self.target_price_spin.value()
         return {
-            'target_price': tp if tp > 0 else None,
-            'notes': self.notes_edit.toPlainText()
+            "target_price": tp if tp > 0 else None,
+            "notes": self.notes_edit.toPlainText(),
         }

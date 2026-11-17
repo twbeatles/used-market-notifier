@@ -22,4 +22,3 @@ DB_PATH = "listings.db"
 # Scraper Config
 CHECK_INTERVAL_SECONDS = 300  # 5 minutes
 HEADLESS_MODE = True
-

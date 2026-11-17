@@ -6,9 +6,11 @@ from models import NotificationSchedule, ThemeMode
 
 if TYPE_CHECKING:
     from app_settings.manager import SettingsManager
+
     _HostBase_SettingsNormalizationMixin = SettingsManager
 else:
     _HostBase_SettingsNormalizationMixin = object
+
 
 class SettingsNormalizationMixin(_HostBase_SettingsNormalizationMixin):
     """Normalization behavior."""
@@ -23,7 +25,6 @@ class SettingsNormalizationMixin(_HostBase_SettingsNormalizationMixin):
             raw_value,
             default_value,
         )
-
 
     def _as_bool(self, data: dict, key: str, default: bool) -> bool:
         raw = data.get(key, default)
@@ -40,8 +41,15 @@ class SettingsNormalizationMixin(_HostBase_SettingsNormalizationMixin):
         self._mark_normalized(key, raw, default)
         return default
 
-
-    def _as_int(self, data: dict, key: str, default: int, *, min_value: int, max_value: int | None = None) -> int:
+    def _as_int(
+        self,
+        data: dict,
+        key: str,
+        default: int,
+        *,
+        min_value: int,
+        max_value: int | None = None,
+    ) -> int:
         raw = data.get(key, default)
         try:
             value = int(raw)
@@ -55,7 +63,6 @@ class SettingsNormalizationMixin(_HostBase_SettingsNormalizationMixin):
             self._mark_normalized(key, raw, value)
         return value
 
-
     def _as_optional_int(self, value: Any, field: str) -> int | None:
         if value in (None, ""):
             return None
@@ -68,7 +75,6 @@ class SettingsNormalizationMixin(_HostBase_SettingsNormalizationMixin):
             self._mark_normalized(field, value, None)
             return None
         return parsed
-
 
     def _as_str_list(self, value: Any, field: str) -> list[str]:
         if value is None:
@@ -84,10 +90,11 @@ class SettingsNormalizationMixin(_HostBase_SettingsNormalizationMixin):
             self._mark_normalized(field, value, result)
         return result
 
-
     def _as_platforms(self, value: Any, field: str) -> list[str]:
         raw_values = self._as_str_list(value, field)
-        result = [platform for platform in raw_values if platform in self.VALID_PLATFORMS]
+        result = [
+            platform for platform in raw_values if platform in self.VALID_PLATFORMS
+        ]
         if not result:
             result = [str(platform) for platform in self.VALID_PLATFORMS]
             if value != result:
@@ -96,7 +103,6 @@ class SettingsNormalizationMixin(_HostBase_SettingsNormalizationMixin):
             self._mark_normalized(field, value, result)
         return result
 
-
     def _as_theme(self, value: Any) -> ThemeMode:
         try:
             return ThemeMode(str(value or ThemeMode.DARK.value))
@@ -104,14 +110,12 @@ class SettingsNormalizationMixin(_HostBase_SettingsNormalizationMixin):
             self._mark_normalized("theme_mode", value, ThemeMode.DARK.value)
             return ThemeMode.DARK
 
-
     def _as_scraper_mode(self, value: Any) -> str:
         mode = str(value or "playwright_primary").strip().lower()
         if mode not in self.VALID_SCRAPER_MODES:
             self._mark_normalized("scraper_mode", value, "playwright_primary")
             return "playwright_primary"
         return mode
-
 
     def _normalize_schedule(self, data: Any) -> NotificationSchedule:
         schedule_data = data if isinstance(data, dict) else {}
@@ -132,7 +136,11 @@ class SettingsNormalizationMixin(_HostBase_SettingsNormalizationMixin):
             self._mark_normalized("notification_schedule.days", days_raw, days)
         return NotificationSchedule(
             enabled=self._as_bool(schedule_data, "enabled", True),
-            start_hour=self._as_int(schedule_data, "start_hour", 0, min_value=0, max_value=23),
-            end_hour=self._as_int(schedule_data, "end_hour", 24, min_value=0, max_value=24),
+            start_hour=self._as_int(
+                schedule_data, "start_hour", 0, min_value=0, max_value=23
+            ),
+            end_hour=self._as_int(
+                schedule_data, "end_hour", 24, min_value=0, max_value=24
+            ),
             days=days,
         )

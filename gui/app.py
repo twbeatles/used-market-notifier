@@ -63,7 +63,9 @@ def _check_gui_dependencies() -> None:
         if "PyQt" in str(exc):
             from .qt_binding import format_gui_qt_binding_error, inspect_gui_qt_bindings
 
-            print(format_gui_qt_binding_error(inspect_gui_qt_bindings()), file=sys.stderr)
+            print(
+                format_gui_qt_binding_error(inspect_gui_qt_bindings()), file=sys.stderr
+            )
             raise SystemExit(1) from exc
         packages = " ".join(missing)
         print(

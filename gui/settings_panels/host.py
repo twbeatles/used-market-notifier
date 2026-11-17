@@ -15,7 +15,9 @@ logger = logging.getLogger("SettingsHost")
 
 
 def _is_host(candidate: Any) -> bool:
-    return candidate is not None and callable(getattr(candidate, "stop_monitoring", None))
+    return candidate is not None and callable(
+        getattr(candidate, "stop_monitoring", None)
+    )
 
 
 def resolve_settings_host(widget: Any) -> Any | None:

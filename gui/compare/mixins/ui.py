@@ -24,9 +24,11 @@ from qfluentwidgets import (
 
 if TYPE_CHECKING:
     from gui.compare.dialog import CompareDialog
+
     _HostBase_CompareUiMixin = CompareDialog
 else:
     _HostBase_CompareUiMixin = object
+
 
 class CompareUiMixin(_HostBase_CompareUiMixin):
     """Ui behavior."""
@@ -73,12 +75,12 @@ class CompareUiMixin(_HostBase_CompareUiMixin):
         # Get prices and find min/max
         prices = []
         for item in self.listings:
-            price_num = item.get('price_numeric', 0)
+            price_num = item.get("price_numeric", 0)
             if not price_num:
                 # Try to parse from price string
-                price_str = item.get('price', '')
+                price_str = item.get("price", "")
                 try:
-                    price_num = int(''.join(c for c in price_str if c.isdigit()) or '0')
+                    price_num = int("".join(c for c in price_str if c.isdigit()) or "0")
                 except Exception:
                     price_num = 0
             prices.append(price_num)
@@ -93,7 +95,7 @@ class CompareUiMixin(_HostBase_CompareUiMixin):
             bar_layout.setContentsMargins(8, 0, 8, 0)
 
             # Price label
-            price_str = item.get('price', '가격미정')
+            price_str = item.get("price", "가격미정")
             if price == min_price and min_price > 0:
                 price_label = StrongBodyLabel(f"{price_str} (최저가)", bar_widget)
             else:
@@ -102,7 +104,9 @@ class CompareUiMixin(_HostBase_CompareUiMixin):
             bar_layout.addWidget(price_label, alignment=Qt.AlignmentFlag.AlignCenter)
 
             # Bar
-            bar_height = int((price / max_price) * 40) if max_price > 0 and price > 0 else 5
+            bar_height = (
+                int((price / max_price) * 40) if max_price > 0 and price > 0 else 5
+            )
             bar = QFrame()
             bar_color = "#a6e3a1" if price == min_price and min_price > 0 else "#89b4fa"
             bar.setStyleSheet(f"""
@@ -115,7 +119,7 @@ class CompareUiMixin(_HostBase_CompareUiMixin):
             bar_layout.addWidget(bar, alignment=Qt.AlignmentFlag.AlignCenter)
 
             # Item number
-            num_label = CaptionLabel(f"매물 {i+1}", bar_widget)
+            num_label = CaptionLabel(f"매물 {i + 1}", bar_widget)
             bar_layout.addWidget(num_label, alignment=Qt.AlignmentFlag.AlignCenter)
 
             price_layout.addWidget(bar_widget)
@@ -126,65 +130,87 @@ class CompareUiMixin(_HostBase_CompareUiMixin):
         # Comparison table (rows = attributes, columns = items)
         self.table = QTableWidget()
         self.table.setColumnCount(len(self.listings))
-        self.table.setRowCount(8)  # Platform, Title, Price, Seller, Location, Date, Status, Link
+        self.table.setRowCount(
+            8
+        )  # Platform, Title, Price, Seller, Location, Date, Status, Link
 
         # Row headers
-        row_labels = ["플랫폼", "제목", "가격", "판매자", "지역", "등록일", "상태", "링크"]
+        row_labels = [
+            "플랫폼",
+            "제목",
+            "가격",
+            "판매자",
+            "지역",
+            "등록일",
+            "상태",
+            "링크",
+        ]
         self.table.setVerticalHeaderLabels(row_labels)
 
         # Column headers (item numbers)
-        col_labels = [f"매물 {i+1}" for i in range(len(self.listings))]
+        col_labels = [f"매물 {i + 1}" for i in range(len(self.listings))]
         self.table.setHorizontalHeaderLabels(col_labels)
 
         # Fill data
         for col, item in enumerate(self.listings):
             platform_icons = {
-                'danggeun': '당근마켓',
-                'bunjang': '번개장터',
-                'joonggonara': '중고나라'
+                "danggeun": "당근마켓",
+                "bunjang": "번개장터",
+                "joonggonara": "중고나라",
             }
 
             # Row 0: Platform
-            self.table.setItem(0, col, QTableWidgetItem(
-                str(platform_icons.get(item.get('platform', ''), item.get('platform', '')) or "")
-            ))
+            self.table.setItem(
+                0,
+                col,
+                QTableWidgetItem(
+                    str(
+                        platform_icons.get(
+                            item.get("platform", ""), item.get("platform", "")
+                        )
+                        or ""
+                    )
+                ),
+            )
 
             # Row 1: Title
-            title_item = QTableWidgetItem(item.get('title', ''))
-            title_item.setToolTip(item.get('title', ''))  # Show full title on hover
+            title_item = QTableWidgetItem(item.get("title", ""))
+            title_item.setToolTip(item.get("title", ""))  # Show full title on hover
             self.table.setItem(1, col, title_item)
 
             # Row 2: Price
-            price_item = QTableWidgetItem(item.get('price', ''))
+            price_item = QTableWidgetItem(item.get("price", ""))
             if prices[col] == min_price and min_price > 0:
                 price_item.setBackground(QColor("#2a4d3e"))
                 price_item.setText(f"{item.get('price', '')} (최저가)")
             self.table.setItem(2, col, price_item)
 
             # Row 3: Seller
-            self.table.setItem(3, col, QTableWidgetItem(item.get('seller', '-')))
+            self.table.setItem(3, col, QTableWidgetItem(item.get("seller", "-")))
 
             # Row 4: Location
-            self.table.setItem(4, col, QTableWidgetItem(item.get('location', '-')))
+            self.table.setItem(4, col, QTableWidgetItem(item.get("location", "-")))
 
             # Row 5: Date
-            created = item.get('created_at', '')
+            created = item.get("created_at", "")
             if created:
                 created = created[:10]  # Just the date part
-            self.table.setItem(5, col, QTableWidgetItem(created or '-'))
+            self.table.setItem(5, col, QTableWidgetItem(created or "-"))
 
             # Row 6: Status
             status_map = {
-                'for_sale': '판매중',
-                'reserved': '예약중',
-                'sold': '판매완료',
+                "for_sale": "판매중",
+                "reserved": "예약중",
+                "sold": "판매완료",
             }
-            status = item.get('sale_status', 'for_sale')
-            self.table.setItem(6, col, QTableWidgetItem(status_map.get(status, status or '알수없음')))
+            status = item.get("sale_status", "for_sale")
+            self.table.setItem(
+                6, col, QTableWidgetItem(status_map.get(status, status or "알수없음"))
+            )
 
             # Row 7: Link
             link_item = QTableWidgetItem("열기")
-            link_item.setData(Qt.ItemDataRole.UserRole, item.get('url', ''))
+            link_item.setData(Qt.ItemDataRole.UserRole, item.get("url", ""))
             self.table.setItem(7, col, link_item)
 
         # Style

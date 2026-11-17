@@ -6,9 +6,11 @@ from models import NotificationType, NotifierConfig
 
 if TYPE_CHECKING:
     from app_settings.manager import SettingsManager
+
     _HostBase_NotifierSettingsMixin = SettingsManager
 else:
     _HostBase_NotifierSettingsMixin = object
+
 
 class NotifierSettingsMixin(_HostBase_NotifierSettingsMixin):
     """Notifiers behavior."""
@@ -19,13 +21,11 @@ class NotifierSettingsMixin(_HostBase_NotifierSettingsMixin):
                 return n
         return None
 
-
     def get_discord_config(self) -> NotifierConfig | None:
         for n in self.settings.notifiers:
             if n.type == NotificationType.DISCORD:
                 return n
         return None
-
 
     def get_slack_config(self) -> NotifierConfig | None:
         for n in self.settings.notifiers:

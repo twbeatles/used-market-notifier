@@ -17,7 +17,9 @@ class TestBackupManager(unittest.TestCase):
             # Create a tiny sqlite db
             conn = sqlite3.connect(db_path)
             try:
-                conn.execute("CREATE TABLE IF NOT EXISTS t (id INTEGER PRIMARY KEY, v TEXT)")
+                conn.execute(
+                    "CREATE TABLE IF NOT EXISTS t (id INTEGER PRIMARY KEY, v TEXT)"
+                )
                 conn.execute("INSERT INTO t (v) VALUES ('x')")
                 conn.commit()
             finally:
@@ -25,10 +27,12 @@ class TestBackupManager(unittest.TestCase):
 
             # Create a settings file
             with open(settings_path, "w", encoding="utf-8") as f:
-                f.write("{\"ok\": true}\n")
+                f.write('{"ok": true}\n')
 
             mgr = BackupManager(backup_dir=backup_dir)
-            backup_path = mgr.create_backup(db_path=db_path, settings_path=settings_path)
+            backup_path = mgr.create_backup(
+                db_path=db_path, settings_path=settings_path
+            )
             self.assertIsNotNone(backup_path)
             assert backup_path is not None
             self.assertTrue(os.path.exists(backup_path))
@@ -48,15 +52,23 @@ class TestBackupManager(unittest.TestCase):
             outside_path = os.path.join(tmp, "outside.txt")
 
             mgr = BackupManager(backup_dir=backup_dir)
-            for index, unsafe_name in enumerate(("../outside.txt", "C:/outside.txt", "nested/../../outside.txt")):
+            for index, unsafe_name in enumerate(
+                ("../outside.txt", "C:/outside.txt", "nested/../../outside.txt")
+            ):
                 with self.subTest(unsafe_name=unsafe_name):
-                    backup_path = os.path.join(backup_dir, f"backup_malicious_{index}.zip")
+                    backup_path = os.path.join(
+                        backup_dir, f"backup_malicious_{index}.zip"
+                    )
                     with zipfile.ZipFile(backup_path, "w", zipfile.ZIP_DEFLATED) as zf:
                         zf.writestr("listings.db", b"not really sqlite")
                         zf.writestr("settings.json", "{}")
                         zf.writestr(unsafe_name, "bad")
 
-                    self.assertFalse(mgr.restore_backup(backup_path, db_path=db_path, settings_path=settings_path))
+                    self.assertFalse(
+                        mgr.restore_backup(
+                            backup_path, db_path=db_path, settings_path=settings_path
+                        )
+                    )
                     self.assertFalse(os.path.exists(outside_path))
                     self.assertFalse(os.path.exists(db_path))
                     self.assertFalse(os.path.exists(settings_path))
@@ -80,11 +92,15 @@ class TestBackupManager(unittest.TestCase):
 
             with zipfile.ZipFile(backup_path, "w", zipfile.ZIP_DEFLATED) as zf:
                 zf.write(source_db, "listings.db")
-                zf.writestr("settings.json", "{\"legacy\": true}\n")
+                zf.writestr("settings.json", '{"legacy": true}\n')
                 zf.writestr("backup_info.txt", "legacy")
 
             mgr = BackupManager(backup_dir=backup_dir)
-            self.assertTrue(mgr.restore_backup(backup_path, db_path=db_path, settings_path=settings_path))
+            self.assertTrue(
+                mgr.restore_backup(
+                    backup_path, db_path=db_path, settings_path=settings_path
+                )
+            )
             self.assertTrue(os.path.exists(db_path))
             self.assertTrue(os.path.exists(settings_path))
 

@@ -7,6 +7,7 @@ from .common import *
 
 if TYPE_CHECKING:
     from storage.database import DatabaseManager
+
     _HostBase_BaselineMixin = DatabaseManager
 else:
     _HostBase_BaselineMixin = object

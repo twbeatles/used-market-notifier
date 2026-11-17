@@ -48,7 +48,6 @@ class SettingsManager(
         self.last_recovered_backup: str | None = None
         self.settings = self.load()
 
-
     def load(self) -> AppSettings:
         """Load settings from JSON file"""
         if not self.settings_path.exists():
@@ -56,14 +55,13 @@ class SettingsManager(
             return self._create_default()
 
         try:
-            with open(self.settings_path, encoding='utf-8') as f:
+            with open(self.settings_path, encoding="utf-8") as f:
                 data = json.load(f)
             self._reset_load_recovery_state()
             return self._from_dict(data)
         except (json.JSONDecodeError, UnicodeDecodeError, OSError) as e:
             print(f"Error loading settings: {e}")
             return self._recover_from_broken_settings(e)
-
 
     def save(self) -> bool:
         """Save settings to JSON file"""
@@ -74,4 +72,3 @@ class SettingsManager(
         except Exception as e:
             self.logger.error(f"Error saving settings: {e}")
             return False
-

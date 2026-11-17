@@ -54,20 +54,26 @@ class RestoreWithLiveConnectionTest(unittest.TestCase):
 
     def test_restore_over_large_wal_keeps_database_valid(self):
         live, backup = self._prepare(50, 300)
-        self.assertTrue(self.manager.restore_backup(backup, self.db_path, self.settings_path))
+        self.assertTrue(
+            self.manager.restore_backup(backup, self.db_path, self.settings_path)
+        )
         live.close()
         self.assertEqual(_count(self.db_path), ("ok", 50))
 
     def test_restore_is_not_undone_by_small_wal(self):
         live, backup = self._prepare(200, 1)
-        self.assertTrue(self.manager.restore_backup(backup, self.db_path, self.settings_path))
+        self.assertTrue(
+            self.manager.restore_backup(backup, self.db_path, self.settings_path)
+        )
         live.add_listing(_item(9999))  # the live connection must see restored content
         live.close()
         self.assertEqual(_count(self.db_path), ("ok", 201))
 
     def test_pre_restore_snapshot_includes_wal_rows(self):
         live, backup = self._prepare(10, 25)
-        self.assertTrue(self.manager.restore_backup(backup, self.db_path, self.settings_path))
+        self.assertTrue(
+            self.manager.restore_backup(backup, self.db_path, self.settings_path)
+        )
         live.close()
         self.assertEqual(_count(self.db_path + ".pre_restore"), ("ok", 35))
 
@@ -78,7 +84,9 @@ class RestoreWithLiveConnectionTest(unittest.TestCase):
 
         with zipfile.ZipFile(broken, "w") as zf:
             zf.writestr("listings.db", b"this is not a sqlite database" * 100)
-        self.assertFalse(self.manager.restore_backup(broken, self.db_path, self.settings_path))
+        self.assertFalse(
+            self.manager.restore_backup(broken, self.db_path, self.settings_path)
+        )
         live.close()
         self.assertEqual(_count(self.db_path), ("ok", 10))
 

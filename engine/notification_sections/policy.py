@@ -18,7 +18,9 @@ class NotificationPolicyMixin:
             return f"{prefix}: {job.item.title} ({job.old_price} -> {job.new_price})"
         return f"{prefix}: {job.item.title}"
 
-    def _log_notification_skip(self, job: NotificationJob, status: str, reason: str) -> None:
+    def _log_notification_skip(
+        self, job: NotificationJob, status: str, reason: str
+    ) -> None:
         self.logger.info("Notification %s: %s", status, reason)
         if not job.listing_id:
             return

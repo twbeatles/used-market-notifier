@@ -7,10 +7,14 @@ class NotificationSystemMixin:
         """Send a system notification message through the common notification policy."""
         decision = self._notification_policy()
         if not decision.allowed:
-            self.logger.info("System notification %s: %s", decision.status, decision.reason)
+            self.logger.info(
+                "System notification %s: %s", decision.status, decision.reason
+            )
             return
         if not self.notifiers:
-            self.logger.info("System notification skipped_no_channel: no notifier channels configured")
+            self.logger.info(
+                "System notification skipped_no_channel: no notifier channels configured"
+            )
             return
 
         for notifier in self.notifiers:

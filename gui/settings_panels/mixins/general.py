@@ -24,9 +24,11 @@ from models import ThemeMode
 
 if TYPE_CHECKING:
     from gui.settings_panels.dialog import SettingsDialog
+
     _HostBase_GeneralSettingsMixin = SettingsDialog
 else:
     _HostBase_GeneralSettingsMixin = object
+
 
 class GeneralSettingsMixin(_HostBase_GeneralSettingsMixin):
     """General settings panel behavior."""
@@ -61,10 +63,14 @@ class GeneralSettingsMixin(_HostBase_GeneralSettingsMixin):
         monitor_layout.addRow("", self.headless_check)
 
         self.metadata_enrichment_check = CheckBox("seller/location 보강 수집 사용")
-        self.metadata_enrichment_check.setToolTip("상세 페이지를 한 번 더 열어 비어 있는 seller/location 정보만 보강합니다.")
+        self.metadata_enrichment_check.setToolTip(
+            "상세 페이지를 한 번 더 열어 비어 있는 seller/location 정보만 보강합니다."
+        )
         monitor_layout.addRow("", self.metadata_enrichment_check)
 
-        self.conditional_metadata_enrichment_check = CheckBox("필터/차단 판단에 필요한 경우만 보강 수집")
+        self.conditional_metadata_enrichment_check = CheckBox(
+            "필터/차단 판단에 필요한 경우만 보강 수집"
+        )
         self.conditional_metadata_enrichment_check.setToolTip(
             "지역 필터 또는 차단 판매자 판별에 필요한 seller/location 정보가 비어 있을 때만 제한적으로 보강합니다."
         )
@@ -72,15 +78,21 @@ class GeneralSettingsMixin(_HostBase_GeneralSettingsMixin):
 
         scraper_row = QHBoxLayout()
         self.scraper_mode_combo = ComboBox()
-        self.scraper_mode_combo.addItem("Playwright 우선 + Selenium fallback", userData="playwright_primary")
-        self.scraper_mode_combo.addItem("Selenium 우선 + Playwright fallback", userData="selenium_primary")
+        self.scraper_mode_combo.addItem(
+            "Playwright 우선 + Selenium fallback", userData="playwright_primary"
+        )
+        self.scraper_mode_combo.addItem(
+            "Selenium 우선 + Playwright fallback", userData="selenium_primary"
+        )
         self.scraper_mode_combo.addItem("Selenium 전용", userData="selenium_only")
         self.scraper_mode_combo.setMinimumWidth(260)
         scraper_row.addWidget(self.scraper_mode_combo)
         scraper_row.addStretch()
         monitor_layout.addRow("스크래퍼 엔진", scraper_row)
 
-        self.fallback_on_empty_check = CheckBox("기본 엔진 결과가 0개일 때 fallback 사용")
+        self.fallback_on_empty_check = CheckBox(
+            "기본 엔진 결과가 0개일 때 fallback 사용"
+        )
         monitor_layout.addRow("", self.fallback_on_empty_check)
 
         fallback_budget_row = QHBoxLayout()
@@ -149,8 +161,12 @@ class GeneralSettingsMixin(_HostBase_GeneralSettingsMixin):
         self.confirm_link_check = CheckBox("상품 링크 열기 전 확인")
         window_layout.addWidget(self.confirm_link_check)
 
-        self.notifications_enabled_check = CheckBox("알림 받기 (텔레그램/디스코드/슬랙)")
-        self.notifications_enabled_check.setToolTip("체크 해제 시 모든 알림이 비활성화됩니다")
+        self.notifications_enabled_check = CheckBox(
+            "알림 받기 (텔레그램/디스코드/슬랙)"
+        )
+        self.notifications_enabled_check.setToolTip(
+            "체크 해제 시 모든 알림이 비활성화됩니다"
+        )
         window_layout.addWidget(self.notifications_enabled_check)
 
         layout.addWidget(window_group)
@@ -160,7 +176,9 @@ class GeneralSettingsMixin(_HostBase_GeneralSettingsMixin):
     def _check_danggeun_region(self) -> None:
         query = self.danggeun_region_edit.text().strip()
         if not query:
-            QMessageBox.information(self, "당근 검색 지역", "지역을 비우면 접속 위치로 검색합니다.")
+            QMessageBox.information(
+                self, "당근 검색 지역", "지역을 비우면 접속 위치로 검색합니다."
+            )
             return
         self.danggeun_region_check_btn.setEnabled(False)
 
@@ -180,7 +198,9 @@ class GeneralSettingsMixin(_HostBase_GeneralSettingsMixin):
                     self.done.emit(f"지역 확인에 실패했습니다.\n{exc}")
                     return
                 if region is None:
-                    self.done.emit(f"'{self.text}'에 해당하는 당근 지역을 찾지 못했습니다.")
+                    self.done.emit(
+                        f"'{self.text}'에 해당하는 당근 지역을 찾지 못했습니다."
+                    )
                     return
                 label = region.label or region.name
                 self.done.emit(f"이 지역으로 검색합니다.\n{label}\n({region.slug})")

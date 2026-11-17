@@ -18,9 +18,11 @@ from qfluentwidgets import (
 
 if TYPE_CHECKING:
     from gui.settings_panels.dialog import SettingsDialog
+
     _HostBase_SellerSettingsMixin = SettingsDialog
 else:
     _HostBase_SellerSettingsMixin = object
+
 
 class SellerSettingsMixin(_HostBase_SellerSettingsMixin):
     """Seller settings panel behavior."""
@@ -32,7 +34,9 @@ class SellerSettingsMixin(_HostBase_SellerSettingsMixin):
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(16)
 
-        desc = CaptionLabel("차단된 판매자 목록 (이 판매자들의 상품은 알림이 오지 않습니다)")
+        desc = CaptionLabel(
+            "차단된 판매자 목록 (이 판매자들의 상품은 알림이 오지 않습니다)"
+        )
         layout.addWidget(desc)
 
         self.seller_table = QTableWidget()
@@ -41,7 +45,9 @@ class SellerSettingsMixin(_HostBase_SellerSettingsMixin):
         seller_h_header = self.seller_table.horizontalHeader()
         if seller_h_header is not None:
             seller_h_header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        self.seller_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.seller_table.setSelectionBehavior(
+            QTableWidget.SelectionBehavior.SelectRows
+        )
         self.seller_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         layout.addWidget(self.seller_table)
 
@@ -57,7 +63,6 @@ class SellerSettingsMixin(_HostBase_SellerSettingsMixin):
 
         return widget
 
-
     def load_blocked_sellers(self):
         """Load blocked sellers from DB"""
         db = self._get_parent_db()
@@ -69,16 +74,17 @@ class SellerSettingsMixin(_HostBase_SellerSettingsMixin):
             sellers = db.get_blocked_sellers()
             self.seller_table.setRowCount(len(sellers))
             for i, seller in enumerate(sellers):
-                self.seller_table.setItem(i, 0, QTableWidgetItem(seller['platform']))
-                self.seller_table.setItem(i, 1, QTableWidgetItem(seller['seller_name']))
-                created_at = seller.get('created_at', '') or ''
-                created_str = created_at[:10] if isinstance(created_at, str) else str(created_at)
+                self.seller_table.setItem(i, 0, QTableWidgetItem(seller["platform"]))
+                self.seller_table.setItem(i, 1, QTableWidgetItem(seller["seller_name"]))
+                created_at = seller.get("created_at", "") or ""
+                created_str = (
+                    created_at[:10] if isinstance(created_at, str) else str(created_at)
+                )
                 self.seller_table.setItem(i, 2, QTableWidgetItem(created_str))
         except Exception as e:
             import logging
 
             logging.getLogger("SettingsSeller").warning(f"Error loading sellers: {e}")
-
 
     def unblock_seller(self):
         """Unblock selected seller"""
@@ -94,7 +100,12 @@ class SellerSettingsMixin(_HostBase_SellerSettingsMixin):
         platform = platform_item.text()
         seller = seller_item.text()
 
-        if QMessageBox.question(self, "확인", f"'{seller}' 판매자의 차단을 해제하시겠습니까?") == QMessageBox.StandardButton.Yes:
+        if (
+            QMessageBox.question(
+                self, "확인", f"'{seller}' 판매자의 차단을 해제하시겠습니까?"
+            )
+            == QMessageBox.StandardButton.Yes
+        ):
             try:
                 db = self._get_parent_db()
                 if db is None:

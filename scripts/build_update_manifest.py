@@ -34,7 +34,9 @@ def _load_private_key_from_env(name: str) -> Ed25519PrivateKey:
         raw_key = base64.b64decode(value, validate=True)
         return Ed25519PrivateKey.from_private_bytes(raw_key)
     except Exception as exc:
-        raise ValueError(f"{name} must contain a base64-encoded Ed25519 private key") from exc
+        raise ValueError(
+            f"{name} must contain a base64-encoded Ed25519 private key"
+        ) from exc
 
 
 def _sha256_and_size(path: Path) -> tuple[str, int]:

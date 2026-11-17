@@ -9,9 +9,11 @@ from .common import *
 
 if TYPE_CHECKING:
     from storage.database import DatabaseManager
+
     _HostBase_ListingPersistenceMixin = DatabaseManager
 else:
     _HostBase_ListingPersistenceMixin = object
+
 
 class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
     @staticmethod
@@ -30,7 +32,8 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         filtered_query = [
             (key, value)
             for key, value in parse_qsl(split.query, keep_blank_values=True)
-            if not key.lower().startswith("utm_") and key.lower() not in {"fbclid", "gclid"}
+            if not key.lower().startswith("utm_")
+            and key.lower() not in {"fbclid", "gclid"}
         ]
         query = urlencode(sorted(filtered_query), doseq=True)
         return urlunsplit((scheme, netloc, path, query, ""))
@@ -40,8 +43,8 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         with self.lock:
             cursor = self.conn.cursor()
             cursor.execute(
-                'SELECT 1 FROM listings WHERE platform = ? AND article_id = ?',
-                (platform, article_id)
+                "SELECT 1 FROM listings WHERE platform = ? AND article_id = ?",
+                (platform, article_id),
             )
             return cursor.fetchone() is not None
 
@@ -49,7 +52,7 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         """Get listing by its ID"""
         with self.lock:
             cursor = self.conn.cursor()
-            cursor.execute('SELECT * FROM listings WHERE id = ?', (listing_id,))
+            cursor.execute("SELECT * FROM listings WHERE id = ?", (listing_id,))
             row = cursor.fetchone()
             return dict(row) if row else None
 
@@ -58,8 +61,8 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         with self.lock:
             cursor = self.conn.cursor()
             cursor.execute(
-                'SELECT * FROM listings WHERE platform = ? AND article_id = ?',
-                (platform, article_id)
+                "SELECT * FROM listings WHERE platform = ? AND article_id = ?",
+                (platform, article_id),
             )
             row = cursor.fetchone()
             return dict(row) if row else None
@@ -85,10 +88,10 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         if old_value == new_value:
             return
         cursor.execute(
-            '''
+            """
             INSERT INTO sale_status_history (listing_id, old_status, new_status)
             VALUES (?, ?, ?)
-            ''',
+            """,
             (listing_id, old_value, new_value),
         )
 
@@ -109,18 +112,18 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
 
             # Check existing
             cursor.execute(
-                'SELECT * FROM listings WHERE platform = ? AND article_id = ?',
-                (item.platform, item.article_id)
+                "SELECT * FROM listings WHERE platform = ? AND article_id = ?",
+                (item.platform, item.article_id),
             )
             row = cursor.fetchone()
             if row is None and normalized_url:
                 cursor.execute(
-                    '''
+                    """
                     SELECT * FROM listings
                     WHERE platform = ? AND normalized_url = ?
                     ORDER BY updated_at DESC, id DESC
                     LIMIT 1
-                    ''',
+                    """,
                     (item.platform, normalized_url),
                 )
                 row = cursor.fetchone()
@@ -129,15 +132,17 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
             price_numeric = item.parse_price()
             # 명시 상태 > 제목 단서 > (기존 매물이면) 기존 상태 유지 / (신규면) for_sale
             explicit_status = self._normalize_sale_status(item.sale_status)
-            incoming_status = explicit_status or self.detect_sale_status(item.title, default=None)
+            incoming_status = explicit_status or self.detect_sale_status(
+                item.title, default=None
+            )
             # "가격문의" 같은 미상 가격은 알려진 가격을 덮어쓰거나 가격 변동으로 기록하지 않는다.
             incoming_price_unknown = is_unknown_price_text(item.price)
 
             if existing:
                 # Check for price change
-                old_price = existing['price']
-                old_price_numeric = existing['price_numeric'] or 0
-                old_status = existing.get('sale_status') or 'for_sale'
+                old_price = existing["price"]
+                old_price_numeric = existing["price_numeric"] or 0
+                old_status = existing.get("sale_status") or "for_sale"
                 new_status = incoming_status or old_status
                 old_price_unknown = is_unknown_price_text(old_price)
 
@@ -149,57 +154,78 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
                     and old_price_numeric != price_numeric
                 ):
                     # Price changed - record in history
-                    cursor.execute('''
+                    cursor.execute(
+                        """
                         INSERT INTO price_history
                         (listing_id, old_price, old_price_numeric, new_price, new_price_numeric)
                         VALUES (?, ?, ?, ?, ?)
-                    ''', (existing['id'], old_price, old_price_numeric, item.price, price_numeric))
+                    """,
+                        (
+                            existing["id"],
+                            old_price,
+                            old_price_numeric,
+                            item.price,
+                            price_numeric,
+                        ),
+                    )
 
                     price_change_info = {
-                        'old_price': old_price,
-                        'new_price': item.price,
-                        'old_numeric': old_price_numeric,
-                        'new_numeric': price_numeric
+                        "old_price": old_price,
+                        "new_price": item.price,
+                        "old_numeric": old_price_numeric,
+                        "new_numeric": price_numeric,
                     }
 
-                updated_title = self._prefer_non_empty(item.title, existing.get('title'))
-                updated_url = self._prefer_non_empty(item.link, existing.get('url'))
-                updated_normalized_url = self._prefer_non_empty(normalized_url, existing.get('normalized_url'))
-                updated_thumbnail = self._prefer_non_empty(item.thumbnail, existing.get('thumbnail'))
-                updated_seller = self._prefer_non_empty(item.seller, existing.get('seller'))
-                updated_location = self._prefer_non_empty(item.location, existing.get('location'))
-                if incoming_price_unknown and existing.get('price') is not None:
-                    updated_price = existing.get('price')
-                    updated_price_numeric = existing.get('price_numeric') or 0
+                updated_title = self._prefer_non_empty(
+                    item.title, existing.get("title")
+                )
+                updated_url = self._prefer_non_empty(item.link, existing.get("url"))
+                updated_normalized_url = self._prefer_non_empty(
+                    normalized_url, existing.get("normalized_url")
+                )
+                updated_thumbnail = self._prefer_non_empty(
+                    item.thumbnail, existing.get("thumbnail")
+                )
+                updated_seller = self._prefer_non_empty(
+                    item.seller, existing.get("seller")
+                )
+                updated_location = self._prefer_non_empty(
+                    item.location, existing.get("location")
+                )
+                if incoming_price_unknown and existing.get("price") is not None:
+                    updated_price = existing.get("price")
+                    updated_price_numeric = existing.get("price_numeric") or 0
                 else:
                     updated_price = item.price
                     updated_price_numeric = price_numeric
 
                 if new_status != old_status:
-                    self._record_sale_status_change(cursor, existing['id'], old_status, new_status)
+                    self._record_sale_status_change(
+                        cursor, existing["id"], old_status, new_status
+                    )
 
                 fields_changed = any(
                     (
-                        updated_title != existing.get('title'),
-                        updated_url != existing.get('url'),
-                        updated_normalized_url != existing.get('normalized_url'),
-                        updated_thumbnail != existing.get('thumbnail'),
-                        updated_seller != existing.get('seller'),
-                        updated_location != existing.get('location'),
-                        updated_price != existing.get('price'),
-                        updated_price_numeric != (existing.get('price_numeric') or 0),
+                        updated_title != existing.get("title"),
+                        updated_url != existing.get("url"),
+                        updated_normalized_url != existing.get("normalized_url"),
+                        updated_thumbnail != existing.get("thumbnail"),
+                        updated_seller != existing.get("seller"),
+                        updated_location != existing.get("location"),
+                        updated_price != existing.get("price"),
+                        updated_price_numeric != (existing.get("price_numeric") or 0),
                         new_status != old_status,
                     )
                 )
 
                 if fields_changed:
                     cursor.execute(
-                        '''
+                        """
                         UPDATE listings
                         SET title = ?, price = ?, price_numeric = ?, url = ?, normalized_url = ?, thumbnail = ?,
                             seller = ?, location = ?, sale_status = ?, updated_at = CURRENT_TIMESTAMP
                         WHERE id = ?
-                        ''',
+                        """,
                         (
                             updated_title,
                             updated_price,
@@ -210,25 +236,37 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
                             updated_seller,
                             updated_location,
                             new_status,
-                            existing['id'],
+                            existing["id"],
                         ),
                     )
                     self.conn.commit()
                     self._invalidate_cache()
 
-                return False, price_change_info, existing['id']
+                return False, price_change_info, existing["id"]
 
             # New listing
             try:
-                cursor.execute('''
+                cursor.execute(
+                    """
                     INSERT INTO listings
                     (platform, article_id, keyword, title, price, price_numeric, url, normalized_url, thumbnail, seller, location, sale_status)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ''', (
-                    item.platform, item.article_id, item.keyword, item.title,
-                    item.price, price_numeric, item.link, normalized_url, item.thumbnail,
-                    item.seller, item.location, incoming_status or "for_sale"
-                ))
+                """,
+                    (
+                        item.platform,
+                        item.article_id,
+                        item.keyword,
+                        item.title,
+                        item.price,
+                        price_numeric,
+                        item.link,
+                        normalized_url,
+                        item.thumbnail,
+                        item.seller,
+                        item.location,
+                        incoming_status or "for_sale",
+                    ),
+                )
                 new_id = cursor.lastrowid
                 self.conn.commit()
                 self._invalidate_cache()
@@ -236,12 +274,16 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
             except sqlite3.IntegrityError:
                 return False, None, None
 
-    def get_existing_article_ids(self, platform: str, article_ids: list[str], chunk_size: int = 500) -> set[str]:
+    def get_existing_article_ids(
+        self, platform: str, article_ids: list[str], chunk_size: int = 500
+    ) -> set[str]:
         """Get existing article IDs for a platform in chunks (SQLite variable-safe)."""
         if not article_ids:
             return set()
 
-        normalized = [str(aid) for aid in article_ids if aid is not None and str(aid).strip()]
+        normalized = [
+            str(aid) for aid in article_ids if aid is not None and str(aid).strip()
+        ]
         if not normalized:
             return set()
 
@@ -249,7 +291,7 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         with self.lock:
             cursor = self.conn.cursor()
             for i in range(0, len(normalized), chunk_size):
-                chunk = normalized[i:i + chunk_size]
+                chunk = normalized[i : i + chunk_size]
                 placeholders = ",".join(["?"] * len(chunk))
                 query = (
                     f"SELECT article_id FROM listings WHERE platform = ? "
@@ -267,19 +309,22 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         with self.lock:
             cursor = self.conn.cursor()
             # Optimized: First filter by exact price match (reduces candidates significantly)
-            cursor.execute('''
+            cursor.execute(
+                """
                 SELECT title FROM listings
                 WHERE platform = ?
                 AND price = ?
                 AND created_at >= datetime('now', '-3 days')
                 LIMIT 20
-            ''', (item.platform, item.price))
+            """,
+                (item.platform, item.price),
+            )
 
             candidates = cursor.fetchall()
 
             for row in candidates:
                 # Use quick_ratio first (faster approximation)
-                matcher = difflib.SequenceMatcher(None, item.title, row['title'])
+                matcher = difflib.SequenceMatcher(None, item.title, row["title"])
                 if matcher.quick_ratio() >= threshold:
                     # Only compute full ratio if quick_ratio passes
                     if matcher.ratio() >= threshold:
@@ -292,36 +337,40 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         with self.lock:
             cursor = self.conn.cursor()
             cursor.execute(
-                'SELECT id FROM listings WHERE platform = ? AND article_id = ?',
-                (platform, article_id)
+                "SELECT id FROM listings WHERE platform = ? AND article_id = ?",
+                (platform, article_id),
             )
             row = cursor.fetchone()
-            return row['id'] if row else None
+            return row["id"] if row else None
 
     def update_sale_status(self, listing_id: int, status: str):
         """Update sale status of a listing"""
         with self.lock:
             cursor = self.conn.cursor()
-            cursor.execute('SELECT sale_status FROM listings WHERE id = ?', (listing_id,))
+            cursor.execute(
+                "SELECT sale_status FROM listings WHERE id = ?", (listing_id,)
+            )
             row = cursor.fetchone()
             if row is None:
                 return
-            old_status = row['sale_status'] or 'for_sale'
-            new_status = status or 'for_sale'
+            old_status = row["sale_status"] or "for_sale"
+            new_status = status or "for_sale"
             if old_status == new_status:
                 return
             self._record_sale_status_change(cursor, listing_id, old_status, new_status)
             cursor.execute(
-                '''
+                """
                 UPDATE listings SET sale_status = ?, updated_at = CURRENT_TIMESTAMP
                 WHERE id = ?
-                ''',
+                """,
                 (new_status, listing_id),
             )
             self.conn.commit()
             self._invalidate_cache()
 
-    def detect_sale_status(self, title: str, default: Optional[str] = "for_sale") -> Optional[str]:
+    def detect_sale_status(
+        self, title: str, default: Optional[str] = "for_sale"
+    ) -> Optional[str]:
         """Detect sale status from title text; ``default`` when the title has no status hint."""
         title_lower = title.lower() if title else ""
         if any(keyword in title_lower for keyword in ["판매완료", "거래완료", "sold"]):
@@ -335,8 +384,17 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         raw = str(value or "").strip().lower()
         if not raw:
             return None
-        compact = ''.join(ch for ch in raw if ch.isalnum() or ('가' <= ch <= '힣'))
-        if compact in {"forsale", "onsale", "sale", "selling", "판매중", "판매", "available", "진행중"}:
+        compact = "".join(ch for ch in raw if ch.isalnum() or ("가" <= ch <= "힣"))
+        if compact in {
+            "forsale",
+            "onsale",
+            "sale",
+            "selling",
+            "판매중",
+            "판매",
+            "available",
+            "진행중",
+        }:
             return "for_sale"
         if compact in {"reserved", "reserve", "reservation", "예약", "예약중", "hold"}:
             return "reserved"
@@ -357,22 +415,22 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         """Get listings filtered by sale status"""
         with self.lock:
             cursor = self.conn.cursor()
-            query = 'SELECT * FROM listings WHERE 1=1'
+            query = "SELECT * FROM listings WHERE 1=1"
             params = []
 
-            if status and status != 'all':
-                query += ' AND sale_status = ?'
+            if status and status != "all":
+                query += " AND sale_status = ?"
                 params.append(status)
 
             if platform:
-                query += ' AND platform = ?'
+                query += " AND platform = ?"
                 params.append(platform)
 
             if search:
-                query += ' AND title LIKE ?'
-                params.append(f'%{search}%')
+                query += " AND title LIKE ?"
+                params.append(f"%{search}%")
 
-            query += ' ORDER BY created_at DESC LIMIT ? OFFSET ?'
+            query += " ORDER BY created_at DESC LIMIT ? OFFSET ?"
             params.extend([limit, offset])
 
             cursor.execute(query, params)

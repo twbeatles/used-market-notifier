@@ -29,7 +29,9 @@ class BaseNotifier(ABC):
         """Send a notification for a new item."""
 
     @abstractmethod
-    async def send_price_change(self, item: Item, old_price: str, new_price: str) -> bool:
+    async def send_price_change(
+        self, item: Item, old_price: str, new_price: str
+    ) -> bool:
         """Send a notification for a price change."""
 
     def format_item_message(self, item: Item) -> str:
@@ -50,7 +52,9 @@ class BaseNotifier(ABC):
         lines.extend(["", f"Link: {item.link}"])
         return "\n".join(lines)
 
-    def format_price_change_message(self, item: Item, old_price: str, new_price: str) -> str:
+    def format_price_change_message(
+        self, item: Item, old_price: str, new_price: str
+    ) -> str:
         """Format a price-change notification message."""
         try:
             old_num = int("".join(c for c in old_price if c.isdigit()) or "0")

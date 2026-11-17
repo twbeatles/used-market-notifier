@@ -52,7 +52,9 @@ class TagRuleEditDialog(QDialog):
         form.addRow("색상", self.color_edit)
 
         self.keywords_edit = TextEdit()
-        self.keywords_edit.setPlaceholderText("키워드들을 줄바꿈 또는 콤마로 구분해서 입력하세요")
+        self.keywords_edit.setPlaceholderText(
+            "키워드들을 줄바꿈 또는 콤마로 구분해서 입력하세요"
+        )
         self.keywords_edit.setMinimumHeight(140)
         form.addRow("키워드*", self.keywords_edit)
 
@@ -138,7 +140,9 @@ class MessageTemplateEditDialog(QDialog):
         form.addRow("플랫폼", self.platform_combo)
 
         self.content_edit = TextEdit()
-        self.content_edit.setPlaceholderText("변수: {title}, {price}, {seller}, {location}, {target_price}")
+        self.content_edit.setPlaceholderText(
+            "변수: {title}, {price}, {seller}, {location}, {target_price}"
+        )
         self.content_edit.setMinimumHeight(180)
         form.addRow("내용*", self.content_edit)
 

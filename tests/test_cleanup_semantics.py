@@ -12,7 +12,9 @@ class TestCleanupSemantics(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             db = DatabaseManager(os.path.join(tmp, "test.db"))
             try:
-                old_time = (datetime.now() - timedelta(days=60)).strftime("%Y-%m-%d %H:%M:%S")
+                old_time = (datetime.now() - timedelta(days=60)).strftime(
+                    "%Y-%m-%d %H:%M:%S"
+                )
 
                 tagged = Item(
                     platform="danggeun",
@@ -39,32 +41,51 @@ class TestCleanupSemantics(unittest.TestCase):
                 db.add_auto_tags(tagged_id, ["auto"])
                 db.add_listing_note(noted_id, note="keep", status_tag="interested")
                 db.log_notification(tagged_id, "telegram", "sent")
-                db.log_notification_delivery(tagged_id, "telegram", "failed", attempt=1, error_message="oops")
+                db.log_notification_delivery(
+                    tagged_id, "telegram", "failed", attempt=1, error_message="oops"
+                )
                 db.update_sale_status(tagged_id, "sold")
 
                 with db.lock:
                     cur = db.conn.cursor()
-                    cur.execute("UPDATE listings SET created_at = ? WHERE id = ?", (old_time, tagged_id))
-                    cur.execute("UPDATE listings SET created_at = ? WHERE id = ?", (old_time, noted_id))
+                    cur.execute(
+                        "UPDATE listings SET created_at = ? WHERE id = ?",
+                        (old_time, tagged_id),
+                    )
+                    cur.execute(
+                        "UPDATE listings SET created_at = ? WHERE id = ?",
+                        (old_time, noted_id),
+                    )
                     db.conn.commit()
 
-                deleted = db.cleanup_old_listings(days=30, exclude_favorites=True, exclude_noted=True)
+                deleted = db.cleanup_old_listings(
+                    days=30, exclude_favorites=True, exclude_noted=True
+                )
                 self.assertEqual(deleted, 1)
                 self.assertIsNone(db.get_listing("danggeun", "a1"))
                 self.assertIsNotNone(db.get_listing("danggeun", "a2"))
 
                 with db.lock:
                     cur = db.conn.cursor()
-                    cur.execute("SELECT COUNT(*) AS count FROM listing_auto_tags WHERE listing_id = ?", (tagged_id,))
+                    cur.execute(
+                        "SELECT COUNT(*) AS count FROM listing_auto_tags WHERE listing_id = ?",
+                        (tagged_id,),
+                    )
                     self.assertEqual(cur.fetchone()["count"], 0)
-                    cur.execute("SELECT COUNT(*) AS count FROM notification_log WHERE listing_id = ?", (tagged_id,))
+                    cur.execute(
+                        "SELECT COUNT(*) AS count FROM notification_log WHERE listing_id = ?",
+                        (tagged_id,),
+                    )
                     self.assertEqual(cur.fetchone()["count"], 0)
                     cur.execute(
                         "SELECT COUNT(*) AS count FROM notification_delivery_log WHERE listing_id = ?",
                         (tagged_id,),
                     )
                     self.assertEqual(cur.fetchone()["count"], 0)
-                    cur.execute("SELECT COUNT(*) AS count FROM sale_status_history WHERE listing_id = ?", (tagged_id,))
+                    cur.execute(
+                        "SELECT COUNT(*) AS count FROM sale_status_history WHERE listing_id = ?",
+                        (tagged_id,),
+                    )
                     self.assertEqual(cur.fetchone()["count"], 0)
             finally:
                 db.close()

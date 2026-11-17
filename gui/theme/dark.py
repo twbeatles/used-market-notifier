@@ -12,14 +12,14 @@ from .dark_sections import (
 )
 
 DARK_STYLE = (
-    BASE_QSS +
-    TABS_QSS +
-    BUTTONS_QSS +
-    INPUTS_QSS +
-    LISTS_QSS +
-    CHROME_QSS +
-    OVERLAYS_QSS +
-    CARDS_QSS
+    BASE_QSS
+    + TABS_QSS
+    + BUTTONS_QSS
+    + INPUTS_QSS
+    + LISTS_QSS
+    + CHROME_QSS
+    + OVERLAYS_QSS
+    + CARDS_QSS
 )
 
 __all__ = ["DARK_STYLE"]

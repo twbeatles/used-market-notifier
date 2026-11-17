@@ -17,10 +17,11 @@ class NotificationType(Enum):
 
 class SaleStatus(Enum):
     """Sale status of a listing"""
-    FOR_SALE = "for_sale"       # 판매중
-    RESERVED = "reserved"       # 예약중
-    SOLD = "sold"               # 판매완료
-    UNKNOWN = "unknown"         # 상태 미확인
+
+    FOR_SALE = "for_sale"  # 판매중
+    RESERVED = "reserved"  # 예약중
+    SOLD = "sold"  # 판매완료
+    UNKNOWN = "unknown"  # 상태 미확인
 
 
 class ThemeMode(Enum):

@@ -7,9 +7,11 @@ from .tag_result import TagResult
 
 if TYPE_CHECKING:
     from auto_tagger.tagger import AutoTagger
+
     _HostBase_AnalyzerMixin = AutoTagger
 else:
     _HostBase_AnalyzerMixin = object
+
 
 class AnalyzerMixin(_HostBase_AnalyzerMixin):  # pyright: ignore[reportGeneralTypeIssues]  # static-only cycle; runtime base is object
     """Title-matching behavior for AutoTagger (needs ``self.rules``)."""
@@ -31,12 +33,12 @@ class AnalyzerMixin(_HostBase_AnalyzerMixin):  # pyright: ignore[reportGeneralTy
         matched_tags = []
 
         for rule in self.rules:
-            if not rule.get('enabled', True):
+            if not rule.get("enabled", True):
                 continue
 
-            for keyword in rule.get('keywords', []):
+            for keyword in rule.get("keywords", []):
                 if keyword.lower() in title_lower:
-                    matched_tags.append(rule['tag_name'])
+                    matched_tags.append(rule["tag_name"])
                     break  # Only add each tag once
 
         return matched_tags
@@ -58,17 +60,19 @@ class AnalyzerMixin(_HostBase_AnalyzerMixin):  # pyright: ignore[reportGeneralTy
         results = []
 
         for rule in self.rules:
-            if not rule.get('enabled', True):
+            if not rule.get("enabled", True):
                 continue
 
-            for keyword in rule.get('keywords', []):
+            for keyword in rule.get("keywords", []):
                 if keyword.lower() in title_lower:
-                    results.append(TagResult(
-                        tag_name=rule['tag_name'],
-                        icon=rule.get('icon', '🏷️'),
-                        color=rule.get('color', '#89b4fa'),
-                        matched_keyword=keyword
-                    ))
+                    results.append(
+                        TagResult(
+                            tag_name=rule["tag_name"],
+                            icon=rule.get("icon", "🏷️"),
+                            color=rule.get("color", "#89b4fa"),
+                            matched_keyword=keyword,
+                        )
+                    )
                     break  # Only add each tag once
 
         return results

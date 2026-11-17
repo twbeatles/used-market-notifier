@@ -6,6 +6,7 @@ from dataclasses import dataclass
 @dataclass
 class FavoriteItem:
     """Represents a favorited item"""
+
     listing_id: int
     added_at: str  # ISO format string
     notes: str = ""
@@ -15,6 +16,7 @@ class FavoriteItem:
 @dataclass
 class SellerFilter:
     """Filter for specific sellers"""
+
     seller_name: str
     platform: str
     is_blocked: bool = True

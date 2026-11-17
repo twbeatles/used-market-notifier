@@ -9,4 +9,13 @@ from .lists import LISTS_QSS
 from .overlays import OVERLAYS_QSS
 from .tabs import TABS_QSS
 
-__all__ = ["BASE_QSS", "TABS_QSS", "BUTTONS_QSS", "INPUTS_QSS", "LISTS_QSS", "CHROME_QSS", "OVERLAYS_QSS", "CARDS_QSS", ]
+__all__ = [
+    "BASE_QSS",
+    "TABS_QSS",
+    "BUTTONS_QSS",
+    "INPUTS_QSS",
+    "LISTS_QSS",
+    "CHROME_QSS",
+    "OVERLAYS_QSS",
+    "CARDS_QSS",
+]

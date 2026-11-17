@@ -27,14 +27,14 @@ except Exception:
 from models import Item
 
 __all__ = [
-    'BaseScraper',
-    'ScraperDependencyUnavailable',
-    'SeleniumScraper',
-    'Item',
-    'DanggeunScraper',
-    'BunjangScraper',
-    'JoonggonaraScraper',
-    'PlaywrightDanggeunScraper',
-    'PlaywrightBunjangScraper',
-    'PlaywrightJoonggonaraScraper',
+    "BaseScraper",
+    "ScraperDependencyUnavailable",
+    "SeleniumScraper",
+    "Item",
+    "DanggeunScraper",
+    "BunjangScraper",
+    "JoonggonaraScraper",
+    "PlaywrightDanggeunScraper",
+    "PlaywrightBunjangScraper",
+    "PlaywrightJoonggonaraScraper",
 ]

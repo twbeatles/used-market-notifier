@@ -36,7 +36,9 @@ def _keypair():
 
 
 def _signed(private_key, payload: dict) -> dict:
-    signature = base64.b64encode(private_key.sign(canonical_manifest_payload(payload))).decode("ascii")
+    signature = base64.b64encode(
+        private_key.sign(canonical_manifest_payload(payload))
+    ).decode("ascii")
     return {"payload": payload, "signature": signature}
 
 
@@ -54,7 +56,9 @@ class TestUpdateManifest(unittest.TestCase):
 
     def test_verify_release_manifest_success(self):
         private_key, public_b64 = _keypair()
-        future = (datetime.now(timezone.utc) + timedelta(days=30)).replace(microsecond=0)
+        future = (datetime.now(timezone.utc) + timedelta(days=30)).replace(
+            microsecond=0
+        )
         payload = {
             "version": "1.1.0",
             "artifact_url": "https://github.com/twbeatles/used-market-notifier/releases/download/v1.1.0/UsedMarketNotifier-v1.1.0.exe",
@@ -75,7 +79,9 @@ class TestUpdateManifest(unittest.TestCase):
     def test_verify_release_manifest_invalid_signature(self):
         _private_key, public_b64 = _keypair()
         other_key = Ed25519PrivateKey.generate()
-        future = (datetime.now(timezone.utc) + timedelta(days=30)).replace(microsecond=0)
+        future = (datetime.now(timezone.utc) + timedelta(days=30)).replace(
+            microsecond=0
+        )
         payload = {
             "version": "1.1.0",
             "artifact_url": "https://github.com/twbeatles/used-market-notifier/releases/download/v1.1.0/app.exe",
@@ -92,7 +98,9 @@ class TestUpdateManifest(unittest.TestCase):
 
     def test_verify_release_manifest_not_newer_version(self):
         private_key, public_b64 = _keypair()
-        future = (datetime.now(timezone.utc) + timedelta(days=30)).replace(microsecond=0)
+        future = (datetime.now(timezone.utc) + timedelta(days=30)).replace(
+            microsecond=0
+        )
         payload = {
             "version": "1.0.0",
             "artifact_url": "https://github.com/twbeatles/used-market-notifier/releases/download/v1.0.0/app.exe",
@@ -126,7 +134,9 @@ class TestUpdateManifest(unittest.TestCase):
 
     def test_verify_release_manifest_non_https_rejected(self):
         private_key, public_b64 = _keypair()
-        future = (datetime.now(timezone.utc) + timedelta(days=30)).replace(microsecond=0)
+        future = (datetime.now(timezone.utc) + timedelta(days=30)).replace(
+            microsecond=0
+        )
         payload = {
             "version": "1.1.0",
             "artifact_url": "http://insecure.example.com/app.exe",
@@ -167,7 +177,9 @@ class TestUpdateManifest(unittest.TestCase):
         self.assertEqual(len(captured), 1)
         request = captured[0]
         self.assertIn("_t=", request.full_url)
-        cache_control = request.headers.get("Cache-control") or request.headers.get("Cache-Control")
+        cache_control = request.headers.get("Cache-control") or request.headers.get(
+            "Cache-Control"
+        )
         self.assertEqual(cache_control, "no-cache")
         self.assertEqual(request.headers.get("Pragma"), "no-cache")
 

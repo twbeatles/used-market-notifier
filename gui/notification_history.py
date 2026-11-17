@@ -74,7 +74,9 @@ class NotificationHistoryWidget(QWidget):
 
         self.table = QTableWidget()
         self.table.setColumnCount(5)
-        self.table.setHorizontalHeaderLabels(["시간", "플랫폼", "채널", "제목", "미리보기"])
+        self.table.setHorizontalHeaderLabels(
+            ["시간", "플랫폼", "채널", "제목", "미리보기"]
+        )
         h_header = self.table.horizontalHeader()
         if h_header is not None:
             h_header.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
@@ -147,7 +149,9 @@ class NotificationHistoryWidget(QWidget):
             title_item.setData(Qt.ItemDataRole.UserRole, item.get("url"))
             self.table.setItem(row_index, 3, title_item)
 
-            self.table.setItem(row_index, 4, QTableWidgetItem(item.get("message_preview", "")))
+            self.table.setItem(
+                row_index, 4, QTableWidgetItem(item.get("message_preview", ""))
+            )
 
     def on_double_click(self, row, col):
         _ = col

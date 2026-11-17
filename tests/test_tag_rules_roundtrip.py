@@ -13,8 +13,20 @@ class TestTagRulesRoundtrip(unittest.TestCase):
             sm = SettingsManager(settings_path=settings_path)
 
             sm.settings.tag_rules = [
-                TagRule(tag_name="급처", keywords=["급처", "급매"], color="#f38ba8", icon="🔥", enabled=True),
-                TagRule(tag_name="택포", keywords=["택포"], color="#94e2d5", icon="📮", enabled=False),
+                TagRule(
+                    tag_name="급처",
+                    keywords=["급처", "급매"],
+                    color="#f38ba8",
+                    icon="🔥",
+                    enabled=True,
+                ),
+                TagRule(
+                    tag_name="택포",
+                    keywords=["택포"],
+                    color="#94e2d5",
+                    icon="📮",
+                    enabled=False,
+                ),
             ]
 
             self.assertTrue(sm.save())
@@ -27,4 +39,3 @@ class TestTagRulesRoundtrip(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

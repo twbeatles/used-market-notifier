@@ -265,25 +265,29 @@ async def apply_full_stealth(context: BrowserContext):
 async def apply_human_behavior(page: Page, delay_range: tuple = (100, 300)):
     """
     Apply human-like behavior patterns to page interactions.
-    
+
     Args:
         page: Playwright page object
         delay_range: Random delay range in milliseconds (min, max)
     """
     # Random mouse movements
-    await page.evaluate("""
+    await page.evaluate(
+        """
         (delay) => {
             document.addEventListener('mousemove', () => {
                 // Add slight random delay to movements
                 return new Promise(r => setTimeout(r, delay));
             });
         }
-    """, random.randint(*delay_range))
+    """,
+        random.randint(*delay_range),
+    )
 
 
 async def random_delay(min_ms: int = 500, max_ms: int = 2000):
     """Add random delay to mimic human behavior"""
     import asyncio
+
     delay = random.randint(min_ms, max_ms) / 1000
     await asyncio.sleep(delay)
 
@@ -291,7 +295,7 @@ async def random_delay(min_ms: int = 500, max_ms: int = 2000):
 async def scroll_like_human(page: Page, scroll_count: int = 3):
     """
     Scroll page in human-like pattern.
-    
+
     Args:
         page: Playwright page object
         scroll_count: Number of scroll actions
@@ -305,7 +309,7 @@ async def scroll_like_human(page: Page, scroll_count: int = 3):
 async def type_like_human(page: Page, selector: str, text: str):
     """
     Type text with human-like delays between keystrokes.
-    
+
     Args:
         page: Playwright page object
         selector: Element selector
@@ -315,12 +319,12 @@ async def type_like_human(page: Page, selector: str, text: str):
     if element:
         for char in text:
             await element.type(char, delay=random.randint(50, 150))
-            
+
 
 async def check_bot_detection(page: Page) -> dict:
     """
     Check common bot detection indicators on the page.
-    
+
     Returns:
         Dict with detection check results
     """
@@ -340,10 +344,10 @@ async def check_bot_detection(page: Page) -> dict:
             };
         }
     """)
-    
+
     # Log detection status
-    is_detected = results.get('webdriver', False)
+    is_detected = results.get("webdriver", False)
     logger.info(f"Bot detection check: {'⚠️ DETECTED' if is_detected else '✅ PASSED'}")
     logger.debug(f"Detection details: {results}")
-    
+
     return results

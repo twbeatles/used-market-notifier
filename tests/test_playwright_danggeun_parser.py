@@ -11,7 +11,9 @@ class TestPlaywrightDanggeunParser(unittest.TestCase):
 
     def test_extract_article_id_slug_url(self):
         url = "https://www.daangn.com/kr/buy-sell/sample-title-sfp71383orri/"
-        self.assertEqual(PlaywrightDanggeunScraper._extract_article_id(url), "sfp71383orri")
+        self.assertEqual(
+            PlaywrightDanggeunScraper._extract_article_id(url), "sfp71383orri"
+        )
 
     def test_extract_article_id_hash_fallback_is_deterministic(self):
         url = "https://example.com/no/article/id/here?foo=bar"
@@ -62,7 +64,10 @@ class TestPlaywrightDanggeunParser(unittest.TestCase):
 
     def test_location_normalization_trims_separator_and_time(self):
         self.assertEqual(normalize_location_value("행당동·"), "행당동")
-        self.assertEqual(normalize_location_value("서울 강남구 역삼동 · 끌올 1일 전"), "서울 강남구 역삼동")
+        self.assertEqual(
+            normalize_location_value("서울 강남구 역삼동 · 끌올 1일 전"),
+            "서울 강남구 역삼동",
+        )
         self.assertEqual(normalize_location_value("잠원동 · 7분 전"), "잠원동")
         self.assertEqual(normalize_location_value("만수3동 · 끌올 41분 전"), "만수3동")
 
@@ -74,7 +79,11 @@ class TestPlaywrightDanggeunParser(unittest.TestCase):
                     "href": "/kr/users/sample-user/",
                     "aria_label": "주말만바라봄님의 프로필 페이지",
                 },
-                {"text": "주말만바라봄의 판매 물품", "href": "/kr/users/sample-user/", "aria_label": None},
+                {
+                    "text": "주말만바라봄의 판매 물품",
+                    "href": "/kr/users/sample-user/",
+                    "aria_label": None,
+                },
             ],
             platform="danggeun",
         )

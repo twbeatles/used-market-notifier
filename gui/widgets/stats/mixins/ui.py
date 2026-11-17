@@ -22,9 +22,11 @@ from ....charts import DailyChart, PlatformChart
 
 if TYPE_CHECKING:
     from gui.widgets.stats.dashboard import StatsWidget
+
     _HostBase_StatsUiMixin = StatsWidget
 else:
     _HostBase_StatsUiMixin = object
+
 
 class _SummaryCard(QWidget):
     """Fluent summary card: identity dot + title + value (QSS-free)."""
@@ -101,7 +103,9 @@ class StatsUiMixin(_HostBase_StatsUiMixin):
 
         charts_tabs = QTabWidget()
         charts_tabs.setMinimumHeight(220)
-        charts_tabs.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        charts_tabs.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+        )
 
         platform_widget = QWidget()
         platform_layout = QVBoxLayout(platform_widget)
@@ -122,9 +126,13 @@ class StatsUiMixin(_HostBase_StatsUiMixin):
 
         tables_tabs = QTabWidget()
         tables_tabs.setMinimumHeight(300)
-        tables_tabs.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        tables_tabs.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding
+        )
 
-        self.recent_table = self._create_table(["플랫폼", "제목", "가격", "키워드", "시간"], stretch_col=1)
+        self.recent_table = self._create_table(
+            ["플랫폼", "제목", "가격", "키워드", "시간"], stretch_col=1
+        )
         self.recent_table.setColumnWidth(0, 90)
         self.recent_table.setColumnWidth(2, 120)
         self.recent_table.setColumnWidth(3, 140)
@@ -134,14 +142,18 @@ class StatsUiMixin(_HostBase_StatsUiMixin):
         self.recent_table.cellDoubleClicked.connect(self.on_table_double_click)
         tables_tabs.addTab(self._table_tab(self.recent_table), "최근 발견 상품")
 
-        self.price_table = self._create_table(["상품", "이전 가격", "현재 가격", "시간"], stretch_col=0)
+        self.price_table = self._create_table(
+            ["상품", "이전 가격", "현재 가격", "시간"], stretch_col=0
+        )
         self.price_table.setColumnWidth(1, 120)
         self.price_table.setColumnWidth(2, 120)
         self.price_table.setColumnWidth(3, 120)
         self.price_table.cellDoubleClicked.connect(self.on_table_double_click)
         tables_tabs.addTab(self._table_tab(self.price_table), "가격 변동")
 
-        self.analysis_table = self._create_table(["키워드", "매물 수", "최저가", "평균가", "최고가"], stretch_col=0)
+        self.analysis_table = self._create_table(
+            ["키워드", "매물 수", "최저가", "평균가", "최고가"], stretch_col=0
+        )
         self.analysis_table.setColumnWidth(1, 80)
         self.analysis_table.setColumnWidth(2, 120)
         self.analysis_table.setColumnWidth(3, 120)
@@ -164,7 +176,6 @@ class StatsUiMixin(_HostBase_StatsUiMixin):
         scroll.setWidget(content_widget)
         main_layout.addWidget(scroll)
 
-
     def _create_table(self, headers: list[str], stretch_col: int) -> QTableWidget:
         table = QTableWidget()
         table.setColumnCount(len(headers))
@@ -180,7 +191,6 @@ class StatsUiMixin(_HostBase_StatsUiMixin):
             v_header.setVisible(False)
             v_header.setDefaultSectionSize(40)
         return table
-
 
     def _table_tab(self, table: QTableWidget) -> QWidget:
         widget = QWidget()

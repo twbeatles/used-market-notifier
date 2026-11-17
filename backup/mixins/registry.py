@@ -7,9 +7,11 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from backup.manager import BackupManager
+
     _HostBase_RegistryMixin = BackupManager
 else:
     _HostBase_RegistryMixin = object
+
 
 class RegistryMixin(_HostBase_RegistryMixin):
     """Backup inventory/retention behavior (needs ``backup_dir``/``logger``)."""
@@ -25,21 +27,28 @@ class RegistryMixin(_HostBase_RegistryMixin):
         try:
             for file in sorted(self.backup_dir.glob("backup_*.zip"), reverse=True):
                 stat = file.stat()
-                backups.append({
-                    'filename': file.name,
-                    'path': str(file),
-                    'date': datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M"),
-                    'size': stat.st_size,
-                    'size_str': self._format_size(stat.st_size)
-                })
+                backups.append(
+                    {
+                        "filename": file.name,
+                        "path": str(file),
+                        "date": datetime.fromtimestamp(stat.st_mtime).strftime(
+                            "%Y-%m-%d %H:%M"
+                        ),
+                        "size": stat.st_size,
+                        "size_str": self._format_size(stat.st_size),
+                    }
+                )
         except Exception as e:
             self.logger.error(f"Failed to list backups: {e}")
 
         return backups
 
-    def auto_backup_if_needed(self, max_age_days: int = 7,
-                               db_path: str = "listings.db",
-                               settings_path: str = "settings.json") -> str | None:
+    def auto_backup_if_needed(
+        self,
+        max_age_days: int = 7,
+        db_path: str = "listings.db",
+        settings_path: str = "settings.json",
+    ) -> str | None:
         """
         Create backup if last backup is older than max_age_days.
 
@@ -55,11 +64,13 @@ class RegistryMixin(_HostBase_RegistryMixin):
         # Check age of most recent backup
         latest = backups[0]
         try:
-            latest_date = datetime.strptime(latest['date'], "%Y-%m-%d %H:%M")
+            latest_date = datetime.strptime(latest["date"], "%Y-%m-%d %H:%M")
             age_days = (datetime.now() - latest_date).days
 
             if age_days >= max_age_days:
-                self.logger.info(f"Last backup is {age_days} days old, creating new backup")
+                self.logger.info(
+                    f"Last backup is {age_days} days old, creating new backup"
+                )
                 return self.create_backup(db_path, settings_path)
             else:
                 self.logger.debug(f"Recent backup exists ({age_days} days old)")
@@ -85,10 +96,12 @@ class RegistryMixin(_HostBase_RegistryMixin):
             # Delete excess backups (oldest first)
             for backup in backups[keep_count:]:
                 try:
-                    os.remove(backup['path'])
+                    os.remove(backup["path"])
                     self.logger.info(f"Deleted old backup: {backup['filename']}")
                 except Exception as e:
-                    self.logger.error(f"Failed to delete backup {backup['filename']}: {e}")
+                    self.logger.error(
+                        f"Failed to delete backup {backup['filename']}: {e}"
+                    )
 
         except Exception as e:
             self.logger.error(f"Cleanup failed: {e}")

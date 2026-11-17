@@ -13,7 +13,9 @@ from storage.baselines import keyword_search_signature
 
 class _Settings:
     def __init__(self, keywords):
-        self.settings = AppSettings(notifications_enabled=True, scraper_mode="selenium_only")
+        self.settings = AppSettings(
+            notifications_enabled=True, scraper_mode="selenium_only"
+        )
         self.settings.keywords = keywords
 
 
@@ -66,7 +68,11 @@ class NotificationBaselineTest(unittest.IsolatedAsyncioTestCase):
         self.tmp.cleanup()
 
     def _engine(self, keywords, suppress_initial=True) -> MonitorEngine:
-        engine = MonitorEngine(_Settings(keywords), db=self.db, suppress_initial_notifications=suppress_initial)
+        engine = MonitorEngine(
+            _Settings(keywords),
+            db=self.db,
+            suppress_initial_notifications=suppress_initial,
+        )
         engine._executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
         engine.primary_scrapers["bunjang"] = self.scraper
         engine.primary_scraper_kind["bunjang"] = "selenium"
@@ -74,7 +80,9 @@ class NotificationBaselineTest(unittest.IsolatedAsyncioTestCase):
         async def _ensure(platform, use_fallback=False):
             return not use_fallback
 
-        async def _send(item, is_price_change=False, old_price=None, new_price=None, listing_id=None):
+        async def _send(
+            item, is_price_change=False, old_price=None, new_price=None, listing_id=None
+        ):
             self.sent.append((item.article_id, is_price_change))
 
         async def _system(text):
@@ -103,7 +111,11 @@ class NotificationBaselineTest(unittest.IsolatedAsyncioTestCase):
         self.catalog["맥북"] = [_entry("맥북", i) for i in range(40)]
         keywords.append(SearchKeyword(keyword="맥북", platforms=["bunjang"]))
         await engine.run_cycle()
-        self.assertEqual(self.sent, [], "existing listings of a new keyword must be a silent baseline")
+        self.assertEqual(
+            self.sent,
+            [],
+            "existing listings of a new keyword must be a silent baseline",
+        )
 
         self.catalog["맥북"].append(_entry("맥북", 99))
         await engine.run_cycle()
@@ -140,7 +152,9 @@ class NotificationBaselineTest(unittest.IsolatedAsyncioTestCase):
         kw = SearchKeyword(keyword="아이폰", platforms=["bunjang"], max_price=30_000)
         engine = self._engine([kw])
         await engine.run_cycle()
-        kw.max_price = 0  # widen the filter: previously filtered-out listings become visible
+        kw.max_price = (
+            0  # widen the filter: previously filtered-out listings become visible
+        )
         await engine.run_cycle()
         self.assertEqual(self.sent, [])
         self._shutdown(engine)

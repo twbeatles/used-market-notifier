@@ -22,17 +22,23 @@ class PriceMigrationBatchesTest(unittest.TestCase):
                 "VALUES (?, '12만원', 0, '10만원', 0)",
                 [(lid,) for lid in listing_ids],
             )
-            db.conn.execute("UPDATE meta SET value = '1' WHERE key = 'price_parse_version'")
+            db.conn.execute(
+                "UPDATE meta SET value = '1' WHERE key = 'price_parse_version'"
+            )
             db.conn.commit()
             db.close()
 
             db = DatabaseManager(path)
             try:
-                fixed = db.conn.execute("SELECT COUNT(*) FROM listings WHERE price_numeric = 100000").fetchone()[0]
+                fixed = db.conn.execute(
+                    "SELECT COUNT(*) FROM listings WHERE price_numeric = 100000"
+                ).fetchone()[0]
                 history_fixed = db.conn.execute(
                     "SELECT COUNT(*) FROM price_history WHERE old_price_numeric = 120000 AND new_price_numeric = 100000"
                 ).fetchone()[0]
-                version = db.conn.execute("SELECT value FROM meta WHERE key = 'price_parse_version'").fetchone()[0]
+                version = db.conn.execute(
+                    "SELECT value FROM meta WHERE key = 'price_parse_version'"
+                ).fetchone()[0]
             finally:
                 db.close()
 

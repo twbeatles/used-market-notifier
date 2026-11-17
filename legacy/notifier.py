@@ -32,4 +32,3 @@ if __name__ == "__main__":
         await n.send_message("Validator initialized.")
 
     asyncio.run(test())
-

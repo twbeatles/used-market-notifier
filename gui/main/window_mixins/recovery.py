@@ -11,7 +11,11 @@ class RecoveryMixin(QWidget):
     def _show_settings_recovery_notice(self):
         state = getattr(self.settings_manager, "load_recovery_state", {}) or {}
         self._show_secret_decrypt_notice(state)
-        if not state or not (state.get("broken_settings_path") or state.get("recovered_from_backup") or state.get("used_default")):
+        if not state or not (
+            state.get("broken_settings_path")
+            or state.get("recovered_from_backup")
+            or state.get("used_default")
+        ):
             return
 
         lines = ["설정 파일을 정상적으로 읽지 못해 복구 절차를 진행했습니다."]
@@ -35,7 +39,6 @@ class RecoveryMixin(QWidget):
             position=InfoBarPosition.TOP,
             duration=-1,
         )
-
 
     def _show_secret_decrypt_notice(self, state: dict) -> None:
         failed = state.get("secret_decrypt_failed") if isinstance(state, dict) else None

@@ -10,20 +10,20 @@ from qfluentwidgets import BodyLabel, CaptionLabel, ComboBox, PushButton, Subtit
 
 class QTextEditHandler(logging.Handler):
     """Custom logging handler that writes to QPlainTextEdit"""
-    
+
     def __init__(self, text_edit):
         super().__init__()
         self.text_edit = text_edit
-        
+
         # Catppuccin Mocha colors for log levels
         self.colors = {
-            logging.DEBUG: "#6c7086",    # overlay0
-            logging.INFO: "#a6e3a1",     # green
+            logging.DEBUG: "#6c7086",  # overlay0
+            logging.INFO: "#a6e3a1",  # green
             logging.WARNING: "#f9e2af",  # yellow
-            logging.ERROR: "#f38ba8",    # red
-            logging.CRITICAL: "#f38ba8", # red
+            logging.ERROR: "#f38ba8",  # red
+            logging.CRITICAL: "#f38ba8",  # red
         }
-        
+
         self.level_icons = {
             logging.DEBUG: "🔍",
             logging.INFO: "ℹ️",
@@ -31,61 +31,61 @@ class QTextEditHandler(logging.Handler):
             logging.ERROR: "❌",
             logging.CRITICAL: "💀",
         }
-    
+
     def emit(self, record):
         try:
             msg = self.format(record)
             color = self.colors.get(record.levelno, "#c0caf5")
             icon = self.level_icons.get(record.levelno, "📝")
-            
+
             self.text_edit.appendHtml(
                 f'<span style="color: {color};">{icon} {msg}</span>'
             )
-            
+
             cursor = self.text_edit.textCursor()
             cursor.movePosition(QTextCursor.MoveOperation.End)
             self.text_edit.setTextCursor(cursor)
-            
+
         except Exception:
             self.handleError(record)
 
 
 class LogWidget(QWidget):
     """Modern log viewer widget"""
-    
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.handler = None
         self.setup_ui()
-    
+
     def setup_ui(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(8)
-        
+
         # Header
         header_layout = QHBoxLayout()
-        
+
         header_layout.addWidget(SubtitleLabel("실시간 로그", self))
-        
+
         header_layout.addStretch()
-        
+
         # Log level filter
         header_layout.addWidget(BodyLabel("레벨:", self))
-        
+
         self.level_combo = ComboBox(self)
         self.level_combo.addItems(["DEBUG", "INFO", "WARNING", "ERROR"])
         self.level_combo.setCurrentText("INFO")
         self.level_combo.setMinimumWidth(100)
         self.level_combo.currentTextChanged.connect(self.change_log_level)
         header_layout.addWidget(self.level_combo)
-        
+
         clear_btn = PushButton("지우기", self)
         clear_btn.clicked.connect(self.clear_logs)
         header_layout.addWidget(clear_btn)
-        
+
         layout.addLayout(header_layout)
-        
+
         # Log text area
         self.log_text = QPlainTextEdit()
         self.log_text.setReadOnly(True)
@@ -103,54 +103,55 @@ class LogWidget(QWidget):
             }
         """)
         layout.addWidget(self.log_text)
-        
+
         # Footer with stats
         footer = QHBoxLayout()
-        
+
         self.line_count = CaptionLabel("0 줄", self)
         footer.addWidget(self.line_count)
-        
+
         footer.addStretch()
-        
+
         auto_scroll_hint = CaptionLabel("자동 스크롤 활성화됨", self)
         footer.addWidget(auto_scroll_hint)
-        
+
         layout.addLayout(footer)
-    
+
     def setup_logging(self):
         if self.handler:
             return
-        
+
         self.handler = QTextEditHandler(self.log_text)
-        self.handler.setFormatter(logging.Formatter(
-            '%(asctime)s │ %(name)-15s │ %(message)s',
-            datefmt='%H:%M:%S'
-        ))
+        self.handler.setFormatter(
+            logging.Formatter(
+                "%(asctime)s │ %(name)-15s │ %(message)s", datefmt="%H:%M:%S"
+            )
+        )
         self.handler.setLevel(logging.INFO)
-        
+
         logging.getLogger().addHandler(self.handler)
-        
+
         # Log initial message
         self.append_log("로그 시스템이 초기화되었습니다.", "INFO")
-    
+
     def change_log_level(self, level_name: str):
         if self.handler:
             level = getattr(logging, level_name, logging.INFO)
             self.handler.setLevel(level)
             self.append_log(f"로그 레벨이 {level_name}(으)로 변경되었습니다.", "INFO")
-    
+
     def clear_logs(self):
         self.log_text.clear()
         self.line_count.setText("0 줄")
         self.append_log("로그가 초기화되었습니다.", "INFO")
-    
+
     def append_log(self, message: str, level: str = "INFO"):
         # Catppuccin Mocha colors
         colors = {
-            "DEBUG": "#6c7086",    # overlay0
-            "INFO": "#a6e3a1",     # green
+            "DEBUG": "#6c7086",  # overlay0
+            "INFO": "#a6e3a1",  # green
             "WARNING": "#f9e2af",  # yellow
-            "ERROR": "#f38ba8",    # red
+            "ERROR": "#f38ba8",  # red
         }
         icons = {
             "DEBUG": "🔍",
@@ -158,17 +159,18 @@ class LogWidget(QWidget):
             "WARNING": "⚠️",
             "ERROR": "❌",
         }
-        
+
         color = colors.get(level.upper(), "#cdd6f4")
         icon = icons.get(level.upper(), "📝")
-        
+
         from datetime import datetime
+
         timestamp = datetime.now().strftime("%H:%M:%S")
-        
+
         self.log_text.appendHtml(
             f'<span style="color: {color};">{icon} {timestamp} │ System │ {message}</span>'
         )
-        
+
         # Update line count
         doc = self.log_text.document()
         if doc is not None:

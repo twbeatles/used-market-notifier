@@ -16,9 +16,11 @@ from qfluentwidgets import (
 
 if TYPE_CHECKING:
     from gui.widgets.listings.browser import ListingsWidget
+
     _HostBase_ListingsUiMixin = ListingsWidget
 else:
     _HostBase_ListingsUiMixin = object
+
 
 class ListingsUiMixin(_HostBase_ListingsUiMixin):
     """Ui behavior."""
@@ -80,7 +82,9 @@ class ListingsUiMixin(_HostBase_ListingsUiMixin):
         # Table
         self.table = QTableWidget()
         self.table.setColumnCount(6)
-        self.table.setHorizontalHeaderLabels(["플랫폼", "제목", "가격", "키워드", "등록일", "링크"])
+        self.table.setHorizontalHeaderLabels(
+            ["플랫폼", "제목", "가격", "키워드", "등록일", "링크"]
+        )
         h_header = self.table.horizontalHeader()
         if h_header is not None:
             h_header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
@@ -92,7 +96,9 @@ class ListingsUiMixin(_HostBase_ListingsUiMixin):
         self.table.setAlternatingRowColors(True)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
-        self.table.setSelectionMode(QTableWidget.SelectionMode.ExtendedSelection)  # Allow multi-select
+        self.table.setSelectionMode(
+            QTableWidget.SelectionMode.ExtendedSelection
+        )  # Allow multi-select
         v_header = self.table.verticalHeader()
         if v_header is not None:
             v_header.setVisible(False)

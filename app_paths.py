@@ -27,7 +27,9 @@ def ensure_app_root_cwd() -> Path:
     try:
         os.chdir(root)
     except OSError as exc:
-        logging.getLogger("AppPaths").warning(f"Could not change working directory to {root}: {exc}")
+        logging.getLogger("AppPaths").warning(
+            f"Could not change working directory to {root}: {exc}"
+        )
     return root
 
 

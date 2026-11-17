@@ -41,7 +41,9 @@ class BindingDetectionTest(unittest.TestCase):
     def test_binding_from_source(self):
         self.assertEqual(binding_from_source("from PyQt6.QtCore import Qt"), "PyQt6")
         self.assertEqual(binding_from_source("import PySide6.QtWidgets"), "PySide6")
-        self.assertEqual(binding_from_source("from PySide6.QtCore import Signal"), "PySide6")
+        self.assertEqual(
+            binding_from_source("from PySide6.QtCore import Signal"), "PySide6"
+        )
         self.assertEqual(binding_from_source("x = 1"), "unknown")
 
     def test_is_pyside6_binding(self):
@@ -94,17 +96,13 @@ class FluentBindingAcceptedTest(unittest.TestCase):
     def test_failed_report_rejected(self):
         self.assertFalse(
             fluent_binding_accepted(
-                _binding_report(
-                    ok=False, fluent_binding=None, errors=("missing",)
-                )
+                _binding_report(ok=False, fluent_binding=None, errors=("missing",))
             )
         )
 
     def test_pyqt_binding_rejected(self):
         self.assertFalse(
-            fluent_binding_accepted(
-                _binding_report(ok=True, fluent_binding="PyQt6")
-            )
+            fluent_binding_accepted(_binding_report(ok=True, fluent_binding="PyQt6"))
         )
 
 
@@ -119,7 +117,9 @@ class DesignTokensTest(unittest.TestCase):
         self.assertGreaterEqual(TABLE_ROW_MIN_HEIGHT, 40)
 
 
-@unittest.skipUnless(_resolved_fluent_is_pyside6(), "requires PySide6 qfluentwidgets binding")
+@unittest.skipUnless(
+    _resolved_fluent_is_pyside6(), "requires PySide6 qfluentwidgets binding"
+)
 class FluentWindowTest(unittest.TestCase):
     def test_main_window_navigation(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -136,7 +136,10 @@ class FluentWindowTest(unittest.TestCase):
         window = MainWindow(settings_manager=manager)
         try:
             self.assertEqual(len(window._nav_pages), 7)
-            for page in list(window._nav_pages) + [window.settings_page, window.update_page]:
+            for page in list(window._nav_pages) + [
+                window.settings_page,
+                window.update_page,
+            ]:
                 window.switchTo(page)
                 self.assertEqual(window.stackedWidget.currentWidget(), page)
             self.assertEqual(len(window.settings_page._tab_keys), 9)
@@ -218,12 +221,22 @@ class GuiDependencyHygieneTest(unittest.TestCase):
 
 
 _EMOJI_RX = re.compile(
-    "[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u23E9-\u23FF\u25B6\u25C0\u2139\uFE0F]"
+    "[\U0001f000-\U0001faff\u2600-\u27bf\u2b00-\u2bff\u23e9-\u23ff\u25b6\u25c0\u2139\ufe0f]"
 )
 _CHROME_TRIGGERS = (
-    "QLabel", "setText", "setTitle", "QPushButton", "addTab",
-    "QGroupBox", "setWindowTitle", "showMessage", "QMessageBox",
-    "setPlaceholderText", "setToolTip", "setTabText", "QCheckBox",
+    "QLabel",
+    "setText",
+    "setTitle",
+    "QPushButton",
+    "addTab",
+    "QGroupBox",
+    "setWindowTitle",
+    "showMessage",
+    "QMessageBox",
+    "setPlaceholderText",
+    "setToolTip",
+    "setTabText",
+    "QCheckBox",
     "addAction",
 )
 # Intentional keeps: data-viz bar, log console document style, semantic
@@ -295,7 +308,9 @@ class FluentChromeContractTest(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
-@unittest.skipUnless(_resolved_fluent_is_pyside6(), "requires PySide6 qfluentwidgets binding")
+@unittest.skipUnless(
+    _resolved_fluent_is_pyside6(), "requires PySide6 qfluentwidgets binding"
+)
 class EmptyStateWidgetTest(unittest.TestCase):
     def test_fluent_icon_renders_without_emoji(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")

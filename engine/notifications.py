@@ -47,10 +47,14 @@ class NotificationPolicy:
 
     def evaluate(self) -> NotificationPolicyDecision:
         if not self.settings.notifications_enabled:
-            return NotificationPolicyDecision(False, "skipped_disabled", "global notifications disabled")
+            return NotificationPolicyDecision(
+                False, "skipped_disabled", "global notifications disabled"
+            )
 
         schedule = self.settings.notification_schedule
         if not schedule.is_active_now():
-            return NotificationPolicyDecision(False, "skipped_schedule", "outside scheduled hours")
+            return NotificationPolicyDecision(
+                False, "skipped_schedule", "outside scheduled hours"
+            )
 
         return NotificationPolicyDecision(True)

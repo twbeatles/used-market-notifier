@@ -22,6 +22,7 @@ def normalize_multiline_text(value: str | None) -> str:
     lines = [normalize_whitespace(line) for line in str(value or "").splitlines()]
     return "\n".join(line for line in lines if line)
 
+
 UNKNOWN_LOCATION_TEXTS = {"지역정보 없음", "지역 정보 없음"}
 TIME_TEXT_RE = re.compile(r"^(?:\d+:)?\d{1,2}:\d{2}$")
 URL_ONLY_RE = re.compile(r"^(?:https?://|www\.)\S+$", re.IGNORECASE)
@@ -37,7 +38,9 @@ SELLER_SUFFIX_COUNT_RE = re.compile(r"상품\d+$")
 MICRO_LOCATION_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9]+(?:역|동|읍|면|리|구)")
 BUNJANG_PRODUCT_PATH_RE = re.compile(r"/products/(\d+)(?:[/?#]|$)")
 JOONGGONARA_PATH_RE = re.compile(r"^/joonggonara/(\d+)(?:[/?#]|$)")
-JOONGGONARA_MOBILE_PATH_RE = re.compile(r"^/ca-fe/(?:web/)?cafes/10050146/articles/(\d+)(?:[/?#]|$)")
+JOONGGONARA_MOBILE_PATH_RE = re.compile(
+    r"^/ca-fe/(?:web/)?cafes/10050146/articles/(\d+)(?:[/?#]|$)"
+)
 TIME_MARKERS = ("방금", "초 전", "분 전", "시간 전", "일 전", "주 전", "달 전", "끌올")
 BUNJANG_BADGE_LINES = {"배송비포함", "검수가능"}
 BUNJANG_AD_TEXTS = {"AD", "광고", "SPONSORED"}

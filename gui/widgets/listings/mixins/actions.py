@@ -10,9 +10,11 @@ from ....link_utils import open_external_url
 
 if TYPE_CHECKING:
     from gui.widgets.listings.browser import ListingsWidget
+
     _HostBase_ListingsActionsMixin = ListingsWidget
 else:
     _HostBase_ListingsActionsMixin = object
+
 
 class ListingsActionsMixin(_HostBase_ListingsActionsMixin):
     """Actions behavior."""
@@ -31,7 +33,6 @@ class ListingsActionsMixin(_HostBase_ListingsActionsMixin):
 
         if url:
             open_external_url(self, self.engine, url, item.text())
-
 
     def show_context_menu(self, pos):
         row = self.table.rowAt(pos.y())
@@ -58,9 +59,13 @@ class ListingsActionsMixin(_HostBase_ListingsActionsMixin):
                 db = self.engine.db if self.engine else self._standalone_db
                 if listing_id and db:
                     if db.add_favorite(listing_id):
-                        QMessageBox.information(self, "성공", "즐겨찾기에 추가되었습니다.")
+                        QMessageBox.information(
+                            self, "성공", "즐겨찾기에 추가되었습니다."
+                        )
                     else:
-                        QMessageBox.warning(self, "알림", "이미 즐겨찾기에 등록된 상품입니다.")
+                        QMessageBox.warning(
+                            self, "알림", "이미 즐겨찾기에 등록된 상품입니다."
+                        )
         elif action == note_action:
             item = self.table.item(row, 0)
             if item:
@@ -71,15 +76,16 @@ class ListingsActionsMixin(_HostBase_ListingsActionsMixin):
         elif action == message_action:
             self._show_message_dialog(row)
 
-
     def _show_note_dialog(self, listing_id: int, db):
         """Show note edit dialog for a listing"""
         from gui.note_dialog import NoteDialog
 
         # Get existing note
         existing = db.get_listing_note(listing_id)
-        note = existing.get('note', '') if existing else ''
-        status_tag = existing.get('status_tag', 'interested') if existing else 'interested'
+        note = existing.get("note", "") if existing else ""
+        status_tag = (
+            existing.get("status_tag", "interested") if existing else "interested"
+        )
 
         dialog = NoteDialog(note, status_tag, self)
         if dialog.exec():
@@ -88,7 +94,6 @@ class ListingsActionsMixin(_HostBase_ListingsActionsMixin):
             db.add_listing_note(listing_id, new_note, new_tag)
             QMessageBox.information(self, "성공", "메모가 저장되었습니다.")
 
-
     def _compare_selected(self):
         """Open compare dialog with selected listings"""
         selected_rows = set()
@@ -96,7 +101,11 @@ class ListingsActionsMixin(_HostBase_ListingsActionsMixin):
             selected_rows.add(item.row())
 
         if len(selected_rows) < 2:
-            QMessageBox.information(self, "알림", "비교할 매물을 2개 이상 선택하세요.\n(Ctrl+클릭으로 다중 선택)")
+            QMessageBox.information(
+                self,
+                "알림",
+                "비교할 매물을 2개 이상 선택하세요.\n(Ctrl+클릭으로 다중 선택)",
+            )
             return
 
         if len(selected_rows) > 5:
@@ -114,9 +123,9 @@ class ListingsActionsMixin(_HostBase_ListingsActionsMixin):
 
         if listings:
             from gui.compare_dialog import CompareDialog
+
             dialog = CompareDialog(listings, self)
             dialog.exec()
-
 
     def _show_export_dialog(self):
         """Show export dialog with current filters"""
@@ -129,15 +138,16 @@ class ListingsActionsMixin(_HostBase_ListingsActionsMixin):
 
         # Pass current filters to the dialog
         current_filters = {
-            'platform': None if self.current_platform == "all" else self.current_platform,
-            'status': None if self.current_status == "all" else self.current_status,
-            'search': self.search_text,
-            'include_sold': self.current_status != "sold"
+            "platform": None
+            if self.current_platform == "all"
+            else self.current_platform,
+            "status": None if self.current_status == "all" else self.current_status,
+            "search": self.search_text,
+            "include_sold": self.current_status != "sold",
         }
 
         dialog = ExportDialog(db, current_filters, self)
         dialog.exec()
-
 
     def _show_message_dialog(self, row: int):
         """Show message dialog for a listing"""
@@ -154,7 +164,11 @@ class ListingsActionsMixin(_HostBase_ListingsActionsMixin):
             return
 
         # Get full listing data from database
-        listing = db.get_listing_by_id(listing_id) if hasattr(db, 'get_listing_by_id') else None
+        listing = (
+            db.get_listing_by_id(listing_id)
+            if hasattr(db, "get_listing_by_id")
+            else None
+        )
 
         if not listing:
             # Fallback: construct from table data
@@ -168,12 +182,12 @@ class ListingsActionsMixin(_HostBase_ListingsActionsMixin):
             title_item = self.table.item(row, 1)
             price_item = self.table.item(row, 2)
             listing = {
-                'platform': platform_item.text() if platform_item else '',
-                'title': title_item.text() if title_item else '',
-                'price': price_item.text() if price_item else '',
-                'url': fallback_url,
-                'seller': '',
-                'location': ''
+                "platform": platform_item.text() if platform_item else "",
+                "title": title_item.text() if title_item else "",
+                "price": price_item.text() if price_item else "",
+                "url": fallback_url,
+                "seller": "",
+                "location": "",
             }
 
         from gui.message_dialog import MessageDialog
@@ -184,18 +198,24 @@ class ListingsActionsMixin(_HostBase_ListingsActionsMixin):
         if db.is_favorite(listing_id):
             fav_details = db.get_favorite_details(listing_id)
             if fav_details:
-                target_price_raw = fav_details.get('target_price')
-                target_price = target_price_raw if isinstance(target_price_raw, int) else None
+                target_price_raw = fav_details.get("target_price")
+                target_price = (
+                    target_price_raw if isinstance(target_price_raw, int) else None
+                )
 
         # Load custom message templates from settings (if available)
         custom_templates = None
         try:
             if self.engine and hasattr(self.engine, "settings"):
-                custom_templates = getattr(self.engine.settings.settings, "message_templates", None)
+                custom_templates = getattr(
+                    self.engine.settings.settings, "message_templates", None
+                )
             if custom_templates is None:
                 custom_templates = SettingsManager().settings.message_templates
         except Exception:
             custom_templates = None
 
-        dialog = MessageDialog(listing, target_price, custom_templates=custom_templates, parent=self)
+        dialog = MessageDialog(
+            listing, target_price, custom_templates=custom_templates, parent=self
+        )
         dialog.exec()

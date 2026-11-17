@@ -56,12 +56,16 @@ class MessageDialog(QDialog):
         info_layout = QVBoxLayout(info_group)
 
         platform_icons = {
-            'danggeun': '당근마켓',
-            'bunjang': '번개장터',
-            'joonggonara': '중고나라'
+            "danggeun": "당근마켓",
+            "bunjang": "번개장터",
+            "joonggonara": "중고나라",
         }
-        platform_key_raw = self.listing.get('platform', '')
-        platform_key = platform_key_raw if isinstance(platform_key_raw, str) else str(platform_key_raw or "")
+        platform_key_raw = self.listing.get("platform", "")
+        platform_key = (
+            platform_key_raw
+            if isinstance(platform_key_raw, str)
+            else str(platform_key_raw or "")
+        )
         platform_display = platform_icons.get(
             platform_key,
             platform_key,
@@ -70,10 +74,10 @@ class MessageDialog(QDialog):
         info_text = BodyLabel(
             f"""
             <b>플랫폼:</b> {platform_display}<br>
-            <b>제목:</b> {self.listing.get('title', '-')}<br>
-            <b>가격:</b> {self.listing.get('price', '-')}<br>
-            <b>판매자:</b> {self.listing.get('seller', '-')}<br>
-            <b>지역:</b> {self.listing.get('location', '-')}
+            <b>제목:</b> {self.listing.get("title", "-")}<br>
+            <b>가격:</b> {self.listing.get("price", "-")}<br>
+            <b>판매자:</b> {self.listing.get("seller", "-")}<br>
+            <b>지역:</b> {self.listing.get("location", "-")}
             """,
             self,
         )
@@ -87,7 +91,7 @@ class MessageDialog(QDialog):
         template_layout.addWidget(template_label)
 
         self.template_combo = ComboBox(self)
-        platform_raw = self.listing.get('platform', 'all')
+        platform_raw = self.listing.get("platform", "all")
         platform = platform_raw if isinstance(platform_raw, str) else "all"
         templates = self.manager.get_templates(platform)
         for t in templates:
@@ -135,7 +139,7 @@ class MessageDialog(QDialog):
 
     def _on_template_changed(self, index):
         """Update message when template changes"""
-        platform_raw = self.listing.get('platform', 'all')
+        platform_raw = self.listing.get("platform", "all")
         platform = platform_raw if isinstance(platform_raw, str) else "all"
         templates = self.manager.get_templates(platform)
 
@@ -151,7 +155,7 @@ class MessageDialog(QDialog):
             QMessageBox.information(
                 self,
                 "복사 완료",
-                "메시지가 클립보드에 복사되었습니다.\n\n채팅창에 붙여넣기(Ctrl+V) 하세요!"
+                "메시지가 클립보드에 복사되었습니다.\n\n채팅창에 붙여넣기(Ctrl+V) 하세요!",
             )
         else:
             QMessageBox.warning(self, "오류", "클립보드에 복사할 수 없습니다.")
@@ -161,13 +165,15 @@ class MessageDialog(QDialog):
         text = self.message_edit.toPlainText()
         MessageTemplateManager.copy_to_clipboard(text)
 
-        url = self.listing.get('url') or self.listing.get('link')
+        url = self.listing.get("url") or self.listing.get("link")
         if url:
-            open_external_url(self, self.engine, url, str(self.listing.get("title") or url))
+            open_external_url(
+                self, self.engine, url, str(self.listing.get("title") or url)
+            )
             QMessageBox.information(
                 self,
                 "메시지 복사됨",
-                "메시지가 클립보드에 복사되었습니다.\n\n채팅창에서 Ctrl+V로 붙여넣기 하세요!"
+                "메시지가 클립보드에 복사되었습니다.\n\n채팅창에서 Ctrl+V로 붙여넣기 하세요!",
             )
         else:
             QMessageBox.warning(self, "알림", "링크를 찾을 수 없습니다.")

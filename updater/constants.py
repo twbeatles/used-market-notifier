@@ -24,7 +24,9 @@ UPDATE_PUBLIC_KEY_B64: str = os.environ.get(
     UPDATE_PUBLIC_KEY_B64_DEFAULT,
 )
 
-UPDATE_RELEASES_URL: str = "https://github.com/twbeatles/used-market-notifier/releases/latest"
+UPDATE_RELEASES_URL: str = (
+    "https://github.com/twbeatles/used-market-notifier/releases/latest"
+)
 
 UPDATE_MANIFEST_MAX_BYTES: int = 256 * 1024
 UPDATE_ARTIFACT_MAX_BYTES: int = 500 * 1024 * 1024

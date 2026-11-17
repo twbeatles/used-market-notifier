@@ -95,18 +95,26 @@ def prepare_staged_update(
     try:
         with open(staged, "xb") as handle:
             for chunk in chunks:
-                if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
+                if (
+                    cancel_event is not None
+                    and getattr(cancel_event, "is_set", lambda: False)()
+                ):
                     raise UpdateCancelledError(CANCELLED_MESSAGE)
                 if not isinstance(chunk, bytes):
                     raise TypeError("Update chunk must be bytes")
                 total += len(chunk)
-                if total > manifest.artifact_size or total > int(UPDATE_ARTIFACT_MAX_BYTES):
+                if total > manifest.artifact_size or total > int(
+                    UPDATE_ARTIFACT_MAX_BYTES
+                ):
                     raise ValueError("Update artifact size mismatch")
                 digest.update(chunk)
                 handle.write(chunk)
             handle.flush()
             os.fsync(handle.fileno())
-        if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
+        if (
+            cancel_event is not None
+            and getattr(cancel_event, "is_set", lambda: False)()
+        ):
             raise UpdateCancelledError(CANCELLED_MESSAGE)
         if total != manifest.artifact_size:
             raise ValueError("Update artifact size mismatch")
@@ -138,7 +146,10 @@ def stream_update_artifact(
         if final_url.scheme.lower() != "https" or not final_url.hostname:
             raise ValueError("Update artifact redirect must remain HTTPS")
         while True:
-            if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
+            if (
+                cancel_event is not None
+                and getattr(cancel_event, "is_set", lambda: False)()
+            ):
                 raise UpdateCancelledError(CANCELLED_MESSAGE)
             chunk = response.read(1024 * 1024)
             if not chunk:
@@ -161,7 +172,9 @@ def _validate_apply_paths(target: Path, staged: Path, backup: Path) -> None:
     backup.parent.mkdir(parents=True, exist_ok=True)
 
 
-def cleanup_update_backups(target: str | Path, *, keep_count: int | None = None) -> None:
+def cleanup_update_backups(
+    target: str | Path, *, keep_count: int | None = None
+) -> None:
     """오래된 `{exe}.v*.bak` 백업을 정리합니다."""
     target_path = Path(target).resolve()
     keep = max(0, int(UPDATE_BACKUP_KEEP_COUNT if keep_count is None else keep_count))

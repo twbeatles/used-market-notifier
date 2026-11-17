@@ -29,8 +29,12 @@ class MaintenanceMixin(QWidget):
                     exclude_favorites=s.cleanup_exclude_favorites,
                     exclude_noted=s.cleanup_exclude_noted,
                 )
-                self._startup_cleanup_thread.completed.connect(self._on_startup_cleanup_done)
-                self._startup_cleanup_thread.failed.connect(self._on_startup_cleanup_failed)
+                self._startup_cleanup_thread.completed.connect(
+                    self._on_startup_cleanup_done
+                )
+                self._startup_cleanup_thread.failed.connect(
+                    self._on_startup_cleanup_failed
+                )
                 self._startup_cleanup_thread.start()
                 return
             except Exception as e:
@@ -84,7 +88,7 @@ class MaintenanceMixin(QWidget):
         try:
             backup_path = self.backup_manager.auto_backup_if_needed(
                 max_age_days=self.settings_manager.settings.auto_backup_interval_days,
-                db_path=self.settings_manager.settings.db_path
+                db_path=self.settings_manager.settings.db_path,
             )
             if backup_path:
                 self.backup_manager.cleanup_old_backups(

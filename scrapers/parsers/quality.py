@@ -9,7 +9,13 @@ def evaluate_scrape_quality(platform: str, items: list[Item]) -> dict[str, objec
     total = len(items or [])
     malformed_reasons: dict[str, int] = {}
     if total == 0:
-        return {"malformed": False, "total": 0, "malformed_count": 0, "valid_count": 0, "reasons": {}}
+        return {
+            "malformed": False,
+            "total": 0,
+            "malformed_count": 0,
+            "valid_count": 0,
+            "reasons": {},
+        }
 
     valid_count = 0
     for item in items:
@@ -33,13 +39,10 @@ def evaluate_scrape_quality(platform: str, items: list[Item]) -> dict[str, objec
     malformed_count = total - valid_count
     malformed_ratio = malformed_count / total if total else 0.0
     valid_ratio = valid_count / total if total else 1.0
-    malformed = (
-        total >= 3
-        and (
-            malformed_ratio >= 0.35
-            or valid_ratio < 0.6
-            or malformed_reasons.get("host_mismatch", 0) > 0
-        )
+    malformed = total >= 3 and (
+        malformed_ratio >= 0.35
+        or valid_ratio < 0.6
+        or malformed_reasons.get("host_mismatch", 0) > 0
     )
     return {
         "malformed": malformed,

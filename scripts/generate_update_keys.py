@@ -47,7 +47,9 @@ def main() -> int:
     private_b64, public_b64 = generate_keypair()
     print(f"PUBLIC_KEY_B64: {public_b64}")
     print("Put this public key in updater/constants.py UPDATE_PUBLIC_KEY_B64_DEFAULT,")
-    print("then ship a build that embeds it before publishing manifests signed by the new key.")
+    print(
+        "then ship a build that embeds it before publishing manifests signed by the new key."
+    )
     set_github_secret("UMN_UPDATE_PUBLIC_KEY_B64", public_b64)
     set_github_secret("UMN_UPDATE_PRIVATE_KEY_B64", private_b64)
     return 0

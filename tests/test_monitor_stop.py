@@ -18,7 +18,9 @@ from monitor_engine import MonitorEngine
 
 class _Settings:
     def __init__(self, keywords):
-        self.settings = AppSettings(notifications_enabled=False, scraper_mode="selenium_only")
+        self.settings = AppSettings(
+            notifications_enabled=False, scraper_mode="selenium_only"
+        )
         self.settings.keywords = keywords
 
 
@@ -57,7 +59,9 @@ class EngineStopCheckTest(unittest.IsolatedAsyncioTestCase):
     async def test_stop_requested_mid_cycle_skips_remaining_keywords(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = DatabaseManager(os.path.join(tmp, "t.db"))
-            keywords = [SearchKeyword(keyword=k, platforms=["bunjang"]) for k in ("a", "b", "c")]
+            keywords = [
+                SearchKeyword(keyword=k, platforms=["bunjang"]) for k in ("a", "b", "c")
+            ]
             engine = MonitorEngine(_Settings(keywords), db=db)
             engine._executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
             engine._stop_event = asyncio.Event()
@@ -100,7 +104,9 @@ class _SlowEngine:
         self.cleanup_seconds = 0.6
         self.active_at_start: list[int] = []
         _SlowEngine.instances.append(self)
-        self.on_status_update = self.on_new_item = self.on_price_change = self.on_error = None
+        self.on_status_update = self.on_new_item = self.on_price_change = (
+            self.on_error
+        ) = None
 
     async def start(self):
         self.active_at_start.append(sum(1 for e in _SlowEngine.instances if e.running))
@@ -147,8 +153,12 @@ class WindowStopLifecycleTest(unittest.TestCase):
         manager.settings.db_path = os.path.join(self.tmp, "listings.db")
         manager.settings.auto_backup_enabled = False
         manager.settings.auto_start_monitoring = False
-        manager.settings.keywords = [SearchKeyword(keyword="아이폰", platforms=["bunjang"])]
-        self.patcher = mock.patch("gui.main.window_mixins.monitoring.MonitorEngine", _SlowEngine)
+        manager.settings.keywords = [
+            SearchKeyword(keyword="아이폰", platforms=["bunjang"])
+        ]
+        self.patcher = mock.patch(
+            "gui.main.window_mixins.monitoring.MonitorEngine", _SlowEngine
+        )
         self.patcher.start()
         self.window = MainWindow(settings_manager=manager)
 
@@ -174,7 +184,9 @@ class WindowStopLifecycleTest(unittest.TestCase):
         return False
 
     def _wait_running(self, engine):
-        self.assertTrue(self._pump_until(lambda: engine.running), "engine did not start")
+        self.assertTrue(
+            self._pump_until(lambda: engine.running), "engine did not start"
+        )
 
     def test_stop_does_not_block_ui_thread(self):
         self.window.start_monitoring()
@@ -185,23 +197,44 @@ class WindowStopLifecycleTest(unittest.TestCase):
         self.window.stop_monitoring()
         elapsed = time.perf_counter() - started
         self.assertLess(elapsed, 0.2)
-        self.assertTrue(self.window.is_monitoring_active(), "thread must be kept while shutting down")
-        self.assertTrue(self._pump_until(lambda: not self.window.is_monitoring_active()))
+        self.assertTrue(
+            self.window.is_monitoring_active(),
+            "thread must be kept while shutting down",
+        )
+        self.assertTrue(
+            self._pump_until(lambda: not self.window.is_monitoring_active())
+        )
 
     def test_restart_waits_for_previous_thread(self):
         self.window.start_monitoring()
         first = _SlowEngine.instances[-1]
         self._wait_running(first)
-        self.assertTrue(first.is_first_run, "first engine of the process suppresses its first cycle")
+        self.assertTrue(
+            first.is_first_run, "first engine of the process suppresses its first cycle"
+        )
 
         self.window.restart_monitoring()
-        self.assertEqual(len(_SlowEngine.instances), 1, "new engine must wait for the old thread")
+        self.assertEqual(
+            len(_SlowEngine.instances), 1, "new engine must wait for the old thread"
+        )
         self.assertTrue(
-            self._pump_until(lambda: len(_SlowEngine.instances) == 2 and _SlowEngine.instances[-1].running)
+            self._pump_until(
+                lambda: (
+                    len(_SlowEngine.instances) == 2
+                    and _SlowEngine.instances[-1].running
+                )
+            )
         )
         second = _SlowEngine.instances[-1]
-        self.assertEqual(second.active_at_start, [0], "old engine must have finished before the new one starts")
-        self.assertFalse(second.is_first_run, "in-app restarts must not drop first-cycle notifications")
+        self.assertEqual(
+            second.active_at_start,
+            [0],
+            "old engine must have finished before the new one starts",
+        )
+        self.assertFalse(
+            second.is_first_run,
+            "in-app restarts must not drop first-cycle notifications",
+        )
 
     def test_wait_stop_blocks_until_finished(self):
         self.window.start_monitoring()

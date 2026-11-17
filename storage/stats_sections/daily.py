@@ -9,7 +9,8 @@ class StatsDailyMixin:
         """Get daily statistics for the past N days"""
         with self.lock:
             cursor = self.conn.cursor()
-            cursor.execute('''
+            cursor.execute(
+                """
                 SELECT
                     DATE(checked_at) as date,
                     SUM(items_found) as items_found,
@@ -18,7 +19,9 @@ class StatsDailyMixin:
                 WHERE checked_at >= datetime('now', ?)
                 GROUP BY DATE(checked_at)
                 ORDER BY date
-            ''', (f'-{days} days',))
+            """,
+                (f"-{days} days",),
+            )
             return [dict(row) for row in cursor.fetchall()]
 
 

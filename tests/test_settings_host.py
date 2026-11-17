@@ -31,7 +31,9 @@ class SettingsHostTest(unittest.TestCase):
         self._old_cwd = os.getcwd()
         self.tmp = tempfile.mkdtemp(prefix="umn_host_test_")
         os.chdir(self.tmp)  # MainWindow's BackupManager uses a relative backup dir
-        self.manager = SettingsManager(settings_path=os.path.join(self.tmp, "settings.json"))
+        self.manager = SettingsManager(
+            settings_path=os.path.join(self.tmp, "settings.json")
+        )
         self.manager.settings.db_path = os.path.join(self.tmp, "listings.db")
         self.manager.settings.auto_backup_enabled = False
         self.manager.settings.auto_start_monitoring = False
@@ -53,7 +55,9 @@ class SettingsHostTest(unittest.TestCase):
     def test_host_resolves_to_main_window(self):
         from gui.settings_panels.host import resolve_host_db, resolve_settings_host
 
-        self.assertIsNot(self.page.parent(), self.window)  # re-parented into the Fluent stack
+        self.assertIsNot(
+            self.page.parent(), self.window
+        )  # re-parented into the Fluent stack
         self.assertIs(resolve_settings_host(self.page), self.window)
         self.assertIs(resolve_host_db(self.window), self.window.db)
         self.assertIs(self.page._get_parent_db(), self.window.db)
@@ -89,10 +93,14 @@ class SettingsHostTest(unittest.TestCase):
             state["active"] = False
             return True
 
-        with mock.patch.object(self.window, "is_monitoring_active", lambda: state["active"]), \
-                mock.patch.object(self.window, "stop_monitoring", fake_stop), \
-                mock.patch.object(self.window, "quit_app") as quit_app, \
-                mock.patch("gui.settings_panels.mixins.maintenance.QMessageBox") as box:
+        with (
+            mock.patch.object(
+                self.window, "is_monitoring_active", lambda: state["active"]
+            ),
+            mock.patch.object(self.window, "stop_monitoring", fake_stop),
+            mock.patch.object(self.window, "quit_app") as quit_app,
+            mock.patch("gui.settings_panels.mixins.maintenance.QMessageBox") as box,
+        ):
             box.StandardButton.Yes = object()
             box.question.return_value = box.StandardButton.Yes
             self.page.restore_selected_backup()
@@ -103,10 +111,14 @@ class SettingsHostTest(unittest.TestCase):
 
     def test_restore_is_refused_when_monitoring_cannot_stop(self):
         self._prepare_backup_selection()
-        with mock.patch.object(self.window, "is_monitoring_active", lambda: True), \
-                mock.patch.object(self.window, "stop_monitoring", lambda wait=False, timeout_ms=0: False), \
-                mock.patch.object(self.page.backup_manager, "restore_backup") as restore, \
-                mock.patch("gui.settings_panels.mixins.maintenance.QMessageBox") as box:
+        with (
+            mock.patch.object(self.window, "is_monitoring_active", lambda: True),
+            mock.patch.object(
+                self.window, "stop_monitoring", lambda wait=False, timeout_ms=0: False
+            ),
+            mock.patch.object(self.page.backup_manager, "restore_backup") as restore,
+            mock.patch("gui.settings_panels.mixins.maintenance.QMessageBox") as box,
+        ):
             box.StandardButton.Yes = object()
             box.question.return_value = box.StandardButton.Yes
             self.page.restore_selected_backup()
@@ -122,15 +134,23 @@ class SettingsHostTest(unittest.TestCase):
             state["active"] = False
             return True
 
-        with mock.patch.object(self.window, "is_monitoring_active", lambda: state["active"]), \
-                mock.patch.object(self.window, "stop_monitoring", fake_stop), \
-                mock.patch("gui.settings_panels.mixins.maintenance.CleanupWorker") as worker, \
-                mock.patch("gui.settings_panels.mixins.maintenance.QMessageBox") as box:
+        with (
+            mock.patch.object(
+                self.window, "is_monitoring_active", lambda: state["active"]
+            ),
+            mock.patch.object(self.window, "stop_monitoring", fake_stop),
+            mock.patch(
+                "gui.settings_panels.mixins.maintenance.CleanupWorker"
+            ) as worker,
+            mock.patch("gui.settings_panels.mixins.maintenance.QMessageBox") as box,
+        ):
             box.StandardButton.Yes = object()
             box.question.return_value = box.StandardButton.Yes
             self.page.run_cleanup_now()
 
-        self.assertEqual(box.question.call_count, 2)  # stop-monitoring prompt + delete confirmation
+        self.assertEqual(
+            box.question.call_count, 2
+        )  # stop-monitoring prompt + delete confirmation
         self.assertEqual(state["calls"], [True])
         worker.return_value.start.assert_called_once()
 

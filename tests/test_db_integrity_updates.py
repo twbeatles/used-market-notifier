@@ -89,7 +89,9 @@ class TestDatabaseIntegrityUpdates(unittest.TestCase):
                 assert listing_id is not None
                 self.assertTrue(db.add_favorite(listing_id, target_price=750000))
 
-                self.assertTrue(db.update_favorite(listing_id, notes="watch", target_price=None))
+                self.assertTrue(
+                    db.update_favorite(listing_id, notes="watch", target_price=None)
+                )
                 favorite = db.get_favorite_details(listing_id)
                 assert favorite is not None
                 self.assertIsNone(favorite["target_price"])
@@ -132,7 +134,9 @@ class TestDatabaseIntegrityUpdates(unittest.TestCase):
             finally:
                 db.close()
 
-    def test_same_normalized_url_updates_existing_listing_with_different_article_id(self):
+    def test_same_normalized_url_updates_existing_listing_with_different_article_id(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as tmp:
             db = DatabaseManager(os.path.join(tmp, "test.db"))
             try:
@@ -164,8 +168,13 @@ class TestDatabaseIntegrityUpdates(unittest.TestCase):
                     cur = db.conn.cursor()
                     cur.execute("SELECT COUNT(*) AS count FROM listings")
                     self.assertEqual(cur.fetchone()["count"], 1)
-                    cur.execute("SELECT normalized_url FROM listings WHERE id = ?", (first_id,))
-                    self.assertEqual(cur.fetchone()["normalized_url"], "https://example.com/items/123?a=1&b=2")
+                    cur.execute(
+                        "SELECT normalized_url FROM listings WHERE id = ?", (first_id,)
+                    )
+                    self.assertEqual(
+                        cur.fetchone()["normalized_url"],
+                        "https://example.com/items/123?a=1&b=2",
+                    )
             finally:
                 db.close()
 
@@ -192,7 +201,13 @@ class TestDatabaseIntegrityUpdates(unittest.TestCase):
                 )
                 conn.execute(
                     "INSERT INTO listings (platform, article_id, title, price, url) VALUES (?, ?, ?, ?, ?)",
-                    ("bunjang", "1", "아이폰", "10,000원", "https://example.com/p/1?utm_medium=x"),
+                    (
+                        "bunjang",
+                        "1",
+                        "아이폰",
+                        "10,000원",
+                        "https://example.com/p/1?utm_medium=x",
+                    ),
                 )
                 conn.commit()
             finally:
@@ -205,10 +220,16 @@ class TestDatabaseIntegrityUpdates(unittest.TestCase):
                     cur.execute("PRAGMA table_info(listings)")
                     columns = {row["name"] for row in cur.fetchall()}
                     self.assertIn("normalized_url", columns)
-                    cur.execute("SELECT normalized_url FROM listings WHERE article_id = '1'")
-                    self.assertEqual(cur.fetchone()["normalized_url"], "https://example.com/p/1")
+                    cur.execute(
+                        "SELECT normalized_url FROM listings WHERE article_id = '1'"
+                    )
+                    self.assertEqual(
+                        cur.fetchone()["normalized_url"], "https://example.com/p/1"
+                    )
                     cur.execute("SELECT value FROM meta WHERE key = 'schema_version'")
-                    self.assertEqual(cur.fetchone()["value"], str(DatabaseManager.SCHEMA_VERSION))
+                    self.assertEqual(
+                        cur.fetchone()["value"], str(DatabaseManager.SCHEMA_VERSION)
+                    )
             finally:
                 db.close()
 

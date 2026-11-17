@@ -50,7 +50,9 @@ class PlaywrightJoonggonaraScraper(PlaywrightScraper):
                         None,
                     )
                 if frame is not None:
-                    body_text = (await frame.locator("body").inner_text(timeout=1500) or "").strip()
+                    body_text = (
+                        await frame.locator("body").inner_text(timeout=1500) or ""
+                    ).strip()
                     if body_text:
                         return body_text
             except Exception:
@@ -68,12 +70,16 @@ class PlaywrightJoonggonaraScraper(PlaywrightScraper):
 
         page = await self.get_page()
         target_url = self._build_article_url(item.article_id, item.link)
-        ok = await self.navigate_with_retry(target_url, wait_until="domcontentloaded", max_retries=2)
+        ok = await self.navigate_with_retry(
+            target_url, wait_until="domcontentloaded", max_retries=2
+        )
         if not ok:
             return item
         await page.wait_for_timeout(900)
 
-        parsed = parse_joonggonara_detail_text(await self._extract_detail_body_text(page))
+        parsed = parse_joonggonara_detail_text(
+            await self._extract_detail_body_text(page)
+        )
         return Item(
             platform=item.platform,
             article_id=item.article_id,
@@ -96,16 +102,22 @@ class PlaywrightJoonggonaraScraper(PlaywrightScraper):
             f"?where=article&ssc=tab.cafe.all&query={encoded}%20site%3Acafe.naver.com%2Fjoonggonara"
         )
 
-        ok = await self.navigate_with_retry(url, wait_until="domcontentloaded", max_retries=2)
+        ok = await self.navigate_with_retry(
+            url, wait_until="domcontentloaded", max_retries=2
+        )
         if not ok:
             return []
         await page.wait_for_timeout(1200)
 
         try:
-            await page.wait_for_selector("a[href*='cafe.naver.com/joonggonara']", timeout=5000)
+            await page.wait_for_selector(
+                "a[href*='cafe.naver.com/joonggonara']", timeout=5000
+            )
         except Exception:
             pass
 
         items = parse_joonggonara_search_items(await page.content(), keyword)
-        self.logger.info(f"Joonggonara search classified {len(items)} items for '{keyword}'")
+        self.logger.info(
+            f"Joonggonara search classified {len(items)} items for '{keyword}'"
+        )
         return items

@@ -43,7 +43,8 @@ class ListingPriceStatusRulesTest(unittest.TestCase):
 
     def _row(self, article_id: str) -> dict:
         row = self.db.conn.execute(
-            "SELECT price, price_numeric, sale_status FROM listings WHERE article_id = ?", (article_id,)
+            "SELECT price, price_numeric, sale_status FROM listings WHERE article_id = ?",
+            (article_id,),
         ).fetchone()
         return dict(row)
 
@@ -65,7 +66,10 @@ class ListingPriceStatusRulesTest(unittest.TestCase):
         _, change, _ = self.db.add_listing(_jn("35만원"))
         self.assertIsNone(change)
         self.assertEqual(self._history_count(), 0)
-        self.assertEqual(self._row("123456"), {"price": "35만원", "price_numeric": 350000, "sale_status": "for_sale"})
+        self.assertEqual(
+            self._row("123456"),
+            {"price": "35만원", "price_numeric": 350000, "sale_status": "for_sale"},
+        )
 
     def test_known_to_free_is_a_real_price_change(self):
         self.db.add_listing(_jn("1만원"))
@@ -77,13 +81,17 @@ class ListingPriceStatusRulesTest(unittest.TestCase):
     def test_known_to_known_change_still_recorded(self):
         self.db.add_listing(_jn("35만원"))
         _, change, _ = self.db.add_listing(_jn("30만원"))
-        self.assertEqual((change["old_numeric"], change["new_numeric"]), (350000, 300000))
+        self.assertEqual(
+            (change["old_numeric"], change["new_numeric"]), (350000, 300000)
+        )
 
     def test_enrichment_refreshes_stale_price_numeric(self):
         before = _jn("가격문의", "777")
         before.parse_price()  # SearchKeyword.matches() caches 0 before postfilter enrichment
         after = _jn("35만원", "777")
-        after.price_numeric = before.price_numeric  # scrapers carry the cached value over
+        after.price_numeric = (
+            before.price_numeric
+        )  # scrapers carry the cached value over
         refreshed = MetadataEnrichmentMixin._refresh_price_numeric(before, after)
         self.db.add_listing(refreshed)
         self.assertEqual(self._row("777")["price_numeric"], 350000)
@@ -93,7 +101,9 @@ class ListingPriceStatusRulesTest(unittest.TestCase):
         self.db.add_listing(_bj("SOLD_OUT"))
         self.db.add_listing(_bj(None))
         self.assertEqual(self._row("555")["sale_status"], "sold")
-        history = self.db.conn.execute("SELECT old_status, new_status FROM sale_status_history").fetchall()
+        history = self.db.conn.execute(
+            "SELECT old_status, new_status FROM sale_status_history"
+        ).fetchall()
         self.assertEqual([tuple(r) for r in history], [("for_sale", "sold")])
 
     def test_title_evidence_still_changes_status(self):

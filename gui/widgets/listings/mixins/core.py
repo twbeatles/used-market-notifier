@@ -7,9 +7,11 @@ from PySide6.QtCore import QTimer
 
 if TYPE_CHECKING:
     from gui.widgets.listings.browser import ListingsWidget
+
     _HostBase_ListingsCoreMixin = ListingsWidget
 else:
     _HostBase_ListingsCoreMixin = object
+
 
 class ListingsCoreMixin(_HostBase_ListingsCoreMixin):
     """Core behavior."""
@@ -45,19 +47,18 @@ class ListingsCoreMixin(_HostBase_ListingsCoreMixin):
         # Setup keyboard shortcuts
         self._setup_shortcuts()
 
-
     def _load_initial_listings(self):
         """Load listings from DB even if engine isn't running"""
         if not self.engine:
             try:
                 from db import DatabaseManager
                 from settings_manager import SettingsManager
+
                 settings = SettingsManager()
                 self._standalone_db = DatabaseManager(settings.settings.db_path)
                 self.refresh_listings(force=True)
             except Exception as e:
                 print(f"Could not load initial listings: {e}")
-
 
     def set_engine(self, engine):
         """Set or update the monitor engine"""
@@ -65,24 +66,21 @@ class ListingsCoreMixin(_HostBase_ListingsCoreMixin):
         self._standalone_db = None  # Use engine's DB instead
         self.refresh_listings(force=True)
 
-
     def _on_refresh_timer(self):
         if not self.isVisible():
             self._pending_refresh = True
             return
         self.refresh_listings()
 
-
     def showEvent(self, a0):
         super().showEvent(a0)
         if self._pending_refresh:
             self.refresh_listings(force=True)
 
-
     def closeEvent(self, a0):
         """Clean up resources on close"""
         # Stop refresh timer
-        if hasattr(self, 'refresh_timer'):
+        if hasattr(self, "refresh_timer"):
             self.refresh_timer.stop()
 
         # Close standalone database connection to prevent memory leak

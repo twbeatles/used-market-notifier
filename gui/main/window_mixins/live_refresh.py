@@ -13,7 +13,11 @@ class LiveRefreshMixin(QWidget):
         self._live_data_dirty["stats"] = True
         self._live_data_dirty["listings"] = True
         self._ui_refresh_request_count += 1
-        if self._ui_refresh_request_count % 20 == 0 and hasattr(self, "log_widget") and self.log_widget:
+        if (
+            self._ui_refresh_request_count % 20 == 0
+            and hasattr(self, "log_widget")
+            and self.log_widget
+        ):
             self.log_widget.append_log(
                 f"[perf] UI refresh requests={self._ui_refresh_request_count}, reason={reason or 'event'}",
                 "INFO",
@@ -24,7 +28,9 @@ class LiveRefreshMixin(QWidget):
     def _flush_live_data_refresh(self, force: bool = False):
         current = self.stackedWidget.currentWidget()
 
-        if self._live_data_dirty.get("listings") and (force or current is self.listings_page):
+        if self._live_data_dirty.get("listings") and (
+            force or current is self.listings_page
+        ):
             with contextlib.suppress(Exception):
                 self.listings_widget.refresh_listings(force=True)
                 self._live_data_dirty["listings"] = False

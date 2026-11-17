@@ -48,7 +48,9 @@ class UpdateDownloadThread(QThread):
         try:
             staged = self.service.download_and_stage(
                 self.manifest,
-                progress_callback=lambda current, total: self.progress.emit(current, total),
+                progress_callback=lambda current, total: self.progress.emit(
+                    current, total
+                ),
                 cancel_event=self.cancel_event,
             )
             self.completed.emit(str(staged))

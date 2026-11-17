@@ -28,11 +28,22 @@ def is_valid_joonggonara_title(title: str) -> bool:
         return False
     if "cafe.naver.com/joonggonara" in lowered:
         return False
-    if any(marker in lowered for marker in ("판매완료", "예약중", "거래완료", "no title", "광고", "배송비포함")):
+    if any(
+        marker in lowered
+        for marker in (
+            "판매완료",
+            "예약중",
+            "거래완료",
+            "no title",
+            "광고",
+            "배송비포함",
+        )
+    ):
         return False
     if not re.search(r"[0-9a-z가-힣]", lowered):
         return False
     return True
+
 
 def classify_joonggonara_candidate(link: str, text: str) -> dict[str, str] | None:
     normalized_link = normalize_url_for_match(link)
@@ -42,20 +53,27 @@ def classify_joonggonara_candidate(link: str, text: str) -> dict[str, str] | Non
     if not article_id:
         return None
 
-    first_line = next((line.strip() for line in str(text or "").splitlines() if line.strip()), "")
+    first_line = next(
+        (line.strip() for line in str(text or "").splitlines() if line.strip()), ""
+    )
     title = normalize_whitespace(first_line)
     if not is_valid_joonggonara_title(title):
         return None
 
     return {"article_id": article_id, "title": title, "link": normalized_link}
 
-def parse_joonggonara_search_items(html: str, keyword: str, *, max_results: int = 120) -> list[Item]:
+
+def parse_joonggonara_search_items(
+    html: str, keyword: str, *, max_results: int = 120
+) -> list[Item]:
     snapshot = parse_html_snapshot(html)
     items: list[Item] = []
     seen_ids: set[str] = set()
 
     for anchor in snapshot.anchors:
-        candidate = classify_joonggonara_candidate(anchor.attrs.get("href", ""), anchor.text)
+        candidate = classify_joonggonara_candidate(
+            anchor.attrs.get("href", ""), anchor.text
+        )
         if not candidate:
             continue
         article_id = candidate["article_id"]
@@ -78,15 +96,24 @@ def parse_joonggonara_search_items(html: str, keyword: str, *, max_results: int 
 
     return items
 
+
 def parse_joonggonara_detail_text(text: str) -> dict[str, str | None]:
     body = str(text or "")
-    lines = [normalize_whitespace(line) for line in body.splitlines() if normalize_whitespace(line)]
+    lines = [
+        normalize_whitespace(line)
+        for line in body.splitlines()
+        if normalize_whitespace(line)
+    ]
 
     def _is_meta_line(value: str) -> bool:
         cleaned = normalize_whitespace(value)
         if not cleaned:
             return True
-        if cleaned.startswith("[") or cleaned.startswith("＃") or cleaned.startswith("#"):
+        if (
+            cleaned.startswith("[")
+            or cleaned.startswith("＃")
+            or cleaned.startswith("#")
+        ):
             return True
         if cleaned in JOONGGONARA_META_EXACT:
             return True
@@ -102,7 +129,9 @@ def parse_joonggonara_detail_text(text: str) -> dict[str, str | None]:
         if not match:
             return None
         candidate = normalize_whitespace(match.group(1))
-        candidate = re.sub(r"(에서|가능|가능하며|가능합니다|합니다|이며).*$", "", candidate).strip(" ,/")
+        candidate = re.sub(
+            r"(에서|가능|가능하며|가능합니다|합니다|이며).*$", "", candidate
+        ).strip(" ,/")
         if not candidate:
             return None
         tokens = MICRO_LOCATION_TOKEN_RE.findall(candidate)

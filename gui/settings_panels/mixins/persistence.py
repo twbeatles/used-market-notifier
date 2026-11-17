@@ -11,9 +11,11 @@ from models import MessageTemplate, NotificationSchedule, NotificationType, TagR
 
 if TYPE_CHECKING:
     from gui.settings_panels.dialog import SettingsDialog
+
     _HostBase_SettingsPersistenceMixin = SettingsDialog
 else:
     _HostBase_SettingsPersistenceMixin = object
+
 
 class SettingsPersistenceMixin(_HostBase_SettingsPersistenceMixin):
     """Persistence settings panel behavior."""
@@ -23,41 +25,65 @@ class SettingsPersistenceMixin(_HostBase_SettingsPersistenceMixin):
 
         self.interval_spin.setValue(s.check_interval_seconds)
         self.headless_check.setChecked(s.headless_mode)
-        self.metadata_enrichment_check.setChecked(getattr(s, "metadata_enrichment_enabled", False))
+        self.metadata_enrichment_check.setChecked(
+            getattr(s, "metadata_enrichment_enabled", False)
+        )
         if hasattr(self, "conditional_metadata_enrichment_check"):
             self.conditional_metadata_enrichment_check.setChecked(
                 getattr(s, "conditional_metadata_enrichment_enabled", True)
             )
         if hasattr(self, "scraper_mode_combo"):
-            idx = self.scraper_mode_combo.findData(getattr(s, "scraper_mode", "playwright_primary"))
+            idx = self.scraper_mode_combo.findData(
+                getattr(s, "scraper_mode", "playwright_primary")
+            )
             self.scraper_mode_combo.setCurrentIndex(idx if idx >= 0 else 0)
         if hasattr(self, "fallback_on_empty_check"):
-            self.fallback_on_empty_check.setChecked(getattr(s, "fallback_on_empty_results", True))
+            self.fallback_on_empty_check.setChecked(
+                getattr(s, "fallback_on_empty_results", True)
+            )
         if hasattr(self, "max_fallback_spin"):
-            self.max_fallback_spin.setValue(int(getattr(s, "max_fallback_per_cycle", 3) or 0))
+            self.max_fallback_spin.setValue(
+                int(getattr(s, "max_fallback_per_cycle", 3) or 0)
+            )
         self.minimize_tray_check.setChecked(s.minimize_to_tray)
         self.start_minimized_check.setChecked(s.start_minimized)
         self.auto_start_check.setChecked(s.auto_start_monitoring)
         if hasattr(self, "auto_check_update_check"):
             self.auto_check_update_check.blockSignals(True)
-            self.auto_check_update_check.setChecked(getattr(s, "auto_check_update", True))
+            self.auto_check_update_check.setChecked(
+                getattr(s, "auto_check_update", True)
+            )
             self.auto_check_update_check.blockSignals(False)
         self.confirm_link_check.setChecked(s.confirm_link_open)
         if hasattr(self, "danggeun_region_edit"):
-            self.danggeun_region_edit.setText(str(getattr(s, "danggeun_region", "") or ""))
-        self.notifications_enabled_check.setChecked(getattr(s, 'notifications_enabled', False))
+            self.danggeun_region_edit.setText(
+                str(getattr(s, "danggeun_region", "") or "")
+            )
+        self.notifications_enabled_check.setChecked(
+            getattr(s, "notifications_enabled", False)
+        )
 
         # Maintenance (backup/cleanup)
         if hasattr(self, "auto_backup_enabled_check"):
-            self.auto_backup_enabled_check.setChecked(getattr(s, "auto_backup_enabled", True))
-            self.auto_backup_interval_spin.setValue(getattr(s, "auto_backup_interval_days", 7))
+            self.auto_backup_enabled_check.setChecked(
+                getattr(s, "auto_backup_enabled", True)
+            )
+            self.auto_backup_interval_spin.setValue(
+                getattr(s, "auto_backup_interval_days", 7)
+            )
             self.backup_keep_count_spin.setValue(getattr(s, "backup_keep_count", 5))
 
         if hasattr(self, "auto_cleanup_enabled_check"):
-            self.auto_cleanup_enabled_check.setChecked(getattr(s, "auto_cleanup_enabled", False))
+            self.auto_cleanup_enabled_check.setChecked(
+                getattr(s, "auto_cleanup_enabled", False)
+            )
             self.cleanup_days_spin.setValue(getattr(s, "cleanup_days", 30))
-            self.cleanup_exclude_favorites_check.setChecked(getattr(s, "cleanup_exclude_favorites", True))
-            self.cleanup_exclude_noted_check.setChecked(getattr(s, "cleanup_exclude_noted", True))
+            self.cleanup_exclude_favorites_check.setChecked(
+                getattr(s, "cleanup_exclude_favorites", True)
+            )
+            self.cleanup_exclude_noted_check.setChecked(
+                getattr(s, "cleanup_exclude_noted", True)
+            )
 
         # Load theme
         idx = self.theme_combo.findData(s.theme_mode)
@@ -102,7 +128,9 @@ class SettingsPersistenceMixin(_HostBase_SettingsPersistenceMixin):
         # Tag rules (show defaults if empty)
         try:
             if hasattr(self, "auto_tagging_enabled_check"):
-                self.auto_tagging_enabled_check.setChecked(getattr(s, "auto_tagging_enabled", True))
+                self.auto_tagging_enabled_check.setChecked(
+                    getattr(s, "auto_tagging_enabled", True)
+                )
             if s.tag_rules:
                 self._tag_rules = list(s.tag_rules)
             else:
@@ -118,7 +146,9 @@ class SettingsPersistenceMixin(_HostBase_SettingsPersistenceMixin):
                 ]
             self._refresh_tag_rules_table()
             if hasattr(self, "_on_auto_tagging_toggled"):
-                self._on_auto_tagging_toggled(self.auto_tagging_enabled_check.isChecked())
+                self._on_auto_tagging_toggled(
+                    self.auto_tagging_enabled_check.isChecked()
+                )
         except Exception:
             pass
 
@@ -135,7 +165,6 @@ class SettingsPersistenceMixin(_HostBase_SettingsPersistenceMixin):
         except Exception:
             pass
 
-
     def persist_settings_form(self) -> None:
         """폼 값을 설정에 기록하고 저장 (UI 피드백 없음, 페이지/다이얼로그 공용)."""
         s = self.settings.settings
@@ -144,7 +173,9 @@ class SettingsPersistenceMixin(_HostBase_SettingsPersistenceMixin):
         s.headless_mode = self.headless_check.isChecked()
         s.metadata_enrichment_enabled = self.metadata_enrichment_check.isChecked()
         if hasattr(self, "conditional_metadata_enrichment_check"):
-            s.conditional_metadata_enrichment_enabled = self.conditional_metadata_enrichment_check.isChecked()
+            s.conditional_metadata_enrichment_enabled = (
+                self.conditional_metadata_enrichment_check.isChecked()
+            )
         if hasattr(self, "scraper_mode_combo"):
             s.scraper_mode = self.scraper_mode_combo.currentData()
         if hasattr(self, "fallback_on_empty_check"):
@@ -171,7 +202,9 @@ class SettingsPersistenceMixin(_HostBase_SettingsPersistenceMixin):
         if hasattr(self, "auto_cleanup_enabled_check"):
             s.auto_cleanup_enabled = self.auto_cleanup_enabled_check.isChecked()
             s.cleanup_days = self.cleanup_days_spin.value()
-            s.cleanup_exclude_favorites = self.cleanup_exclude_favorites_check.isChecked()
+            s.cleanup_exclude_favorites = (
+                self.cleanup_exclude_favorites_check.isChecked()
+            )
             s.cleanup_exclude_noted = self.cleanup_exclude_noted_check.isChecked()
 
         for n in s.notifiers:
@@ -190,7 +223,7 @@ class SettingsPersistenceMixin(_HostBase_SettingsPersistenceMixin):
             enabled=self.schedule_enabled.isChecked(),
             start_hour=self.start_hour.value(),
             end_hour=self.end_hour.value(),
-            days=[i for i, cb in enumerate(self.day_checks) if cb.isChecked()]
+            days=[i for i, cb in enumerate(self.day_checks) if cb.isChecked()],
         )
 
         # Auto-tagging rules / message templates
@@ -216,6 +249,6 @@ class SettingsPersistenceMixin(_HostBase_SettingsPersistenceMixin):
             self,
             "저장 완료",
             "설정이 저장되었습니다.\n\n"
-            "참고: 자동 태깅 규칙은 모니터링 재시작 시 적용됩니다."
+            "참고: 자동 태깅 규칙은 모니터링 재시작 시 적용됩니다.",
         )
         self.accept()

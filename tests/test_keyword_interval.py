@@ -29,14 +29,20 @@ class KeywordIntervalTest(unittest.TestCase):
         # used to add the UTC offset (+540 min in KST) to the elapsed time.
         self.db.record_search_stats("아이폰", "bunjang", 3, 0)
         kw = SearchKeyword(keyword="아이폰", platforms=["bunjang"], custom_interval=30)
-        elapsed = self.engine._minutes_since_keyword_run(kw, self.engine._keyword_interval_key(kw))
+        elapsed = self.engine._minutes_since_keyword_run(
+            kw, self.engine._keyword_interval_key(kw)
+        )
         self.assertIsNotNone(elapsed)
         self.assertLess(elapsed, 1.0)
 
     def test_db_lookup_is_limited_to_keyword_platforms(self):
         self.db.record_search_stats("아이폰", "danggeun", 3, 0)
         kw = SearchKeyword(keyword="아이폰", platforms=["bunjang"], custom_interval=30)
-        self.assertIsNone(self.engine._minutes_since_keyword_run(kw, self.engine._keyword_interval_key(kw)))
+        self.assertIsNone(
+            self.engine._minutes_since_keyword_run(
+                kw, self.engine._keyword_interval_key(kw)
+            )
+        )
 
     def test_interval_keys_differ_by_location_and_platforms(self):
         a = SearchKeyword(keyword="아이폰", platforms=["danggeun"], location="강남")

@@ -28,8 +28,12 @@ from version import __version__
 
 
 def preferred_window_size(avail_width: int, avail_height: int) -> tuple[int, int]:
-    width = min(WINDOW_DEFAULT_WIDTH, max(WINDOW_MIN_WIDTH, avail_width - SCREEN_MARGIN))
-    height = min(WINDOW_DEFAULT_HEIGHT, max(WINDOW_MIN_HEIGHT, avail_height - SCREEN_MARGIN))
+    width = min(
+        WINDOW_DEFAULT_WIDTH, max(WINDOW_MIN_WIDTH, avail_width - SCREEN_MARGIN)
+    )
+    height = min(
+        WINDOW_DEFAULT_HEIGHT, max(WINDOW_MIN_HEIGHT, avail_height - SCREEN_MARGIN)
+    )
     return width, height
 
 
@@ -64,7 +68,9 @@ class UiSetupMixin(QWidget):
         self.listings_page = HostPage(self.listings_widget, "listingsInterface", self)
 
         self.favorites_widget = FavoritesWidget(self.engine)
-        self.favorites_page = HostPage(self.favorites_widget, "favoritesInterface", self)
+        self.favorites_page = HostPage(
+            self.favorites_widget, "favoritesInterface", self
+        )
 
         self.stats_widget = StatsWidget(self.engine)
         self.stats_page = HostPage(self.stats_widget, "statsInterface", self)

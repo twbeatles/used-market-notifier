@@ -15,6 +15,7 @@ from .mixins import (
 WaitUntil = Literal["commit", "domcontentloaded", "load", "networkidle"]
 T = TypeVar("T")
 
+
 class PlaywrightScraper(
     PlaywrightLifecycleMixin,  # pyright: ignore[reportGeneralTypeIssues]  # static-only cycle; runtime base is object
     PlaywrightNavigationMixin,  # pyright: ignore[reportGeneralTypeIssues]  # static-only cycle; runtime base is object
@@ -31,6 +32,12 @@ class PlaywrightScraper(
     WAIT_STRATEGIES = ["domcontentloaded", "load", "networkidle"]
     DEBUG_OUTPUT_DIR = Path("debug_output")
     INVALID_TITLE_PATTERNS = [
-        "판매완료", "예약중", "거래완료", "No Title", "광고", 
-        "배송비포함", "검수가능", "제목 없음"
+        "판매완료",
+        "예약중",
+        "거래완료",
+        "No Title",
+        "광고",
+        "배송비포함",
+        "검수가능",
+        "제목 없음",
     ]

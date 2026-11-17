@@ -12,9 +12,11 @@ from ..edit_dialog import FavoritesEditDialog
 
 if TYPE_CHECKING:
     from gui.widgets.favorites.widget import FavoritesWidget
+
     _HostBase_FavoritesActionsMixin = FavoritesWidget
 else:
     _HostBase_FavoritesActionsMixin = object
+
 
 class FavoritesActionsMixin(_HostBase_FavoritesActionsMixin):
     """Actions behavior."""
@@ -25,13 +27,11 @@ class FavoritesActionsMixin(_HostBase_FavoritesActionsMixin):
             url = item.data(Qt.ItemDataRole.UserRole)
             open_external_url(self, self.engine, url, item.text())
 
-
     def on_double_click(self, row, col):
-        if col == 1: # Title -> Open Link
+        if col == 1:  # Title -> Open Link
             self.open_link(row)
-        else: # Edit
+        else:  # Edit
             self.edit_favorite(row)
-
 
     def show_context_menu(self, pos):
         row = self.table.rowAt(pos.y())
@@ -55,7 +55,6 @@ class FavoritesActionsMixin(_HostBase_FavoritesActionsMixin):
         elif action == delete_action:
             self.delete_favorite(row)
 
-
     def edit_favorite(self, row):
         title_item = self.table.item(row, 1)
         if title_item is None:
@@ -67,7 +66,11 @@ class FavoritesActionsMixin(_HostBase_FavoritesActionsMixin):
         # Get current values
         tp_item = self.table.item(row, 3)
         notes_item = self.table.item(row, 4)
-        tp_text = tp_item.text().replace("원", "").replace(",", "").replace("-", "") if tp_item else ""
+        tp_text = (
+            tp_item.text().replace("원", "").replace(",", "").replace("-", "")
+            if tp_item
+            else ""
+        )
         target_price = int(tp_text) if tp_text else None
         notes = notes_item.text() if notes_item else ""
 
@@ -75,9 +78,10 @@ class FavoritesActionsMixin(_HostBase_FavoritesActionsMixin):
         if dialog.exec() == QDialog.DialogCode.Accepted:
             data = dialog.get_data()
             if self.db is not None:
-                self.db.update_favorite(int(listing_id), data['notes'], data['target_price'])
+                self.db.update_favorite(
+                    int(listing_id), data["notes"], data["target_price"]
+                )
                 self.refresh_list()
-
 
     def delete_favorite(self, row):
         title_item = self.table.item(row, 1)
@@ -89,9 +93,10 @@ class FavoritesActionsMixin(_HostBase_FavoritesActionsMixin):
         title = title_item.text()
 
         confirm = QMessageBox.question(
-            self, "삭제 확인",
+            self,
+            "삭제 확인",
             f"'{title}'을(를) 즐겨찾기에서 삭제하시겠습니까?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
 
         if confirm == QMessageBox.StandardButton.Yes:

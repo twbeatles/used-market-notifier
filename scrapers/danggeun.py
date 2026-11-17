@@ -23,7 +23,7 @@ def _xpath_literal(value: str) -> str:
     if '"' not in value:
         return f'"{value}"'
     parts = value.split("'")
-    return "concat(" + ", \"'\", ".join(f"'{part}'" for part in parts) + ")"
+    return "concat(" + ', "\'", '.join(f"'{part}'" for part in parts) + ")"
 
 
 class DanggeunScraper(SeleniumScraper):
@@ -32,7 +32,16 @@ class DanggeunScraper(SeleniumScraper):
     MAX_RESULTS = 120
     CARD_SELECTOR = "a[href^='/kr/buy-sell/']"
     CARD_BADGE_LINES = {"바로구매", "광고"}
-    TIME_MARKERS = ("방금", "초 전", "분 전", "시간 전", "일 전", "주 전", "달 전", "끌올")
+    TIME_MARKERS = (
+        "방금",
+        "초 전",
+        "분 전",
+        "시간 전",
+        "일 전",
+        "주 전",
+        "달 전",
+        "끌올",
+    )
 
     DETAIL_SELLER_SELECTORS = (
         "a[href*='/users/']",
@@ -43,12 +52,9 @@ class DanggeunScraper(SeleniumScraper):
     )
 
     # Invalid title patterns to filter out
-    INVALID_TITLE_PATTERNS = [
-        "판매완료", "예약중", "거래완료", "No Title", "광고"
-    ]
+    INVALID_TITLE_PATTERNS = ["판매완료", "예약중", "거래완료", "No Title", "광고"]
 
-    def __init__(self, headless: bool = True, disable_images: bool = True,
-                 driver=None):
+    def __init__(self, headless: bool = True, disable_images: bool = True, driver=None):
         super().__init__(headless, disable_images, driver)
 
     def _is_valid_title(self, title: str) -> bool:
@@ -159,7 +165,9 @@ class DanggeunScraper(SeleniumScraper):
 
                 thumbnail = None
                 try:
-                    thumbnail = el.find_element(By.CSS_SELECTOR, "img").get_attribute("src")
+                    thumbnail = el.find_element(By.CSS_SELECTOR, "img").get_attribute(
+                        "src"
+                    )
                 except Exception:
                     thumbnail = None
 
@@ -206,7 +214,9 @@ class DanggeunScraper(SeleniumScraper):
                     aria_label = element.get_attribute("aria-label")
                 except Exception:
                     aria_label = None
-                candidates.append({"text": text, "href": href, "aria_label": aria_label})
+                candidates.append(
+                    {"text": text, "href": href, "aria_label": aria_label}
+                )
             value = pick_seller_candidate(candidates, platform="danggeun")
             if value:
                 return value
@@ -220,13 +230,19 @@ class DanggeunScraper(SeleniumScraper):
         time.sleep(1.0)
 
         try:
-            page_text = (self.driver.find_element(By.TAG_NAME, "body").text or "").strip()
+            page_text = (
+                self.driver.find_element(By.TAG_NAME, "body").text or ""
+            ).strip()
         except Exception:
             page_text = ""
 
-        seller = item.seller or self._extract_first_matching_text(self.DETAIL_SELLER_SELECTORS)
+        seller = item.seller or self._extract_first_matching_text(
+            self.DETAIL_SELLER_SELECTORS
+        )
         if not seller and page_text:
-            seller = self._extract_label_value(page_text, ("판매자", "작성자", "당근이웃"))
+            seller = self._extract_label_value(
+                page_text, ("판매자", "작성자", "당근이웃")
+            )
 
         location_value = item.location or self._extract_location(page_text)
 
@@ -255,33 +271,45 @@ class DanggeunScraper(SeleniumScraper):
             self.logger.warning("당근 지역 확인 실패: %s", exc)
             return
         if region is None:
-            self.logger.warning("당근 지역을 확인하지 못해 접속 지역으로 검색합니다: %s", text)
+            self.logger.warning(
+                "당근 지역을 확인하지 못해 접속 지역으로 검색합니다: %s", text
+            )
             return
         try:
             button = WebDriverWait(self.driver, 5).until(
-                EC.element_to_be_clickable((By.XPATH, "//button[contains(., '지역 선택')]"))
+                EC.element_to_be_clickable(
+                    (By.XPATH, "//button[contains(., '지역 선택')]")
+                )
             )
             button.click()
             field = WebDriverWait(self.driver, 5).until(
-                EC.visibility_of_element_located((By.CSS_SELECTOR, "input[aria-label='지역 검색']"))
+                EC.visibility_of_element_located(
+                    (By.CSS_SELECTOR, "input[aria-label='지역 검색']")
+                )
             )
             field.clear()
             field.send_keys(region.name3 or region.name)
             time.sleep(0.8)
             label = region.label if region.name1 else (region.name3 or region.name)
             option = WebDriverWait(self.driver, 5).until(
-                EC.element_to_be_clickable((By.XPATH, f"//*[normalize-space()={_xpath_literal(label)}]"))
+                EC.element_to_be_clickable(
+                    (By.XPATH, f"//*[normalize-space()={_xpath_literal(label)}]")
+                )
             )
             option.click()
             time.sleep(0.8)
-            self.logger.info("당근 검색 지역 적용: %s (%s)", region.label or region.name, region.slug)
+            self.logger.info(
+                "당근 검색 지역 적용: %s (%s)", region.label or region.name, region.slug
+            )
         except Exception as exc:
-            self.logger.warning("당근 지역 선택에 실패해 접속 지역으로 검색합니다: %s", exc)
+            self.logger.warning(
+                "당근 지역 선택에 실패해 접속 지역으로 검색합니다: %s", exc
+            )
 
     def search(self, keyword: str, location: str | None = None) -> list[Item]:
         """
         Search Danggeun Market for keyword.
-        
+
         Args:
             keyword: Search term
             location: Optional location filter (e.g., "강남구", "서초동")
@@ -291,7 +319,7 @@ class DanggeunScraper(SeleniumScraper):
         self.logger.info(f"Visiting {url}")
         self.driver.get(url)
         self._apply_search_region(location)
-        
+
         # Wait for content or JSON-LD
         try:
             WebDriverWait(self.driver, self.wait_time).until(
@@ -305,29 +333,33 @@ class DanggeunScraper(SeleniumScraper):
         seen_ids: set[str] = set()
         try:
             # Try to parse JSON-LD first (Most reliable)
-            scripts = self.driver.find_elements(By.CSS_SELECTOR, "script[type='application/ld+json']")
+            scripts = self.driver.find_elements(
+                By.CSS_SELECTOR, "script[type='application/ld+json']"
+            )
             json_items = []
 
             for script in scripts:
                 try:
-                    script_content = script.get_attribute('innerHTML')
+                    script_content = script.get_attribute("innerHTML")
                     if not script_content:
                         continue
                     data = json.loads(script_content)
-                    if data.get('@type') == 'ItemList' and 'itemListElement' in data:
-                        json_items.extend(data['itemListElement'])
+                    if data.get("@type") == "ItemList" and "itemListElement" in data:
+                        json_items.extend(data["itemListElement"])
                 except Exception:
                     continue
-            
+
             if json_items:
                 self.logger.info(f"Found {len(json_items)} items via JSON-LD")
 
                 for j_item in json_items[: self.MAX_RESULTS]:
                     try:
-                        product = j_item.get('item', {}) if isinstance(j_item, dict) else {}
+                        product = (
+                            j_item.get("item", {}) if isinstance(j_item, dict) else {}
+                        )
                         # If 'item' is missing, maybe j_item itself is the product?
                         if not product:
-                            if isinstance(j_item, dict) and 'name' in j_item:
+                            if isinstance(j_item, dict) and "name" in j_item:
                                 product = j_item
                             else:
                                 continue
@@ -337,24 +369,26 @@ class DanggeunScraper(SeleniumScraper):
                             continue
 
                         # Extract basic info
-                        desc = str(product.get('description', ''))
-                        link = self._to_absolute_link(str(product.get('url', '')))
-                        image_url = product.get('image', '')
+                        desc = str(product.get("description", ""))
+                        link = self._to_absolute_link(str(product.get("url", "")))
+                        image_url = product.get("image", "")
 
                         article_id = self._extract_article_id(link)
                         if not article_id or article_id in seen_ids:
                             continue
 
                         dom_data = dom_card_map.get(article_id, {})
-                        title = str(product.get('name', '')).strip() or str(dom_data.get("title") or "No Title")
+                        title = str(product.get("name", "")).strip() or str(
+                            dom_data.get("title") or "No Title"
+                        )
                         if not self._is_valid_title(title):
                             continue
 
                         # Extract price
-                        offers = product.get('offers', {})
+                        offers = product.get("offers", {})
                         price = "가격문의"
                         if isinstance(offers, dict):
-                            price_val = offers.get('price')
+                            price_val = offers.get("price")
                             if price_val:
                                 price = f"{int(float(price_val)):,}원"
                         if price == "가격문의" and dom_data.get("price"):
@@ -362,9 +396,14 @@ class DanggeunScraper(SeleniumScraper):
 
                         # Robust price parsing
                         try:
-                            if price != "가격문의" and not price.replace('원', '').replace(',', '').isdigit():
+                            if (
+                                price != "가격문의"
+                                and not price.replace("원", "")
+                                .replace(",", "")
+                                .isdigit()
+                            ):
                                 # Try to clean it up
-                                p_clean = ''.join(c for c in price if c.isdigit())
+                                p_clean = "".join(c for c in price if c.isdigit())
                                 if p_clean:
                                     price = f"{int(p_clean):,}원"
                         except Exception:
@@ -375,13 +414,15 @@ class DanggeunScraper(SeleniumScraper):
                             location_text = str(dom_data.get("location") or "") or None
 
                         item = Item(
-                            platform='danggeun',
+                            platform="danggeun",
                             article_id=article_id,
                             title=title,
                             price=price,
                             link=link,
                             keyword=keyword,
-                            thumbnail=image_url if image_url else dom_data.get("thumbnail"),
+                            thumbnail=image_url
+                            if image_url
+                            else dom_data.get("thumbnail"),
                             location=location_text,
                         )
                         seen_ids.add(article_id)
@@ -393,12 +434,18 @@ class DanggeunScraper(SeleniumScraper):
 
             else:
                 # Fallback to HTML parsing if JSON-LD fails
-                self.logger.info("JSON-LD not found/empty, falling back to HTML parsing")
-                elements = self.driver.find_elements(By.CSS_SELECTOR, self.CARD_SELECTOR)
+                self.logger.info(
+                    "JSON-LD not found/empty, falling back to HTML parsing"
+                )
+                elements = self.driver.find_elements(
+                    By.CSS_SELECTOR, self.CARD_SELECTOR
+                )
 
                 for el in elements[: self.MAX_RESULTS]:
                     try:
-                        link = self._to_absolute_link((el.get_attribute('href') or '').strip())
+                        link = self._to_absolute_link(
+                            (el.get_attribute("href") or "").strip()
+                        )
                         if not link:
                             continue
 
@@ -418,12 +465,14 @@ class DanggeunScraper(SeleniumScraper):
 
                         thumbnail = None
                         try:
-                            thumbnail = el.find_element(By.CSS_SELECTOR, "img").get_attribute("src")
+                            thumbnail = el.find_element(
+                                By.CSS_SELECTOR, "img"
+                            ).get_attribute("src")
                         except Exception:
                             pass
 
                         item = Item(
-                            platform='danggeun',
+                            platform="danggeun",
                             article_id=article_id,
                             title=title,
                             price=self._normalize_price_text(price),

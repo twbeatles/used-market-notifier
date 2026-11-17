@@ -57,11 +57,15 @@ class MonitorThread(QThread):
             if not self._stop_requested:
                 self.loop.run_until_complete(self.engine.start())
         except Exception as e:
-            if not self._stop_requested:  # Only report errors if not intentionally stopped
+            if (
+                not self._stop_requested
+            ):  # Only report errors if not intentionally stopped
                 import logging
                 import traceback
 
-                logging.getLogger("MonitorThread").error(f"MonitorThread error: {e}\n{traceback.format_exc()}")
+                logging.getLogger("MonitorThread").error(
+                    f"MonitorThread error: {e}\n{traceback.format_exc()}"
+                )
                 self.error.emit(str(e))
         finally:
             # Always try to close engine resources (driver/executor/db) before loop shutdown.
@@ -78,7 +82,9 @@ class MonitorThread(QThread):
                     task.cancel()
                 # Allow cancelled tasks to complete
                 if pending:
-                    self.loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
+                    self.loop.run_until_complete(
+                        asyncio.gather(*pending, return_exceptions=True)
+                    )
             except Exception:
                 pass
             try:
@@ -127,7 +133,9 @@ class MaintenanceCleanupThread(QThread):
     completed = Signal(int)
     failed = Signal(str)
 
-    def __init__(self, db_path: str, days: int, exclude_favorites: bool, exclude_noted: bool):
+    def __init__(
+        self, db_path: str, days: int, exclude_favorites: bool, exclude_noted: bool
+    ):
         super().__init__()
         self.db_path = db_path
         self.days = days
@@ -137,6 +145,7 @@ class MaintenanceCleanupThread(QThread):
     def run(self):
         try:
             from db import DatabaseManager
+
             db = DatabaseManager(self.db_path)
             try:
                 deleted = db.cleanup_old_listings(

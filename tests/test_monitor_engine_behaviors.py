@@ -12,7 +12,9 @@ class _SettingsWrapper:
     def __init__(self, **overrides):
         settings = AppSettings(
             notifications_enabled=overrides.pop("notifications_enabled", True),
-            metadata_enrichment_enabled=overrides.pop("metadata_enrichment_enabled", False),
+            metadata_enrichment_enabled=overrides.pop(
+                "metadata_enrichment_enabled", False
+            ),
         )
         for key, value in overrides.items():
             setattr(settings, key, value)
@@ -181,7 +183,9 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
             engine._executor.shutdown(wait=True, cancel_futures=True)
 
     async def test_metadata_enrichment_is_limited_to_ten_items(self):
-        engine = await self._make_engine(notifications_enabled=False, metadata_enrichment_enabled=True)
+        engine = await self._make_engine(
+            notifications_enabled=False, metadata_enrichment_enabled=True
+        )
         items = [
             Item(
                 platform="danggeun",
@@ -204,7 +208,9 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
 
         with self.db.lock:
             cur = self.db.conn.cursor()
-            cur.execute("SELECT COUNT(*) AS count FROM listings WHERE seller IS NOT NULL")
+            cur.execute(
+                "SELECT COUNT(*) AS count FROM listings WHERE seller IS NOT NULL"
+            )
             enriched_count = cur.fetchone()["count"]
         self.assertEqual(enriched_count, 10)
 
@@ -212,7 +218,9 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
             engine._executor.shutdown(wait=True, cancel_futures=True)
 
     async def test_prefilter_enrichment_recovers_items_for_location_filter(self):
-        engine = await self._make_engine(notifications_enabled=False, metadata_enrichment_enabled=True)
+        engine = await self._make_engine(
+            notifications_enabled=False, metadata_enrichment_enabled=True
+        )
         base_item = Item(
             platform="danggeun",
             article_id="loc-1",
@@ -255,7 +263,9 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
             engine._executor.shutdown(wait=True, cancel_futures=True)
 
     async def test_prefilter_enrichment_applies_blocked_seller_before_insert(self):
-        engine = await self._make_engine(notifications_enabled=False, metadata_enrichment_enabled=True)
+        engine = await self._make_engine(
+            notifications_enabled=False, metadata_enrichment_enabled=True
+        )
         base_item = Item(
             platform="danggeun",
             article_id="seller-1",
@@ -297,14 +307,22 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
             engine._executor.shutdown(wait=True, cancel_futures=True)
 
     async def test_danggeun_location_warning_is_emitted_once_per_cycle(self):
-        engine = await self._make_engine(notifications_enabled=False, metadata_enrichment_enabled=False)
+        engine = await self._make_engine(
+            notifications_enabled=False, metadata_enrichment_enabled=False
+        )
         engine.settings.settings.keywords = [
             SearchKeyword(keyword="아이폰", location="강남", platforms=["danggeun"]),
             SearchKeyword(keyword="아이폰", location="강남", platforms=["danggeun"]),
         ]
-        engine._cycle_platform_raw_counts = {p: 0 for p in ("danggeun", "bunjang", "joonggonara")}
-        engine._cycle_platform_attempts = {p: 0 for p in ("danggeun", "bunjang", "joonggonara")}
-        engine._cycle_fallback_counts = {p: 0 for p in ("danggeun", "bunjang", "joonggonara")}
+        engine._cycle_platform_raw_counts = {
+            p: 0 for p in ("danggeun", "bunjang", "joonggonara")
+        }
+        engine._cycle_platform_attempts = {
+            p: 0 for p in ("danggeun", "bunjang", "joonggonara")
+        }
+        engine._cycle_fallback_counts = {
+            p: 0 for p in ("danggeun", "bunjang", "joonggonara")
+        }
         engine._cycle_danggeun_location_warning_keys = set()
 
         scraper = _FakeScraper(items=[])
@@ -314,8 +332,12 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
         statuses: list[str] = []
         engine.on_status_update = statuses.append
 
-        await engine.search_keyword(engine.settings.settings.keywords[0], blocked_set=set())
-        await engine.search_keyword(engine.settings.settings.keywords[1], blocked_set=set())
+        await engine.search_keyword(
+            engine.settings.settings.keywords[0], blocked_set=set()
+        )
+        await engine.search_keyword(
+            engine.settings.settings.keywords[1], blocked_set=set()
+        )
 
         warning_count = statuses.count(MonitorEngine.DANGGEUN_LOCATION_WARNING)
         self.assertEqual(warning_count, 1)
@@ -325,11 +347,19 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
             engine._executor.shutdown(wait=True, cancel_futures=True)
 
     async def test_danggeun_search_uses_settings_region_when_keyword_has_none(self):
-        engine = await self._make_engine(notifications_enabled=False, metadata_enrichment_enabled=False)
+        engine = await self._make_engine(
+            notifications_enabled=False, metadata_enrichment_enabled=False
+        )
         engine.settings.settings.danggeun_region = "역삼동"
-        engine._cycle_platform_raw_counts = {p: 0 for p in ("danggeun", "bunjang", "joonggonara")}
-        engine._cycle_platform_attempts = {p: 0 for p in ("danggeun", "bunjang", "joonggonara")}
-        engine._cycle_fallback_counts = {p: 0 for p in ("danggeun", "bunjang", "joonggonara")}
+        engine._cycle_platform_raw_counts = {
+            p: 0 for p in ("danggeun", "bunjang", "joonggonara")
+        }
+        engine._cycle_platform_attempts = {
+            p: 0 for p in ("danggeun", "bunjang", "joonggonara")
+        }
+        engine._cycle_fallback_counts = {
+            p: 0 for p in ("danggeun", "bunjang", "joonggonara")
+        }
         engine._cycle_danggeun_location_warning_keys = set()
 
         danggeun = _FakeScraper(items=[])
@@ -348,7 +378,9 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
         if engine._executor is not None:
             engine._executor.shutdown(wait=True, cancel_futures=True)
 
-    async def test_conditional_prefilter_enrichment_runs_when_global_enrichment_disabled(self):
+    async def test_conditional_prefilter_enrichment_runs_when_global_enrichment_disabled(
+        self,
+    ):
         engine = await self._make_engine(
             notifications_enabled=False,
             metadata_enrichment_enabled=False,
@@ -380,7 +412,9 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
         engine.primary_scrapers["danggeun"] = scraper
         engine.primary_scraper_kind["danggeun"] = "playwright"
 
-        new_count = await engine.search_keyword(SearchKeyword(keyword="아이폰", location="강남", platforms=["danggeun"]))
+        new_count = await engine.search_keyword(
+            SearchKeyword(keyword="아이폰", location="강남", platforms=["danggeun"])
+        )
 
         self.assertEqual(new_count, 1)
         self.assertEqual(scraper.enrich_calls, 1)
@@ -388,8 +422,12 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
         if engine._executor is not None:
             engine._executor.shutdown(wait=True, cancel_futures=True)
 
-    async def test_async_scraper_search_and_enrich_are_awaited_without_safe_search(self):
-        engine = await self._make_engine(notifications_enabled=False, metadata_enrichment_enabled=True)
+    async def test_async_scraper_search_and_enrich_are_awaited_without_safe_search(
+        self,
+    ):
+        engine = await self._make_engine(
+            notifications_enabled=False, metadata_enrichment_enabled=True
+        )
         item = Item(
             platform="danggeun",
             article_id="async-1",
@@ -445,7 +483,9 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
         engine.fallback_scrapers["bunjang"] = fallback
         engine.fallback_scraper_kind["bunjang"] = "selenium"
 
-        new_count = await engine.search_keyword(SearchKeyword(keyword="아이폰", platforms=["bunjang"]))
+        new_count = await engine.search_keyword(
+            SearchKeyword(keyword="아이폰", platforms=["bunjang"])
+        )
 
         self.assertEqual(new_count, 1)
         self.assertEqual(primary.calls, 1)

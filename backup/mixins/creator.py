@@ -12,15 +12,18 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from backup.manager import BackupManager
+
     _HostBase_CreatorMixin = BackupManager
 else:
     _HostBase_CreatorMixin = object
 
+
 class CreatorMixin(_HostBase_CreatorMixin):
     """Backup-archive creation behavior (needs ``backup_dir``/``logger``)."""
 
-    def create_backup(self, db_path: str = "listings.db",
-                      settings_path: str = "settings.json") -> str | None:
+    def create_backup(
+        self, db_path: str = "listings.db", settings_path: str = "settings.json"
+    ) -> str | None:
         """
         Create a backup of database and settings.
 
@@ -37,14 +40,16 @@ class CreatorMixin(_HostBase_CreatorMixin):
             files: list[str] = []
             created_at = datetime.now().isoformat()
 
-            with zipfile.ZipFile(backup_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+            with zipfile.ZipFile(backup_path, "w", zipfile.ZIP_DEFLATED) as zf:
                 # Backup database
                 if os.path.exists(db_path):
                     # Use SQLite backup API to get a consistent snapshot (safer with WAL/open connections).
                     tmp_db_path = None
                     try:
                         suffix = Path(db_path).suffix or ".db"
-                        fd, tmp_db_path = tempfile.mkstemp(prefix="backup_snapshot_", suffix=suffix)
+                        fd, tmp_db_path = tempfile.mkstemp(
+                            prefix="backup_snapshot_", suffix=suffix
+                        )
                         os.close(fd)
 
                         src = sqlite3.connect(db_path)
@@ -66,7 +71,9 @@ class CreatorMixin(_HostBase_CreatorMixin):
                         self.logger.info(f"Backed up database snapshot: {db_path}")
                     except Exception as e:
                         # Fallback: zip the raw file if snapshot fails.
-                        self.logger.warning(f"DB snapshot backup failed, falling back to raw file: {e}")
+                        self.logger.warning(
+                            f"DB snapshot backup failed, falling back to raw file: {e}"
+                        )
                         zf.write(db_path, db_basename)
                         files.append(db_basename)
                         self.logger.info(f"Backed up database: {db_path}")
@@ -84,7 +91,9 @@ class CreatorMixin(_HostBase_CreatorMixin):
                     self.logger.info(f"Backed up settings: {settings_path}")
 
                 # Create metadata
-                metadata = f"Created: {created_at}\nDB: {db_path}\nSettings: {settings_path}"
+                metadata = (
+                    f"Created: {created_at}\nDB: {db_path}\nSettings: {settings_path}"
+                )
                 zf.writestr(self.INFO_NAME, metadata)
                 files.append(self.INFO_NAME)
                 manifest = {
@@ -94,7 +103,10 @@ class CreatorMixin(_HostBase_CreatorMixin):
                     "db_basename": db_basename,
                     "settings_basename": settings_basename,
                 }
-                zf.writestr(self.MANIFEST_NAME, json.dumps(manifest, ensure_ascii=False, indent=2))
+                zf.writestr(
+                    self.MANIFEST_NAME,
+                    json.dumps(manifest, ensure_ascii=False, indent=2),
+                )
 
             self.logger.info(f"Backup created: {backup_path}")
             return str(backup_path)

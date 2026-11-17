@@ -8,6 +8,7 @@ from .enums import NotificationType
 @dataclass
 class NotificationLog:
     """Log of sent notifications"""
+
     id: int
     listing_id: int
     notification_type: str
@@ -19,9 +20,10 @@ class NotificationLog:
 @dataclass
 class NotificationSchedule:
     """Notification schedule settings"""
+
     enabled: bool = True
     start_hour: int = 0  # 0-23
-    end_hour: int = 24   # 0-24 (24 means midnight next day)
+    end_hour: int = 24  # 0-24 (24 means midnight next day)
     days: list[int] = field(default_factory=lambda: [0, 1, 2, 3, 4, 5, 6])  # 0=Monday
 
     def is_active_now(self) -> bool:
@@ -29,6 +31,7 @@ class NotificationSchedule:
         if not self.enabled:
             return False
         from datetime import datetime
+
         now = datetime.now()
         if now.weekday() not in self.days:
             return False
@@ -43,6 +46,7 @@ class NotificationSchedule:
 @dataclass
 class NotifierConfig:
     """Configuration for a notification channel"""
+
     type: NotificationType
     enabled: bool = False
     token: str = ""

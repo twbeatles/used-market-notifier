@@ -18,6 +18,7 @@ def build_danggeun_search_url(keyword: str, region_slug: str | None = None) -> s
         url += f"&in={quote(slug)}"
     return url
 
+
 def normalize_url_for_match(url: str) -> str:
     raw = str(url or "").strip()
     if not raw:
@@ -28,11 +29,13 @@ def normalize_url_for_match(url: str) -> str:
     except Exception:
         return raw
 
+
 def _host_from_url(url: str) -> str:
     try:
         return urlsplit(str(url or "")).netloc.lower()
     except Exception:
         return ""
+
 
 def validate_platform_url(platform: str, url: str) -> bool:
     normalized_platform = str(platform or "").strip().lower()
@@ -44,11 +47,13 @@ def validate_platform_url(platform: str, url: str) -> bool:
         return True
     return host in allowed
 
+
 def extract_bunjang_product_id(link: str) -> str | None:
     if not link:
         return None
     match = BUNJANG_PRODUCT_PATH_RE.search(str(link))
     return match.group(1) if match else None
+
 
 def extract_numeric_article_id(link: str) -> str | None:
     if not link:

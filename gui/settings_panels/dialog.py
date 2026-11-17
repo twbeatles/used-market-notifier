@@ -55,12 +55,10 @@ class SettingsDialog(
         self.setup_ui()
         self.load_settings()
 
-
     def _get_parent_db(self):
         from gui.settings_panels.host import resolve_host_db, resolve_settings_host
 
         return resolve_host_db(resolve_settings_host(self))
-
 
     def setup_ui(self):
         self.setWindowTitle("설정")
@@ -79,31 +77,31 @@ class SettingsDialog(
         self.tabs.setDocumentMode(True)
 
         general_widget = self.create_general_tab()
-        self.tabs.addTab(general_widget,"일반")
+        self.tabs.addTab(general_widget, "일반")
 
         telegram_widget = self.create_telegram_tab()
-        self.tabs.addTab(telegram_widget,"텔레그램")
+        self.tabs.addTab(telegram_widget, "텔레그램")
 
         discord_widget = self.create_discord_tab()
-        self.tabs.addTab(discord_widget,"디스코드")
+        self.tabs.addTab(discord_widget, "디스코드")
 
         slack_widget = self.create_slack_tab()
-        self.tabs.addTab(slack_widget,"슬랙")
+        self.tabs.addTab(slack_widget, "슬랙")
 
         schedule_widget = self.create_schedule_tab()
-        self.tabs.addTab(schedule_widget,"스케줄")
+        self.tabs.addTab(schedule_widget, "스케줄")
 
         seller_widget = self.create_seller_tab()
-        self.tabs.addTab(seller_widget,"차단 관리")
+        self.tabs.addTab(seller_widget, "차단 관리")
 
         maintenance_widget = self.create_maintenance_tab()
-        self.tabs.addTab(maintenance_widget,"유지보수")
+        self.tabs.addTab(maintenance_widget, "유지보수")
 
         tag_widget = self.create_auto_tagging_tab()
-        self.tabs.addTab(tag_widget,"자동 태깅")
+        self.tabs.addTab(tag_widget, "자동 태깅")
 
         templates_widget = self.create_message_templates_tab()
-        self.tabs.addTab(templates_widget,"메시지 템플릿")
+        self.tabs.addTab(templates_widget, "메시지 템플릿")
 
         layout.addWidget(self.tabs)
 
@@ -123,4 +121,3 @@ class SettingsDialog(
         button_layout.addWidget(save_btn)
 
         layout.addLayout(button_layout)
-

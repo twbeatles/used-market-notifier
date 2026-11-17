@@ -23,7 +23,7 @@ def sanitize_cell(value: Any) -> Any:
 
 class ExportManager:
     """Manages data export to various formats"""
-    
+
     @staticmethod
     def export_to_csv(
         data: Sequence[Mapping[str, Any]],
@@ -32,17 +32,17 @@ class ExportManager:
     ) -> tuple[bool, str]:
         """
         Export list of dicts to CSV.
-        
+
         Returns:
             Tuple of (success: bool, message: str)
         """
         if not data:
             return False, "내보낼 데이터가 없습니다."
-            
+
         try:
             field_names = list(fields) if fields else list(data[0].keys())
-                
-            with open(filename, 'w', newline='', encoding='utf-8-sig') as f:
+
+            with open(filename, "w", newline="", encoding="utf-8-sig") as f:
                 writer = csv.DictWriter(f, fieldnames=field_names)
                 writer.writeheader()
                 for row in data:
@@ -71,7 +71,7 @@ class ExportManager:
     ) -> tuple[bool, str]:
         """
         Export list of dicts to Excel.
-        
+
         Returns:
             Tuple of (success: bool, message: str)
         """
@@ -82,38 +82,38 @@ class ExportManager:
             msg = "openpyxl 패키지가 설치되어 있지 않습니다. 'pip install openpyxl'을 실행하세요."
             logging.error(msg)
             return False, msg
-            
+
         if not data:
             return False, "내보낼 데이터가 없습니다."
-            
+
         try:
             wb = Workbook()
             ws = wb.active
             if ws is None:
                 return False, "내보내기 실패: 워크시트를 생성하지 못했습니다."
             ws.title = "매물 목록"
-            
+
             field_names = list(fields) if fields else list(data[0].keys())
-            
+
             # Header with styling
             ws.append(field_names)
-            
+
             # Data
             for row in data:
                 ws.append([sanitize_cell(row.get(k)) for k in field_names])
                 for cell in ws[ws.max_row]:
                     if isinstance(cell.value, str):
                         cell.data_type = "s"  # never store listing text as a formula
-            
+
             # Auto-adjust column widths (approximate)
             for i, field in enumerate(field_names, 1):
                 max_length = len(str(field))
                 for row in data[:50]:  # Check first 50 rows for performance
-                    cell_value = str(row.get(field, ''))
+                    cell_value = str(row.get(field, ""))
                     if len(cell_value) > max_length:
                         max_length = min(len(cell_value), 50)  # Cap at 50 chars
                 ws.column_dimensions[get_column_letter(i)].width = max_length + 2
-            
+
             wb.save(filename)
             return True, f"{len(data):,}개 항목을 저장했습니다."
         except PermissionError:

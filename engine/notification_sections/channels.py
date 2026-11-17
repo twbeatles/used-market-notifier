@@ -36,7 +36,9 @@ class NotificationChannelsMixin:
                         self.logger.info("Slack notifier initialized")
 
             except Exception as e:
-                self.logger.error(f"Failed to initialize {config.type.value} notifier: {e}")
+                self.logger.error(
+                    f"Failed to initialize {config.type.value} notifier: {e}"
+                )
 
     @staticmethod
     def _notifier_type(notifier: NotifierProtocol) -> str:

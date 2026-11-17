@@ -35,10 +35,7 @@ def parse_price_kr(text: str | None) -> int:
 
     # Normalize.
     s_norm = (
-        s_lower.replace(",", "")
-        .replace("krw", "")
-        .replace("￦", "")
-        .replace("원", "")
+        s_lower.replace(",", "").replace("krw", "").replace("￦", "").replace("원", "")
     )
 
     has_digits = bool(re.search(r"\d", s_norm))

@@ -9,6 +9,7 @@ T = TypeVar("T")
 
 def async_retry(max_attempts: int = 3, delay: float = 1.0, backoff: float = 2.0):
     """Async retry decorator with exponential backoff and logging"""
+
     def decorator(func):
         @functools.wraps(func)
         async def wrapper(self, *args, **kwargs):
@@ -32,5 +33,7 @@ def async_retry(max_attempts: int = 3, delay: float = 1.0, backoff: float = 2.0)
             if last_exception is not None:
                 raise last_exception
             raise RuntimeError(f"{func.__name__} failed without capturing an exception")
+
         return wrapper
+
     return decorator

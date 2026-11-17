@@ -95,4 +95,3 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         QTimer.singleShot(0, self._run_startup_maintenance)
         QTimer.singleShot(800, self._show_last_update_result)
         QTimer.singleShot(1500, self._start_auto_update_check_if_enabled)
-

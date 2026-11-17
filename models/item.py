@@ -8,6 +8,7 @@ from price_utils import parse_price_kr
 @dataclass
 class Item:
     """Represents a listing item from any platform"""
+
     platform: str
     article_id: str
     title: str

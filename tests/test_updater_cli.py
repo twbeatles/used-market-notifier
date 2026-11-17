@@ -60,9 +60,12 @@ class TestUpdaterCli(unittest.TestCase):
                 update_expected_size=100,
                 update_result_file=str(result_file),
             )
-            with patch("updater.apply.is_process_running", return_value=True), patch(
-                "updater.apply.time.sleep",
-                return_value=None,
+            with (
+                patch("updater.apply.is_process_running", return_value=True),
+                patch(
+                    "updater.apply.time.sleep",
+                    return_value=None,
+                ),
             ):
                 code = handle_apply_update(args)
             self.assertEqual(code, 1)

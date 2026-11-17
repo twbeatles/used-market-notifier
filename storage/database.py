@@ -43,10 +43,10 @@ class DatabaseManager(
         self._cache_time = None
 
         # Enable WAL mode and other optimizations for better concurrency
-        self.conn.execute('PRAGMA foreign_keys=ON')
-        self.conn.execute('PRAGMA journal_mode=WAL')
-        self.conn.execute('PRAGMA synchronous=NORMAL')  # Faster writes
-        self.conn.execute('PRAGMA cache_size=-64000')  # 64MB cache
+        self.conn.execute("PRAGMA foreign_keys=ON")
+        self.conn.execute("PRAGMA journal_mode=WAL")
+        self.conn.execute("PRAGMA synchronous=NORMAL")  # Faster writes
+        self.conn.execute("PRAGMA cache_size=-64000")  # 64MB cache
         self.create_tables()
 
     def _invalidate_cache(self):

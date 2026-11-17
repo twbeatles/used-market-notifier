@@ -34,9 +34,11 @@ _UPDATE_COLORS = {
 
 if TYPE_CHECKING:
     from gui.settings_panels.dialog import SettingsDialog
+
     _HostBase_UpdateSettingsMixin = SettingsDialog
 else:
     _HostBase_UpdateSettingsMixin = object
+
 
 class UpdateSettingsMixin(_HostBase_UpdateSettingsMixin):
     """유지보수 탭에 업데이트 확인 UI를 붙입니다."""
@@ -76,7 +78,9 @@ class UpdateSettingsMixin(_HostBase_UpdateSettingsMixin):
         option_row.addWidget(releases_btn)
         inner.addLayout(option_row)
 
-        self.update_status_label = QLabel("서명된 릴리즈 매니페스트를 확인해 새 버전을 받습니다.")
+        self.update_status_label = QLabel(
+            "서명된 릴리즈 매니페스트를 확인해 새 버전을 받습니다."
+        )
         self.update_status_label.setWordWrap(True)
         self.update_status_label.setStyleSheet(f"color: {_UPDATE_COLORS['muted']};")
         inner.addWidget(self.update_status_label)
@@ -118,7 +122,9 @@ class UpdateSettingsMixin(_HostBase_UpdateSettingsMixin):
         parent = resolve_settings_host(self) or self.parent()
         request = getattr(parent, "request_update_check", None)
         if not callable(request):
-            QMessageBox.warning(self, "업데이트", "이 화면에서는 업데이트를 확인할 수 없습니다.")
+            QMessageBox.warning(
+                self, "업데이트", "이 화면에서는 업데이트를 확인할 수 없습니다."
+            )
             return
         request(interactive=True)
 

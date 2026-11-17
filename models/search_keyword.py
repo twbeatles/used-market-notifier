@@ -8,12 +8,15 @@ from .item import Item
 @dataclass
 class SearchKeyword:
     """Represents a search keyword with filters"""
+
     keyword: str
     min_price: int | None = None
     max_price: int | None = None
     location: str | None = None
     exclude_keywords: list[str] = field(default_factory=list)
-    platforms: list[str] = field(default_factory=lambda: ["danggeun", "bunjang", "joonggonara"])
+    platforms: list[str] = field(
+        default_factory=lambda: ["danggeun", "bunjang", "joonggonara"]
+    )
     enabled: bool = True
     group_name: str | None = None
     custom_interval: int | None = None
@@ -58,9 +61,9 @@ class SearchKeyword:
     def matches(self, item: Item) -> bool:
         """Check if item passes all filters"""
         return (
-            self.matches_price(item) and
-            self.matches_location(item) and
-            not self.has_excluded_words(item)
+            self.matches_price(item)
+            and self.matches_location(item)
+            and not self.has_excluded_words(item)
         )
 
 

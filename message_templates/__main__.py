@@ -7,11 +7,11 @@ def main() -> None:
     manager = MessageTemplateManager()
 
     test_listing = {
-        'title': '맥북 프로 M2 14인치',
-        'price': '1,500,000원',
-        'seller': '홍길동',
-        'location': '서울 강남구',
-        'platform': 'danggeun'
+        "title": "맥북 프로 M2 14인치",
+        "price": "1,500,000원",
+        "seller": "홍길동",
+        "location": "서울 강남구",
+        "platform": "danggeun",
     }
 
     context = manager.create_context_from_listing(test_listing, target_price=1400000)

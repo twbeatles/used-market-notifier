@@ -10,9 +10,11 @@ T = TypeVar("T")
 
 if TYPE_CHECKING:
     from scrapers.playwright.base import PlaywrightScraper
+
     _HostBase_PlaywrightFiltersMixin = PlaywrightScraper
 else:
     _HostBase_PlaywrightFiltersMixin = object
+
 
 class PlaywrightFiltersMixin(_HostBase_PlaywrightFiltersMixin):
     """Filters behavior."""
@@ -26,7 +28,6 @@ class PlaywrightFiltersMixin(_HostBase_PlaywrightFiltersMixin):
             if pattern.lower() in title_lower:
                 return False
         return True
-    
 
     def filter_by_price(
         self,
@@ -47,7 +48,6 @@ class PlaywrightFiltersMixin(_HostBase_PlaywrightFiltersMixin):
                 continue
             result.append(item)
         return result
-    
 
     def filter_by_keywords(
         self,
@@ -63,7 +63,6 @@ class PlaywrightFiltersMixin(_HostBase_PlaywrightFiltersMixin):
             if not any(ex.lower() in title_lower for ex in exclude_keywords):
                 result.append(item)
         return result
-    
 
     @staticmethod
     def _metric_int(metrics: dict[str, object], key: str) -> int:

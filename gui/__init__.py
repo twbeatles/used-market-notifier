@@ -13,24 +13,24 @@ if TYPE_CHECKING:
     from .system_tray import SystemTrayIcon
 
 __all__ = [
-    'KeywordManagerWidget',
-    'MainWindow',
-    'QtBindingReport',
-    'SettingsDialog',
-    'StatsWidget',
-    'SystemTrayIcon',
-    'apply_theme_mode',
-    'inspect_gui_qt_bindings',
-    'setup_app_theme',
-    'sync_system_theme',
+    "KeywordManagerWidget",
+    "MainWindow",
+    "QtBindingReport",
+    "SettingsDialog",
+    "StatsWidget",
+    "SystemTrayIcon",
+    "apply_theme_mode",
+    "inspect_gui_qt_bindings",
+    "setup_app_theme",
+    "sync_system_theme",
 ]
 
 _LAZY = {
-    'MainWindow': '.main_window',
-    'KeywordManagerWidget': '.keyword_manager',
-    'SettingsDialog': '.settings_dialog',
-    'StatsWidget': '.stats_widget',
-    'SystemTrayIcon': '.system_tray',
+    "MainWindow": ".main_window",
+    "KeywordManagerWidget": ".keyword_manager",
+    "SettingsDialog": ".settings_dialog",
+    "StatsWidget": ".stats_widget",
+    "SystemTrayIcon": ".system_tray",
 }
 
 
@@ -42,13 +42,13 @@ def __getattr__(name: str):
         value = getattr(module, name)
         globals()[name] = value
         return value
-    if name in ('QtBindingReport', 'inspect_gui_qt_bindings'):
+    if name in ("QtBindingReport", "inspect_gui_qt_bindings"):
         from . import qt_binding as _qb
 
         value = getattr(_qb, name)
         globals()[name] = value
         return value
-    if name in ('setup_app_theme', 'apply_theme_mode', 'sync_system_theme'):
+    if name in ("setup_app_theme", "apply_theme_mode", "sync_system_theme"):
         from . import fluent_theme as _ft
 
         value = getattr(_ft, name)

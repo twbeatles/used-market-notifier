@@ -26,15 +26,18 @@ from ..workers import NotificationTestThread
 
 if TYPE_CHECKING:
     from gui.settings_panels.dialog import SettingsDialog
+
     _HostBase_NotificationSettingsMixin = SettingsDialog
 else:
     _HostBase_NotificationSettingsMixin = object
 
+
 class NotificationSettingsMixin(_HostBase_NotificationSettingsMixin):
     """Notifications settings panel behavior."""
 
-    def create_notification_tab(self, title: str, icon: str,
-                                 enabled_var: str, fields: list) -> QWidget:
+    def create_notification_tab(
+        self, title: str, icon: str, enabled_var: str, fields: list
+    ) -> QWidget:
         """Generic notification tab creator"""
         widget = QWidget()
         layout = QVBoxLayout(widget)
@@ -63,7 +66,6 @@ class NotificationSettingsMixin(_HostBase_NotificationSettingsMixin):
         layout.addWidget(group)
 
         return widget
-
 
     def create_telegram_tab(self) -> QWidget:
         widget = QWidget()
@@ -115,7 +117,6 @@ class NotificationSettingsMixin(_HostBase_NotificationSettingsMixin):
         layout.addStretch()
         return widget
 
-
     def create_discord_tab(self) -> QWidget:
         widget = QWidget()
         layout = QVBoxLayout(widget)
@@ -143,9 +144,7 @@ class NotificationSettingsMixin(_HostBase_NotificationSettingsMixin):
         help_layout.addWidget(help_title)
 
         help_text = CaptionLabel(
-            "1. 디스코드 채널 설정 → 연동\n"
-            "2. 웹훅 → 새 웹훅 만들기\n"
-            "3. 웹훅 URL 복사"
+            "1. 디스코드 채널 설정 → 연동\n2. 웹훅 → 새 웹훅 만들기\n3. 웹훅 URL 복사"
         )
         help_layout.addWidget(help_text)
 
@@ -157,7 +156,6 @@ class NotificationSettingsMixin(_HostBase_NotificationSettingsMixin):
 
         layout.addStretch()
         return widget
-
 
     def create_slack_tab(self) -> QWidget:
         widget = QWidget()
@@ -201,7 +199,6 @@ class NotificationSettingsMixin(_HostBase_NotificationSettingsMixin):
         layout.addStretch()
         return widget
 
-
     def test_telegram(self):
         """Test Telegram notification"""
         token = self.telegram_token.text().strip()
@@ -211,12 +208,7 @@ class NotificationSettingsMixin(_HostBase_NotificationSettingsMixin):
             QMessageBox.warning(self, "오류", "토큰과 Chat ID를 모두 입력해주세요.")
             return
 
-        self._start_test_thread(
-            NotificationType.TELEGRAM,
-            token=token,
-            chat_id=chat_id
-        )
-
+        self._start_test_thread(NotificationType.TELEGRAM, token=token, chat_id=chat_id)
 
     def test_discord(self):
         """Test Discord notification"""
@@ -226,11 +218,7 @@ class NotificationSettingsMixin(_HostBase_NotificationSettingsMixin):
             QMessageBox.warning(self, "오류", "Webhook URL을 입력해주세요.")
             return
 
-        self._start_test_thread(
-            NotificationType.DISCORD,
-            url=url
-        )
-
+        self._start_test_thread(NotificationType.DISCORD, url=url)
 
     def test_slack(self):
         """Test Slack notification"""
@@ -240,11 +228,7 @@ class NotificationSettingsMixin(_HostBase_NotificationSettingsMixin):
             QMessageBox.warning(self, "오류", "Webhook URL을 입력해주세요.")
             return
 
-        self._start_test_thread(
-            NotificationType.SLACK,
-            url=url
-        )
-
+        self._start_test_thread(NotificationType.SLACK, url=url)
 
     def _start_test_thread(self, n_type, **kwargs):
         """Start notification test thread"""
@@ -253,7 +237,6 @@ class NotificationSettingsMixin(_HostBase_NotificationSettingsMixin):
         self.test_thread = NotificationTestThread(n_type, **kwargs)
         self.test_thread.finished.connect(self._on_test_finished)
         self.test_thread.start()
-
 
     def _on_test_finished(self, success, message):
         """Handle test thread completion"""

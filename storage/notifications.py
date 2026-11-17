@@ -7,19 +7,24 @@ from .common import *
 
 if TYPE_CHECKING:
     from storage.database import DatabaseManager
+
     _HostBase_NotificationLogMixin = DatabaseManager
 else:
     _HostBase_NotificationLogMixin = object
+
 
 class NotificationLogMixin(_HostBase_NotificationLogMixin):
     def log_notification(self, listing_id: int, notification_type: str, message: str):
         """Log a sent notification"""
         with self.lock:
             cursor = self.conn.cursor()
-            cursor.execute('''
+            cursor.execute(
+                """
                 INSERT INTO notification_log (listing_id, notification_type, message_preview)
                 VALUES (?, ?, ?)
-            ''', (listing_id, notification_type, message[:200]))  # store preview
+            """,
+                (listing_id, notification_type, message[:200]),
+            )  # store preview
             self.conn.commit()
             self._invalidate_cache()
 
@@ -36,11 +41,11 @@ class NotificationLogMixin(_HostBase_NotificationLogMixin):
         with self.lock:
             cursor = self.conn.cursor()
             cursor.execute(
-                '''
+                """
                 INSERT INTO notification_delivery_log
                 (listing_id, notification_type, status, attempt, error_message, rate_limited)
                 VALUES (?, ?, ?, ?, ?, ?)
-                ''',
+                """,
                 (
                     listing_id,
                     notification_type,
@@ -57,16 +62,21 @@ class NotificationLogMixin(_HostBase_NotificationLogMixin):
         """Get notification logs"""
         with self.lock:
             cursor = self.conn.cursor()
-            cursor.execute('''
+            cursor.execute(
+                """
                 SELECT nl.*, l.title, l.platform, l.price, l.url
                 FROM notification_log nl
                 JOIN listings l ON nl.listing_id = l.id
                 ORDER BY nl.sent_at DESC
                 LIMIT ? OFFSET ?
-            ''', (limit, offset))
+            """,
+                (limit, offset),
+            )
             return [dict(row) for row in cursor.fetchall()]
 
-    def get_notification_delivery_summary(self, days: int = 7) -> dict[str, dict[str, Any]]:
+    def get_notification_delivery_summary(
+        self, days: int = 7
+    ) -> dict[str, dict[str, Any]]:
         """Summarize delivery success/failure and last events per channel."""
         with self.lock:
             cursor = self.conn.cursor()
@@ -85,7 +95,7 @@ class NotificationLogMixin(_HostBase_NotificationLogMixin):
             }
 
             cursor.execute(
-                '''
+                """
                 SELECT
                     notification_type,
                     SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) AS success_count,
@@ -96,8 +106,8 @@ class NotificationLogMixin(_HostBase_NotificationLogMixin):
                 FROM notification_delivery_log
                 WHERE sent_at >= datetime('now', ?)
                 GROUP BY notification_type
-                ''',
-                (f'-{days} days',),
+                """,
+                (f"-{days} days",),
             )
             for row in cursor.fetchall():
                 channel = str(row["notification_type"] or "")
@@ -110,7 +120,9 @@ class NotificationLogMixin(_HostBase_NotificationLogMixin):
                     {
                         "success_count": success_count,
                         "failed_count": failed_count,
-                        "success_rate": round((success_count / total) * 100.0, 1) if total else 0.0,
+                        "success_rate": round((success_count / total) * 100.0, 1)
+                        if total
+                        else 0.0,
                         "last_success_at": row["last_success_at"],
                         "last_failure_at": row["last_failure_at"],
                         "last_rate_limited_at": row["last_rate_limited_at"],
@@ -119,7 +131,7 @@ class NotificationLogMixin(_HostBase_NotificationLogMixin):
 
             for channel in channels:
                 cursor.execute(
-                    '''
+                    """
                     SELECT error_message
                     FROM notification_delivery_log
                     WHERE notification_type = ?
@@ -127,10 +139,12 @@ class NotificationLogMixin(_HostBase_NotificationLogMixin):
                       AND sent_at >= datetime('now', ?)
                     ORDER BY sent_at DESC
                     LIMIT 1
-                    ''',
-                    (channel, f'-{days} days'),
+                    """,
+                    (channel, f"-{days} days"),
                 )
                 row = cursor.fetchone()
-                summary[channel]["last_failure_message"] = row["error_message"] if row else None
+                summary[channel]["last_failure_message"] = (
+                    row["error_message"] if row else None
+                )
 
             return summary

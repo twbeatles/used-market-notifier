@@ -73,7 +73,19 @@ class PlaywrightBunjangScraper(PlaywrightScraper):
         s = str(text or "").strip()
         if not s:
             return False
-        return any(token in s for token in ("방금", "초 전", "분 전", "시간 전", "일 전", "주 전", "달 전", "끌올"))
+        return any(
+            token in s
+            for token in (
+                "방금",
+                "초 전",
+                "분 전",
+                "시간 전",
+                "일 전",
+                "주 전",
+                "달 전",
+                "끌올",
+            )
+        )
 
     @classmethod
     def _parse_card_text_fallback(cls, text: str) -> tuple[str, str, str | None]:
@@ -99,7 +111,15 @@ class PlaywrightBunjangScraper(PlaywrightScraper):
     def _extract_location_from_text(cls, text: str) -> str | None:
         labeled = cls._extract_label_value(
             text,
-            ("직거래지역", "직거래 지역", "거래지역", "거래 지역", "지역", "지역 정보", "지역정보"),
+            (
+                "직거래지역",
+                "직거래 지역",
+                "거래지역",
+                "거래 지역",
+                "지역",
+                "지역 정보",
+                "지역정보",
+            ),
         )
         if labeled:
             return cls._normalize_location(labeled)
@@ -109,7 +129,9 @@ class PlaywrightBunjangScraper(PlaywrightScraper):
         )
         return cls._normalize_location(match.group(0)) if match else None
 
-    async def _extract_first_matching_text(self, page, selectors: tuple[str, ...]) -> str | None:
+    async def _extract_first_matching_text(
+        self, page, selectors: tuple[str, ...]
+    ) -> str | None:
         for selector in selectors:
             try:
                 elements = await page.query_selector_all(selector)
@@ -170,11 +192,19 @@ class PlaywrightBunjangScraper(PlaywrightScraper):
             f"drop_reason_count={metrics.get('drop_reason_count', {})}"
         )
 
-    def _parse_snapshot_items(self, snapshot, keyword: str) -> tuple[list[Item], dict[str, object]]:
-        return parse_bunjang_search_items(snapshot, keyword, max_results=self.MAX_RESULTS)
+    def _parse_snapshot_items(
+        self, snapshot, keyword: str
+    ) -> tuple[list[Item], dict[str, object]]:
+        return parse_bunjang_search_items(
+            snapshot, keyword, max_results=self.MAX_RESULTS
+        )
 
-    async def _dump_anomaly_if_needed(self, page, keyword: str, metrics: dict[str, object], items: list[Item]) -> None:
-        candidate_count = self._metric_int(metrics, "dom_card_count") + self._metric_int(metrics, "dom_product_link_count")
+    async def _dump_anomaly_if_needed(
+        self, page, keyword: str, metrics: dict[str, object], items: list[Item]
+    ) -> None:
+        candidate_count = self._metric_int(
+            metrics, "dom_card_count"
+        ) + self._metric_int(metrics, "dom_product_link_count")
         if items or candidate_count <= 0:
             return
         self._last_failure_kind = "parser_zero"
@@ -184,13 +214,17 @@ class PlaywrightBunjangScraper(PlaywrightScraper):
         if not item.link:
             return item
 
-        payload = parse_bunjang_detail_payload(await self._fetch_detail_payload(item.article_id))
+        payload = parse_bunjang_detail_payload(
+            await self._fetch_detail_payload(item.article_id)
+        )
         enriched = self._apply_detail_payload(item, payload)
         if enriched.seller and enriched.location:
             return enriched
 
         page = await self.get_page()
-        ok = await self.navigate_with_retry(enriched.link, wait_until="domcontentloaded", max_retries=2)
+        ok = await self.navigate_with_retry(
+            enriched.link, wait_until="domcontentloaded", max_retries=2
+        )
         if not ok:
             return enriched
         await page.wait_for_timeout(800)
@@ -201,11 +235,17 @@ class PlaywrightBunjangScraper(PlaywrightScraper):
         except Exception:
             page_text = ""
 
-        seller = enriched.seller or await self._extract_first_matching_text(page, self.DETAIL_SELLER_SELECTORS)
+        seller = enriched.seller or await self._extract_first_matching_text(
+            page, self.DETAIL_SELLER_SELECTORS
+        )
         if not seller and page_text:
-            seller = self._extract_label_value(page_text, ("상점명", "판매자", "작성자"))
+            seller = self._extract_label_value(
+                page_text, ("상점명", "판매자", "작성자")
+            )
 
-        location_value = enriched.location or self._extract_location_from_text(page_text)
+        location_value = enriched.location or self._extract_location_from_text(
+            page_text
+        )
 
         return merge_item_metadata(
             enriched,
@@ -218,12 +258,16 @@ class PlaywrightBunjangScraper(PlaywrightScraper):
         encoded_keyword = quote(keyword)
         url = f"https://m.bunjang.co.kr/search/products?q={encoded_keyword}&order=date"
 
-        ok = await self.navigate_with_retry(url, wait_until="domcontentloaded", max_retries=2)
+        ok = await self.navigate_with_retry(
+            url, wait_until="domcontentloaded", max_retries=2
+        )
         if not ok:
             return []
 
         try:
-            await page.wait_for_selector("a[href*='/products/'], a[data-pid]", timeout=6000)
+            await page.wait_for_selector(
+                "a[href*='/products/'], a[data-pid]", timeout=6000
+            )
         except Exception:
             pass
         await page.wait_for_timeout(800)

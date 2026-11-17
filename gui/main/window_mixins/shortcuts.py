@@ -34,7 +34,7 @@ class ShortcutsMixin(QWidget):
 
         # Ctrl+1..7: Switch navigation pages
         for i in range(7):
-            shortcut = QShortcut(QKeySequence(f"Ctrl+{i+1}"), self)
+            shortcut = QShortcut(QKeySequence(f"Ctrl+{i + 1}"), self)
             shortcut.activated.connect(lambda idx=i: self.switch_to_nav_index(idx))
 
         # F1: Show shortcuts help

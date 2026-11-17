@@ -14,13 +14,16 @@ class MaintenanceMixin:
         """Add or update search history entry"""
         with self.lock:
             cursor = self.conn.cursor()
-            cursor.execute('''
+            cursor.execute(
+                """
                 INSERT INTO search_history (keyword)
                 VALUES (?)
                 ON CONFLICT(keyword) DO UPDATE SET
                 use_count = use_count + 1,
                 last_used = CURRENT_TIMESTAMP
-            ''', (keyword,))
+            """,
+                (keyword,),
+            )
             self.conn.commit()
             self._invalidate_cache()
 
@@ -28,60 +31,63 @@ class MaintenanceMixin:
         """Get recent search keywords, ordered by last used"""
         with self.lock:
             cursor = self.conn.cursor()
-            cursor.execute('''
+            cursor.execute(
+                """
                 SELECT keyword, use_count, last_used
                 FROM search_history
                 ORDER BY last_used DESC
                 LIMIT ?
-            ''', (limit,))
-            return [row['keyword'] for row in cursor.fetchall()]
+            """,
+                (limit,),
+            )
+            return [row["keyword"] for row in cursor.fetchall()]
 
     def clear_search_history(self):
         """Clear all search history"""
         with self.lock:
             cursor = self.conn.cursor()
-            cursor.execute('DELETE FROM search_history')
+            cursor.execute("DELETE FROM search_history")
             self.conn.commit()
             self._invalidate_cache()
 
-    def get_cleanup_preview(self, days: int = 30,
-                            exclude_favorites: bool = True,
-                            exclude_noted: bool = True) -> dict:
+    def get_cleanup_preview(
+        self, days: int = 30, exclude_favorites: bool = True, exclude_noted: bool = True
+    ) -> dict:
         """Preview how many listings would be deleted"""
         with self.lock:
             cursor = self.conn.cursor()
 
             # 정리 기준: 마지막으로 검색 결과에서 본 시각(없으면 최초 발견 시각)
-            query = f'''
+            query = f"""
                 SELECT COUNT(*) as count FROM listings
                 WHERE {_LAST_SEEN_EXPR} < datetime('now', ?)
-            '''
-            params = [f'-{days} days']
+            """
+            params = [f"-{days} days"]
 
             if exclude_favorites:
-                query += ' AND id NOT IN (SELECT listing_id FROM favorites)'
+                query += " AND id NOT IN (SELECT listing_id FROM favorites)"
 
             if exclude_noted:
-                query += ' AND id NOT IN (SELECT listing_id FROM listing_notes)'
+                query += " AND id NOT IN (SELECT listing_id FROM listing_notes)"
 
             cursor.execute(query, params)
-            delete_count = cursor.fetchone()['count']
+            delete_count = cursor.fetchone()["count"]
 
             # Get total count
-            cursor.execute('SELECT COUNT(*) as count FROM listings')
-            total_count = cursor.fetchone()['count']
+            cursor.execute("SELECT COUNT(*) as count FROM listings")
+            total_count = cursor.fetchone()["count"]
 
             return {
-                'delete_count': delete_count,
-                'total_count': total_count,
-                'days': days,
-                'exclude_favorites': exclude_favorites,
-                'exclude_noted': exclude_noted
+                "delete_count": delete_count,
+                "total_count": total_count,
+                "days": days,
+                "exclude_favorites": exclude_favorites,
+                "exclude_noted": exclude_noted,
             }
 
-    def cleanup_old_listings(self, days: int = 30,
-                             exclude_favorites: bool = True,
-                             exclude_noted: bool = True) -> int:
+    def cleanup_old_listings(
+        self, days: int = 30, exclude_favorites: bool = True, exclude_noted: bool = True
+    ) -> int:
         """Delete old listings and return count deleted"""
         with self.lock:
             cursor = self.conn.cursor()
@@ -89,56 +95,80 @@ class MaintenanceMixin:
             # First, delete related records
             # 정리 기준: 마지막으로 검색 결과에서 본 시각(없으면 최초 발견 시각).
             # 여전히 검색되는 오래된 매물을 지우면 다음 사이클에 새 매물로 재등록된다.
-            subquery = f'''
+            subquery = f"""
                 SELECT id FROM listings
                 WHERE {_LAST_SEEN_EXPR} < datetime('now', ?)
-            '''
-            params = [f'-{days} days']
+            """
+            params = [f"-{days} days"]
 
             if exclude_favorites:
-                subquery += ' AND id NOT IN (SELECT listing_id FROM favorites)'
+                subquery += " AND id NOT IN (SELECT listing_id FROM favorites)"
 
             if exclude_noted:
-                subquery += ' AND id NOT IN (SELECT listing_id FROM listing_notes)'
+                subquery += " AND id NOT IN (SELECT listing_id FROM listing_notes)"
 
             # Delete price history for these listings
-            cursor.execute(f'''
+            cursor.execute(
+                f"""
                 DELETE FROM price_history WHERE listing_id IN ({subquery})
-            ''', params)
+            """,
+                params,
+            )
 
             # Delete notification logs for these listings
-            cursor.execute(f'''
+            cursor.execute(
+                f"""
                 DELETE FROM notification_log WHERE listing_id IN ({subquery})
-            ''', params)
+            """,
+                params,
+            )
 
-            cursor.execute(f'''
+            cursor.execute(
+                f"""
                 DELETE FROM notification_delivery_log WHERE listing_id IN ({subquery})
-            ''', params)
+            """,
+                params,
+            )
 
-            cursor.execute(f'''
+            cursor.execute(
+                f"""
                 DELETE FROM sale_status_history WHERE listing_id IN ({subquery})
-            ''', params)
+            """,
+                params,
+            )
 
-            cursor.execute(f'''
+            cursor.execute(
+                f"""
                 DELETE FROM listing_auto_tags WHERE listing_id IN ({subquery})
-            ''', params)
+            """,
+                params,
+            )
 
-            cursor.execute(f'''
+            cursor.execute(
+                f"""
                 DELETE FROM listing_notes WHERE listing_id IN ({subquery})
-            ''', params)
+            """,
+                params,
+            )
 
-            cursor.execute(f'''
+            cursor.execute(
+                f"""
                 DELETE FROM favorites WHERE listing_id IN ({subquery})
-            ''', params)
+            """,
+                params,
+            )
 
-            cursor.execute(f'''
+            cursor.execute(
+                f"""
                 DELETE FROM listing_last_seen WHERE listing_id IN ({subquery})
-            ''', params)
+            """,
+                params,
+            )
 
             # Delete the listings
-            delete_query = f'''
+            delete_query = f"""
                 DELETE FROM listings WHERE id IN ({subquery})
-            '''
+            """
             cursor.execute(delete_query, params)
             deleted_count = cursor.rowcount
 
@@ -151,13 +181,15 @@ class MaintenanceMixin:
         with self.lock:
             cursor = self.conn.cursor()
             normalized = sorted({str(tag).strip() for tag in tags if str(tag).strip()})
-            cursor.execute('DELETE FROM listing_auto_tags WHERE listing_id = ?', (listing_id,))
+            cursor.execute(
+                "DELETE FROM listing_auto_tags WHERE listing_id = ?", (listing_id,)
+            )
             if normalized:
                 cursor.executemany(
-                    '''
+                    """
                     INSERT INTO listing_auto_tags (listing_id, tag_name)
                     VALUES (?, ?)
-                    ''',
+                    """,
                     [(listing_id, tag_name) for tag_name in normalized],
                 )
             self.conn.commit()
@@ -168,15 +200,15 @@ class MaintenanceMixin:
         with self.lock:
             cursor = self.conn.cursor()
             cursor.execute(
-                '''
+                """
                 SELECT tag_name
                 FROM listing_auto_tags
                 WHERE listing_id = ?
                 ORDER BY tag_name
-                ''',
+                """,
                 (listing_id,),
             )
-            return [str(row['tag_name']) for row in cursor.fetchall()]
+            return [str(row["tag_name"]) for row in cursor.fetchall()]
 
     def get_listings_for_export(
         self,
@@ -190,7 +222,7 @@ class MaintenanceMixin:
         """Get listings with all filters for export"""
         with self.lock:
             cursor = self.conn.cursor()
-            query = '''
+            query = """
                 SELECT l.*,
                        COALESCE(ln.note, '') as note,
                        COALESCE(ln.status_tag, '') as user_status,
@@ -209,34 +241,34 @@ class MaintenanceMixin:
                 FROM listings l
                 LEFT JOIN listing_notes ln ON l.id = ln.listing_id
                 WHERE 1=1
-            '''
+            """
             params = []
 
-            if platform and platform != 'all':
-                query += ' AND l.platform = ?'
+            if platform and platform != "all":
+                query += " AND l.platform = ?"
                 params.append(platform)
 
             if search:
-                query += ' AND l.title LIKE ?'
-                params.append(f'%{search}%')
+                query += " AND l.title LIKE ?"
+                params.append(f"%{search}%")
 
-            if status and status != 'all':
-                query += ' AND l.sale_status = ?'
+            if status and status != "all":
+                query += " AND l.sale_status = ?"
                 params.append(status)
 
             if not include_sold:
-                query += ' AND l.sale_status != ?'
-                params.append('sold')
+                query += " AND l.sale_status != ?"
+                params.append("sold")
 
             if date_from:
-                query += ' AND l.created_at >= ?'
+                query += " AND l.created_at >= ?"
                 params.append(date_from)
 
             if date_to:
-                query += ' AND l.created_at <= ?'
+                query += " AND l.created_at <= ?"
                 params.append(date_to)
 
-            query += ' ORDER BY l.created_at DESC'
+            query += " ORDER BY l.created_at DESC"
 
             cursor.execute(query, params)
             return [dict(row) for row in cursor.fetchall()]

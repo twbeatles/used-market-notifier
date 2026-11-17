@@ -29,10 +29,17 @@ class TestLinkOpenPolicy(unittest.TestCase):
 
     def test_confirmation_can_cancel_open(self):
         with (
-            patch("gui.link_utils.QMessageBox.question", return_value=QMessageBox.StandardButton.No) as question,
-            patch("gui.link_utils.QDesktopServices.openUrl", return_value=True) as open_url,
+            patch(
+                "gui.link_utils.QMessageBox.question",
+                return_value=QMessageBox.StandardButton.No,
+            ) as question,
+            patch(
+                "gui.link_utils.QDesktopServices.openUrl", return_value=True
+            ) as open_url,
         ):
-            opened = open_external_url(None, _Engine(confirm_link_open=True), "https://example.com/item")
+            opened = open_external_url(
+                None, _Engine(confirm_link_open=True), "https://example.com/item"
+            )
 
         self.assertFalse(opened)
         question.assert_called_once()
@@ -42,7 +49,9 @@ class TestLinkOpenPolicy(unittest.TestCase):
         for url in ("javascript:alert(1)", "file:///C:/Windows/win.ini", ""):
             with (
                 patch("gui.link_utils.QMessageBox.warning") as warning,
-                patch("gui.link_utils.QDesktopServices.openUrl", return_value=True) as open_url,
+                patch(
+                    "gui.link_utils.QDesktopServices.openUrl", return_value=True
+                ) as open_url,
             ):
                 opened = open_external_url(None, _Engine(confirm_link_open=False), url)
 
@@ -60,12 +69,19 @@ class TestLinkOpenPolicy(unittest.TestCase):
             widget.search_timer.stop()
             widget.table.setRowCount(1)
             title_item = QTableWidgetItem("테스트 상품")
-            title_item.setData(Qt.ItemDataRole.UserRole, {"url": "https://example.com/listing"})
+            title_item.setData(
+                Qt.ItemDataRole.UserRole, {"url": "https://example.com/listing"}
+            )
             widget.table.setItem(0, 0, title_item)
 
             with (
-                patch("gui.link_utils.QMessageBox.question", return_value=QMessageBox.StandardButton.No),
-                patch("gui.link_utils.QDesktopServices.openUrl", return_value=True) as open_url,
+                patch(
+                    "gui.link_utils.QMessageBox.question",
+                    return_value=QMessageBox.StandardButton.No,
+                ),
+                patch(
+                    "gui.link_utils.QDesktopServices.openUrl", return_value=True
+                ) as open_url,
             ):
                 widget.on_row_double_click(0, 0)
 

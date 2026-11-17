@@ -74,7 +74,9 @@ def sync_system_theme() -> None:
 def _install_theme_watcher(app: QApplication) -> None:
     hints = QGuiApplication.styleHints()
     if hasattr(hints, "colorSchemeChanged"):
-        hints.colorSchemeChanged.connect(lambda _scheme: QTimer.singleShot(0, sync_system_theme))
+        hints.colorSchemeChanged.connect(
+            lambda _scheme: QTimer.singleShot(0, sync_system_theme)
+        )
 
     timer = QTimer(app)
     timer.timeout.connect(sync_system_theme)

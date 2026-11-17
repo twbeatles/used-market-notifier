@@ -45,7 +45,9 @@ class UpdatePage(QWidget):
         self.progress_ring.hide()
         status_row.addWidget(self.progress_ring)
 
-        self.status_label = BodyLabel("서명된 릴리즈 매니페스트를 확인해 새 버전을 받습니다.", self)
+        self.status_label = BodyLabel(
+            "서명된 릴리즈 매니페스트를 확인해 새 버전을 받습니다.", self
+        )
         self.status_label.setWordWrap(True)
         status_row.addWidget(self.status_label, 1)
 

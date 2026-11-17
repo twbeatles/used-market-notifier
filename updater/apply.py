@@ -25,9 +25,13 @@ def handle_apply_update(args) -> int:
                 break
             time.sleep(0.1)
         if is_process_running(parent_pid):
-            error_message = f"부모 프로세스 종료 대기 시간을 초과했습니다: pid={parent_pid}"
+            error_message = (
+                f"부모 프로세스 종료 대기 시간을 초과했습니다: pid={parent_pid}"
+            )
             if result_file:
-                write_update_result(result_file, {"status": "failed", "error": error_message})
+                write_update_result(
+                    result_file, {"status": "failed", "error": error_message}
+                )
             return 1
 
     try:

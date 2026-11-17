@@ -6,9 +6,11 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from auto_tagger.tagger import AutoTagger
+
     _HostBase_DisplayMixin = AutoTagger
 else:
     _HostBase_DisplayMixin = object
+
 
 class DisplayMixin(_HostBase_DisplayMixin):
     """Display behavior for AutoTagger (needs ``self.rules``)."""
@@ -21,9 +23,9 @@ class DisplayMixin(_HostBase_DisplayMixin):
             Tuple of (icon, color) for the tag
         """
         for rule in self.rules:
-            if rule['tag_name'] == tag_name:
-                return (rule.get('icon', '🏷️'), rule.get('color', '#89b4fa'))
-        return ('🏷️', '#89b4fa')
+            if rule["tag_name"] == tag_name:
+                return (rule.get("icon", "🏷️"), rule.get("color", "#89b4fa"))
+        return ("🏷️", "#89b4fa")
 
     def format_tags_html(self, tags: list[str]) -> str:
         """
@@ -41,12 +43,14 @@ class DisplayMixin(_HostBase_DisplayMixin):
         badges = []
         for tag in tags:
             icon, color = self.get_tag_display(tag)
-            badge = f'<span style="background-color: {color}; color: #1e1e2e; ' \
-                    f'padding: 2px 6px; border-radius: 4px; margin-right: 4px; ' \
-                    f'font-size: 10pt;">{icon} {tag}</span>'
+            badge = (
+                f'<span style="background-color: {color}; color: #1e1e2e; '
+                f"padding: 2px 6px; border-radius: 4px; margin-right: 4px; "
+                f'font-size: 10pt;">{icon} {tag}</span>'
+            )
             badges.append(badge)
 
-        return ''.join(badges)
+        return "".join(badges)
 
 
 __all__ = ["DisplayMixin"]

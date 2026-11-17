@@ -19,7 +19,9 @@ def setup_logging(log_path: str = "notifier.log"):
     """
     from logging.handlers import RotatingFileHandler
 
-    formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+    formatter = logging.Formatter(
+        "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    )
     handlers: list[logging.Handler] = []
 
     if sys.stdout is not None:  # windowed (frozen) builds have no console
@@ -44,13 +46,17 @@ def setup_logging(log_path: str = "notifier.log"):
         handlers.append(logging.NullHandler())
     logging.basicConfig(level=logging.INFO, handlers=handlers, force=True)
     if file_error is not None:
-        logging.getLogger("Main").warning(f"Log file unavailable, continuing without it: {file_error}")
+        logging.getLogger("Main").warning(
+            f"Log file unavailable, continuing without it: {file_error}"
+        )
 
     def handle_exception(exc_type, exc_value, exc_traceback):
         if issubclass(exc_type, KeyboardInterrupt):
             sys.__excepthook__(exc_type, exc_value, exc_traceback)
             return
-        logging.error("Uncaught exception", exc_info=(exc_type, exc_value, exc_traceback))
+        logging.error(
+            "Uncaught exception", exc_info=(exc_type, exc_value, exc_traceback)
+        )
 
     sys.excepthook = handle_exception
 
@@ -91,7 +97,9 @@ def run_gui(settings_manager=None):
         logging.getLogger("Main").error(f"Uncaught exception:\n{error_msg}")
         if exc_type is not KeyboardInterrupt:
             try:
-                QMessageBox.critical(None, "오류", f"예상하지 못한 오류가 발생했습니다:\n{exc_value}")
+                QMessageBox.critical(
+                    None, "오류", f"예상하지 못한 오류가 발생했습니다:\n{exc_value}"
+                )
             except Exception:
                 pass
 
@@ -159,20 +167,32 @@ def main():
 
     parser = argparse.ArgumentParser(description="Used Market Notifier")
     parser.add_argument("--cli", action="store_true", help="Run without the GUI")
-    parser.add_argument("--headless", action="store_true", help="Use hidden browser mode for this session only")
-    parser.add_argument("--smoke", action="store_true", help="Import core modules and exit")
+    parser.add_argument(
+        "--headless",
+        action="store_true",
+        help="Use hidden browser mode for this session only",
+    )
+    parser.add_argument(
+        "--smoke", action="store_true", help="Import core modules and exit"
+    )
     parser.add_argument(
         "-v",
         "--version",
         action="version",
         version=f"Used Market Notifier v{__version__}",
     )
-    parser.add_argument("--check-update", action="store_true", help="Check the signed release manifest and exit")
+    parser.add_argument(
+        "--check-update",
+        action="store_true",
+        help="Check the signed release manifest and exit",
+    )
     parser.add_argument("--apply-update", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--update-target", help=argparse.SUPPRESS)
     parser.add_argument("--update-staged", help=argparse.SUPPRESS)
     parser.add_argument("--update-backup", help=argparse.SUPPRESS)
-    parser.add_argument("--update-parent-pid", type=int, default=0, help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--update-parent-pid", type=int, default=0, help=argparse.SUPPRESS
+    )
     parser.add_argument("--update-expected-sha256", help=argparse.SUPPRESS)
     parser.add_argument("--update-expected-size", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--update-result-file", help=argparse.SUPPRESS)

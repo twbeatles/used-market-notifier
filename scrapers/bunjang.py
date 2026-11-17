@@ -37,12 +37,17 @@ class BunjangScraper(SeleniumScraper):
 
     # Invalid title patterns to filter out
     INVALID_TITLE_PATTERNS = [
-        "배송비포함", "검수가능", "제목 없음", "No Title",
-        "판매완료", "예약중", "광고", "AD"
+        "배송비포함",
+        "검수가능",
+        "제목 없음",
+        "No Title",
+        "판매완료",
+        "예약중",
+        "광고",
+        "AD",
     ]
 
-    def __init__(self, headless: bool = True, disable_images: bool = True,
-                 driver=None):
+    def __init__(self, headless: bool = True, disable_images: bool = True, driver=None):
         super().__init__(headless, disable_images, driver)
 
     def _is_valid_title(self, title: str) -> bool:
@@ -72,7 +77,19 @@ class BunjangScraper(SeleniumScraper):
         s = str(text or "").strip()
         if not s:
             return False
-        return any(token in s for token in ("방금", "초 전", "분 전", "시간 전", "일 전", "주 전", "달 전", "끌올"))
+        return any(
+            token in s
+            for token in (
+                "방금",
+                "초 전",
+                "분 전",
+                "시간 전",
+                "일 전",
+                "주 전",
+                "달 전",
+                "끌올",
+            )
+        )
 
     @classmethod
     def _parse_card_text_fallback(cls, text: str) -> tuple[str, str, str | None]:
@@ -94,7 +111,15 @@ class BunjangScraper(SeleniumScraper):
     def _extract_location_from_text(cls, text: str) -> str | None:
         labeled = cls._extract_label_value(
             text,
-            ("직거래지역", "직거래 지역", "거래지역", "거래 지역", "지역", "지역 정보", "지역정보"),
+            (
+                "직거래지역",
+                "직거래 지역",
+                "거래지역",
+                "거래 지역",
+                "지역",
+                "지역 정보",
+                "지역정보",
+            ),
         )
         if labeled:
             return cls._normalize_location(labeled)
@@ -157,7 +182,9 @@ class BunjangScraper(SeleniumScraper):
         if not item.link:
             return item
 
-        payload = parse_bunjang_detail_payload(self._fetch_detail_payload(item.article_id))
+        payload = parse_bunjang_detail_payload(
+            self._fetch_detail_payload(item.article_id)
+        )
         enriched = self._apply_detail_payload(item, payload)
         if enriched.seller and enriched.location:
             return enriched
@@ -166,15 +193,23 @@ class BunjangScraper(SeleniumScraper):
         time.sleep(1.0)
 
         try:
-            page_text = (self.driver.find_element(By.TAG_NAME, "body").text or "").strip()
+            page_text = (
+                self.driver.find_element(By.TAG_NAME, "body").text or ""
+            ).strip()
         except Exception:
             page_text = ""
 
-        seller = enriched.seller or self._extract_first_matching_text(self.DETAIL_SELLER_SELECTORS)
+        seller = enriched.seller or self._extract_first_matching_text(
+            self.DETAIL_SELLER_SELECTORS
+        )
         if not seller and page_text:
-            seller = self._extract_label_value(page_text, ("상점명", "판매자", "작성자"))
+            seller = self._extract_label_value(
+                page_text, ("상점명", "판매자", "작성자")
+            )
 
-        location_value = enriched.location or self._extract_location_from_text(page_text)
+        location_value = enriched.location or self._extract_location_from_text(
+            page_text
+        )
 
         return merge_item_metadata(
             enriched,
@@ -202,10 +237,14 @@ class BunjangScraper(SeleniumScraper):
             # Wait for current product links or legacy data-pid cards.
             try:
                 WebDriverWait(self.driver, self.wait_time).until(
-                    EC.presence_of_element_located((By.CSS_SELECTOR, "a[href*='/products/'], a[data-pid]"))
+                    EC.presence_of_element_located(
+                        (By.CSS_SELECTOR, "a[href*='/products/'], a[data-pid]")
+                    )
                 )
             except Exception:
-                self.logger.info("No items found on Bunjang (Timeout waiting for product links)")
+                self.logger.info(
+                    "No items found on Bunjang (Timeout waiting for product links)"
+                )
                 return []
 
             snapshot = parse_html_snapshot(self.driver.page_source)

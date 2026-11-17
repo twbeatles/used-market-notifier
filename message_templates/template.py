@@ -8,6 +8,7 @@ from dataclasses import dataclass
 @dataclass
 class MessageTemplate:
     """Template for seller messages with variable substitution"""
+
     name: str
     content: str
     platform: str = "all"  # "all", "danggeun", "bunjang", "joonggonara"
@@ -30,7 +31,7 @@ class MessageTemplate:
             result = result.replace(placeholder, str(value) if value else "")
 
         # Clean up any remaining placeholders
-        result = re.sub(r'\{[^}]+\}', '', result)
+        result = re.sub(r"\{[^}]+\}", "", result)
         return result.strip()
 
 

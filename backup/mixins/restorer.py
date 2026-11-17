@@ -9,9 +9,11 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from backup.manager import BackupManager
+
     _HostBase_RestorerMixin = BackupManager
 else:
     _HostBase_RestorerMixin = object
+
 
 def _sqlite_copy(src_path: str, dst_path: str) -> None:
     """SQLite online backup API로 src 내용을 dst에 복사합니다.
@@ -57,9 +59,12 @@ def _replace_file_atomic(src: str, dst: str) -> None:
 class RestorerMixin(_HostBase_RestorerMixin):
     """Backup-restore behavior (needs ``backup_dir``/``logger``)."""
 
-    def restore_backup(self, backup_file: str,
-                       db_path: str = "listings.db",
-                       settings_path: str = "settings.json") -> bool:
+    def restore_backup(
+        self,
+        backup_file: str,
+        db_path: str = "listings.db",
+        settings_path: str = "settings.json",
+    ) -> bool:
         """
         Restore database and settings from backup.
 
@@ -76,7 +81,7 @@ class RestorerMixin(_HostBase_RestorerMixin):
                 self.logger.error(f"Backup file not found: {backup_file}")
                 return False
 
-            with zipfile.ZipFile(backup_file, 'r') as zf:
+            with zipfile.ZipFile(backup_file, "r") as zf:
                 # Extract to temp directory first
                 temp_dir = self.backup_dir / "temp_restore"
                 shutil.rmtree(temp_dir, ignore_errors=True)
@@ -93,12 +98,18 @@ class RestorerMixin(_HostBase_RestorerMixin):
                     for member in zf.infolist():
                         basename = self._safe_member_basename(member.filename)
                         if basename is None or basename not in allowed_names:
-                            raise ValueError(f"Unsafe or unsupported backup entry: {member.filename}")
+                            raise ValueError(
+                                f"Unsafe or unsupported backup entry: {member.filename}"
+                            )
                         target = (temp_dir / basename).resolve()
                         if not self._is_relative_to(target, temp_root):
-                            raise ValueError(f"Unsafe backup entry target: {member.filename}")
+                            raise ValueError(
+                                f"Unsafe backup entry target: {member.filename}"
+                            )
                         if member.is_dir():
-                            raise ValueError(f"Unexpected directory in backup: {member.filename}")
+                            raise ValueError(
+                                f"Unexpected directory in backup: {member.filename}"
+                            )
                         with zf.open(member, "r") as src, open(target, "wb") as dst:
                             shutil.copyfileobj(src, dst)
 

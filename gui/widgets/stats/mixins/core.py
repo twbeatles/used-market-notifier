@@ -8,9 +8,11 @@ from PySide6.QtCore import QTimer
 
 if TYPE_CHECKING:
     from gui.widgets.stats.dashboard import StatsWidget
+
     _HostBase_StatsCoreMixin = StatsWidget
 else:
     _HostBase_StatsCoreMixin = object
+
 
 class StatsCoreMixin(_HostBase_StatsCoreMixin):
     """Core behavior."""
@@ -33,7 +35,6 @@ class StatsCoreMixin(_HostBase_StatsCoreMixin):
         self.refresh_timer.start(30000)
         QTimer.singleShot(100, self._load_initial_stats)
 
-
     def _load_initial_stats(self):
         """Load stats from DB even if engine isn't running."""
         if self.engine:
@@ -48,13 +49,11 @@ class StatsCoreMixin(_HostBase_StatsCoreMixin):
         except Exception as e:
             print(f"Could not load initial stats: {e}")
 
-
     def set_engine(self, engine):
         """Set or update the monitor engine."""
         self.engine = engine
         self._standalone_db = None
         self.refresh_stats(force=True)
-
 
     def _on_refresh_timer(self):
         if not self.isVisible():
@@ -62,18 +61,15 @@ class StatsCoreMixin(_HostBase_StatsCoreMixin):
             return
         self.refresh_stats()
 
-
     def _get_active_db(self):
         if self.engine and hasattr(self.engine, "db"):
             return self.engine.db
         return self._standalone_db
 
-
     def showEvent(self, a0):
         super().showEvent(a0)
         if self._pending_refresh:
             self.refresh_stats(force=True)
-
 
     def closeEvent(self, a0):
         if hasattr(self, "refresh_timer"):

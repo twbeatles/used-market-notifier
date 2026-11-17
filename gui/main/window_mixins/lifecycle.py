@@ -29,7 +29,9 @@ class LifecycleMixin(QWidget):
             except Exception:
                 pass
         else:
-            logging.getLogger("Main").warning("Monitor thread still running at quit; leaving DB open")
+            logging.getLogger("Main").warning(
+                "Monitor thread still running at quit; leaving DB open"
+            )
         self.tray_icon.hide()
         QApplication.quit()
 
@@ -40,8 +42,7 @@ class LifecycleMixin(QWidget):
             a0.ignore()
             self.hide()
             self.tray_icon.show_notification(
-                "중고거래 알리미",
-                "시스템 트레이에서 실행 중입니다."
+                "중고거래 알리미", "시스템 트레이에서 실행 중입니다."
             )
         else:
             self.quit_app()

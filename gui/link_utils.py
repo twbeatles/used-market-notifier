@@ -14,7 +14,9 @@ def _confirm_link_open_enabled(engine) -> bool:
         return True
 
 
-def open_external_url(parent: QWidget | None, engine, url, label: str | None = None) -> bool:
+def open_external_url(
+    parent: QWidget | None, engine, url, label: str | None = None
+) -> bool:
     """Open an http(s) URL with shared confirmation and scheme checks."""
     url_text = str(url or "").strip()
     if not url_text:
@@ -23,7 +25,9 @@ def open_external_url(parent: QWidget | None, engine, url, label: str | None = N
     qurl = QUrl(url_text)
     scheme = qurl.scheme().lower()
     if scheme not in {"http", "https"}:
-        QMessageBox.warning(parent, "링크 차단", f"지원하지 않는 링크 형식입니다.\n{url_text}")
+        QMessageBox.warning(
+            parent, "링크 차단", f"지원하지 않는 링크 형식입니다.\n{url_text}"
+        )
         return False
 
     if _confirm_link_open_enabled(engine):

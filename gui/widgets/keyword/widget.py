@@ -39,7 +39,9 @@ class KeywordManagerWidget(QWidget):
         header_layout.addWidget(add_btn)
 
         layout.addLayout(header_layout)
-        layout.addWidget(CaptionLabel("모니터링할 검색어를 추가하고 필터를 설정하세요", self))
+        layout.addWidget(
+            CaptionLabel("모니터링할 검색어를 추가하고 필터를 설정하세요", self)
+        )
 
         # Scroll area for cards
         scroll = ScrollArea(self)
@@ -122,12 +124,14 @@ class KeywordManagerWidget(QWidget):
 
         # Add empty state if no keywords
         if not keywords:
-            self.cards_layout.addWidget(EmptyStateWidget(
-                icon=FIF.TAG,
-                title="키워드가 없습니다",
-                message="새 키워드 버튼을 눌러 모니터링할 검색어를 추가하세요.",
-                parent=self.cards_container,
-            ))
+            self.cards_layout.addWidget(
+                EmptyStateWidget(
+                    icon=FIF.TAG,
+                    title="키워드가 없습니다",
+                    message="새 키워드 버튼을 눌러 모니터링할 검색어를 추가하세요.",
+                    parent=self.cards_container,
+                )
+            )
 
         self.cards_layout.addStretch()
 
@@ -145,7 +149,6 @@ class KeywordManagerWidget(QWidget):
         self.selected_index = index
         if 0 <= index < len(self.cards):
             self.cards[index].set_selected(True)
-
 
     def on_card_double_clicked(self, index: int):
         self.selected_index = index
@@ -189,11 +192,11 @@ class KeywordManagerWidget(QWidget):
     def edit_keyword(self):
         if self.selected_index < 0:
             InfoBar.warning(
-            "키워드 선택",
-            "수정할 키워드를 먼저 선택하세요.",
-            parent=self.window(),
-            position=InfoBarPosition.TOP,
-        )
+                "키워드 선택",
+                "수정할 키워드를 먼저 선택하세요.",
+                parent=self.window(),
+                position=InfoBarPosition.TOP,
+            )
             return
 
         keyword = self.settings.settings.keywords[self.selected_index]
@@ -208,11 +211,11 @@ class KeywordManagerWidget(QWidget):
     def toggle_keyword(self):
         if self.selected_index < 0:
             InfoBar.warning(
-            "키워드 선택",
-            "토글할 키워드를 먼저 선택하세요.",
-            parent=self.window(),
-            position=InfoBarPosition.TOP,
-        )
+                "키워드 선택",
+                "토글할 키워드를 먼저 선택하세요.",
+                parent=self.window(),
+                position=InfoBarPosition.TOP,
+            )
             return
 
         keyword = self.settings.settings.keywords[self.selected_index]
@@ -224,11 +227,11 @@ class KeywordManagerWidget(QWidget):
     def delete_keyword(self):
         if self.selected_index < 0:
             InfoBar.warning(
-            "키워드 선택",
-            "삭제할 키워드를 먼저 선택하세요.",
-            parent=self.window(),
-            position=InfoBarPosition.TOP,
-        )
+                "키워드 선택",
+                "삭제할 키워드를 먼저 선택하세요.",
+                parent=self.window(),
+                position=InfoBarPosition.TOP,
+            )
             return
 
         keyword = self.settings.settings.keywords[self.selected_index]

@@ -11,9 +11,11 @@ from qfluentwidgets import PushButton, SubtitleLabel
 
 if TYPE_CHECKING:
     from gui.widgets.favorites.widget import FavoritesWidget
+
     _HostBase_FavoritesUiMixin = FavoritesWidget
 else:
     _HostBase_FavoritesUiMixin = object
+
 
 class FavoritesUiMixin(_HostBase_FavoritesUiMixin):
     """Ui behavior."""
@@ -38,7 +40,9 @@ class FavoritesUiMixin(_HostBase_FavoritesUiMixin):
         # Table
         self.table = QTableWidget()
         self.table.setColumnCount(6)
-        self.table.setHorizontalHeaderLabels(["플랫폼", "제목", "가격", "목표가", "메모", "등록일"])
+        self.table.setHorizontalHeaderLabels(
+            ["플랫폼", "제목", "가격", "목표가", "메모", "등록일"]
+        )
         h_header = self.table.horizontalHeader()
         if h_header is not None:
             h_header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
@@ -57,11 +61,12 @@ class FavoritesUiMixin(_HostBase_FavoritesUiMixin):
 
         # Empty state placeholder
         from gui.loading_spinner import EmptyStateWidget
+
         self.empty_state = EmptyStateWidget(
             icon=FIF.HEART,
             title="즐겨찾기가 비어있습니다",
             message="관심있는 매물을 즐겨찾기에 추가해보세요.\n매물 목록에서 우클릭 → '즐겨찾기 추가'",
-            parent=self
+            parent=self,
         )
         self.empty_state.hide()
         layout.addWidget(self.empty_state)

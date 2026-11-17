@@ -18,9 +18,11 @@ from qfluentwidgets import (
 
 if TYPE_CHECKING:
     from gui.settings_panels.dialog import SettingsDialog
+
     _HostBase_ScheduleSettingsMixin = SettingsDialog
 else:
     _HostBase_ScheduleSettingsMixin = object
+
 
 class ScheduleSettingsMixin(_HostBase_ScheduleSettingsMixin):
     """Schedule settings panel behavior."""

@@ -13,8 +13,16 @@ class TestSettingsRoundtrip(unittest.TestCase):
             sm = SettingsManager(settings_path=settings_path)
 
             sm.settings.message_templates = [
-                MessageTemplate(name="기본", content="안녕하세요! {title} 문의드립니다.", platform="all"),
-                MessageTemplate(name="당근전용", content="이웃입니다. {location}에서 직거래 가능할까요?", platform="danggeun"),
+                MessageTemplate(
+                    name="기본",
+                    content="안녕하세요! {title} 문의드립니다.",
+                    platform="all",
+                ),
+                MessageTemplate(
+                    name="당근전용",
+                    content="이웃입니다. {location}에서 직거래 가능할까요?",
+                    platform="danggeun",
+                ),
             ]
             sm.settings.conditional_metadata_enrichment_enabled = False
             sm.settings.auto_check_update = False
@@ -32,4 +40,3 @@ class TestSettingsRoundtrip(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

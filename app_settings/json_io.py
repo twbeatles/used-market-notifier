@@ -12,7 +12,9 @@ def write_json_atomic(path: Path | str, data: object) -> None:
     """Write JSON so that an interrupted save leaves either the old or the new file intact."""
     target = Path(path)
     directory = str(target.parent) if str(target.parent) else "."
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=directory)
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f".{target.name}.", suffix=".tmp", dir=directory
+    )
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)

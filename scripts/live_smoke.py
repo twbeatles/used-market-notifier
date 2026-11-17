@@ -42,7 +42,9 @@ def _urls(keyword: str) -> dict[str, str]:
     }
 
 
-def write_summary_file(results: list[dict[str, object]], summary_file: str | Path) -> None:
+def write_summary_file(
+    results: list[dict[str, object]], summary_file: str | Path
+) -> None:
     path = Path(summary_file)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -55,7 +57,9 @@ _RESULT_SELECTORS = {
 }
 
 
-async def _inspect_platform(page, platform: str, url: str, keyword: str, save_artifacts: bool) -> dict[str, object]:
+async def _inspect_platform(
+    page, platform: str, url: str, keyword: str, save_artifacts: bool
+) -> dict[str, object]:
     response = await page.goto(url, wait_until="domcontentloaded", timeout=25_000)
     try:
         await page.wait_for_selector(_RESULT_SELECTORS[platform], timeout=12_000)
@@ -68,19 +72,30 @@ async def _inspect_platform(page, platform: str, url: str, keyword: str, save_ar
     if platform == "danggeun":
         scraper = object.__new__(PlaywrightDanggeunScraper)
         items, metrics = scraper._parse_snapshot_items(snapshot, keyword)
-        candidate_count = metrics.get("json_ld_item_count", 0) or metrics.get("dom_card_count", 0)
+        candidate_count = metrics.get("json_ld_item_count", 0) or metrics.get(
+            "dom_card_count", 0
+        )
     elif platform == "bunjang":
         items, metrics = parse_bunjang_search_items(snapshot, keyword)
-        candidate_count = metrics.get("dom_product_link_count", 0) or metrics.get("dom_card_count", 0)
+        candidate_count = metrics.get("dom_product_link_count", 0) or metrics.get(
+            "dom_card_count", 0
+        )
     else:
         items = parse_joonggonara_search_items(html, keyword)
         metrics = {
-            "cafe_link_count": await page.locator("a[href*='cafe.naver.com/joonggonara/']").count(),
+            "cafe_link_count": await page.locator(
+                "a[href*='cafe.naver.com/joonggonara/']"
+            ).count(),
         }
         candidate_count = metrics["cafe_link_count"]
 
     quality = evaluate_scrape_quality(platform, items)
-    ok = bool((response is None or response.status < 400) and candidate_count and items and not quality["malformed"])
+    ok = bool(
+        (response is None or response.status < 400)
+        and candidate_count
+        and items
+        and not quality["malformed"]
+    )
     result = {
         "platform": platform,
         "status": response.status if response else None,
@@ -89,7 +104,12 @@ async def _inspect_platform(page, platform: str, url: str, keyword: str, save_ar
         "item_count": len(items),
         "quality": quality,
         "sample": [
-            {"id": item.article_id, "title": item.title, "price": item.price, "link": item.link}
+            {
+                "id": item.article_id,
+                "title": item.title,
+                "price": item.price,
+                "link": item.link,
+            }
             for item in items[:3]
         ],
         "ok": ok,
@@ -102,7 +122,9 @@ async def _inspect_platform(page, platform: str, url: str, keyword: str, save_ar
         safe_keyword = "".join(ch if ch.isalnum() else "_" for ch in keyword)[:30]
         base = out_dir / f"live_smoke_{platform}_{safe_keyword}_{stamp}"
         (base.with_suffix(".html")).write_text(html, encoding="utf-8")
-        (base.with_suffix(".json")).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        (base.with_suffix(".json")).write_text(
+            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         await page.screenshot(path=str(base.with_suffix(".png")), full_page=True)
         result["artifact_base"] = str(base)
 
@@ -110,11 +132,23 @@ async def _inspect_platform(page, platform: str, url: str, keyword: str, save_ar
 
 
 async def _main() -> int:
-    parser = argparse.ArgumentParser(description="Run optional live smoke checks for marketplace scrapers.")
+    parser = argparse.ArgumentParser(
+        description="Run optional live smoke checks for marketplace scrapers."
+    )
     parser.add_argument("--keyword", default="아이폰")
-    parser.add_argument("--platform", choices=["all", "danggeun", "bunjang", "joonggonara"], default="all")
-    parser.add_argument("--no-artifacts", action="store_true", help="Do not write debug_output artifacts on failure.")
-    parser.add_argument("--summary-file", help="Write the JSON smoke summary to this path.")
+    parser.add_argument(
+        "--platform",
+        choices=["all", "danggeun", "bunjang", "joonggonara"],
+        default="all",
+    )
+    parser.add_argument(
+        "--no-artifacts",
+        action="store_true",
+        help="Do not write debug_output artifacts on failure.",
+    )
+    parser.add_argument(
+        "--summary-file", help="Write the JSON smoke summary to this path."
+    )
     args = parser.parse_args()
 
     urls = _urls(args.keyword)
@@ -127,7 +161,9 @@ async def _main() -> int:
         results = []
         for platform in targets:
             results.append(
-                await _inspect_platform(page, platform, urls[platform], args.keyword, not args.no_artifacts)
+                await _inspect_platform(
+                    page, platform, urls[platform], args.keyword, not args.no_artifacts
+                )
             )
         await browser.close()
 

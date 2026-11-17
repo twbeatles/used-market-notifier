@@ -6,7 +6,9 @@ from .common import *
 class KeywordEditDialog(QDialog):
     """Modern dialog for editing keyword configuration"""
 
-    def __init__(self, keyword: SearchKeyword | None = None, settings_manager=None, parent=None):
+    def __init__(
+        self, keyword: SearchKeyword | None = None, settings_manager=None, parent=None
+    ):
         super().__init__(parent)
         self.keyword = keyword or SearchKeyword(keyword="")
         self.settings_manager = settings_manager
@@ -89,7 +91,9 @@ class KeywordEditDialog(QDialog):
         location_group = QGroupBox("지역 (당근)")
         location_layout = QVBoxLayout(location_group)
         self.location_edit = LineEdit(self)
-        self.location_edit.setPlaceholderText("예: 역삼동 (비우면 설정의 당근 검색 지역)")
+        self.location_edit.setPlaceholderText(
+            "예: 역삼동 (비우면 설정의 당근 검색 지역)"
+        )
         self.location_edit.setToolTip(
             "이 키워드의 당근 검색 지역입니다. 매물 지역명에 같은 글자가 있는 것만 남깁니다."
         )
@@ -161,24 +165,30 @@ class KeywordEditDialog(QDialog):
             return
 
         if len(keyword) < 2:
-            QMessageBox.warning(self, "입력 오류", "검색어는 최소 2자 이상이어야 합니다.")
+            QMessageBox.warning(
+                self, "입력 오류", "검색어는 최소 2자 이상이어야 합니다."
+            )
             self.keyword_edit.setFocus()
             return
 
         # Check at least one platform is selected
         has_platform = (
-            self.danggeun_check.isChecked() or
-            self.bunjang_check.isChecked() or
-            self.joonggonara_check.isChecked()
+            self.danggeun_check.isChecked()
+            or self.bunjang_check.isChecked()
+            or self.joonggonara_check.isChecked()
         )
         if not has_platform:
-            QMessageBox.warning(self, "입력 오류", "최소 1개 이상의 플랫폼을 선택해주세요.")
+            QMessageBox.warning(
+                self, "입력 오류", "최소 1개 이상의 플랫폼을 선택해주세요."
+            )
             return
 
         min_price = self.min_price_spin.value()
         max_price = self.max_price_spin.value()
         if min_price > 0 and max_price > 0 and min_price > max_price:
-            QMessageBox.warning(self, "입력 오류", "최소 가격은 최대 가격보다 클 수 없습니다.")
+            QMessageBox.warning(
+                self, "입력 오류", "최소 가격은 최대 가격보다 클 수 없습니다."
+            )
             self.min_price_spin.setFocus()
             return
 
@@ -187,7 +197,7 @@ class KeywordEditDialog(QDialog):
     def load_keyword(self):
         self.keyword_edit.setText(self.keyword.keyword)
         self.enabled_check.setChecked(self.keyword.enabled)
-        self.notify_check.setChecked(getattr(self.keyword, 'notify_enabled', True))
+        self.notify_check.setChecked(getattr(self.keyword, "notify_enabled", True))
 
         if self.keyword.min_price:
             self.min_price_spin.setValue(self.keyword.min_price)
@@ -240,7 +250,9 @@ class KeywordEditDialog(QDialog):
         min_price = self.min_price_spin.value()
         max_price = self.max_price_spin.value()
         if min_price > 0 and max_price > 0 and min_price > max_price:
-            QMessageBox.warning(self, "입력 오류", "최소 가격은 최대 가격보다 클 수 없습니다.")
+            QMessageBox.warning(
+                self, "입력 오류", "최소 가격은 최대 가격보다 클 수 없습니다."
+            )
             self.min_price_spin.setFocus()
             return
 
@@ -257,8 +269,12 @@ class KeywordEditDialog(QDialog):
 
         preset = KeywordPreset(
             name=name.strip(),
-            min_price=self.min_price_spin.value() if self.min_price_spin.value() > 0 else None,
-            max_price=self.max_price_spin.value() if self.max_price_spin.value() > 0 else None,
+            min_price=self.min_price_spin.value()
+            if self.min_price_spin.value() > 0
+            else None,
+            max_price=self.max_price_spin.value()
+            if self.max_price_spin.value() > 0
+            else None,
             location=self.location_edit.text().strip() or None,
             exclude_keywords=exclude_keywords,
             platforms=platforms,
@@ -283,8 +299,12 @@ class KeywordEditDialog(QDialog):
 
         return SearchKeyword(
             keyword=self.keyword_edit.text().strip(),
-            min_price=self.min_price_spin.value() if self.min_price_spin.value() > 0 else None,
-            max_price=self.max_price_spin.value() if self.max_price_spin.value() > 0 else None,
+            min_price=self.min_price_spin.value()
+            if self.min_price_spin.value() > 0
+            else None,
+            max_price=self.max_price_spin.value()
+            if self.max_price_spin.value() > 0
+            else None,
             location=self.location_edit.text().strip() or None,
             exclude_keywords=exclude_keywords,
             platforms=platforms,

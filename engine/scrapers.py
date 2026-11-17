@@ -7,13 +7,22 @@ from .common import *
 
 if TYPE_CHECKING:
     from engine.monitor import MonitorEngine
+
     _HostBase_ScraperLifecycleMixin = MonitorEngine
 else:
     _HostBase_ScraperLifecycleMixin = object
 
+
 class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
     def _get_scraper_mode(self) -> str:
-        mode = str(getattr(self.settings.settings, "scraper_mode", "playwright_primary") or "").strip().lower()
+        mode = (
+            str(
+                getattr(self.settings.settings, "scraper_mode", "playwright_primary")
+                or ""
+            )
+            .strip()
+            .lower()
+        )
         if mode not in ("playwright_primary", "selenium_primary", "selenium_only"):
             return "playwright_primary"
         return mode
@@ -55,7 +64,9 @@ class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
 
         loop = asyncio.get_running_loop()
         try:
-            await loop.run_in_executor(self._executor, self._probe_playwright_runtime_sync)
+            await loop.run_in_executor(
+                self._executor, self._probe_playwright_runtime_sync
+            )
             self._playwright_runtime_available = True
         except Exception as e:
             self._playwright_runtime_available = False
@@ -65,7 +76,9 @@ class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
             )
         return self._playwright_runtime_available
 
-    def _create_scraper(self, platform: str, headless: bool, engine_kind: str) -> ScraperProtocol:
+    def _create_scraper(
+        self, platform: str, headless: bool, engine_kind: str
+    ) -> ScraperProtocol:
         """Create a scraper instance for a platform and engine kind."""
         if platform not in ("danggeun", "bunjang", "joonggonara"):
             raise ValueError(f"Unsupported platform: {platform}")
@@ -73,34 +86,50 @@ class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
         if engine_kind == "selenium":
             if platform == "danggeun":
                 if DanggeunScraper is None:
-                    raise ScraperDependencyUnavailable("Danggeun Selenium scraper unavailable")
+                    raise ScraperDependencyUnavailable(
+                        "Danggeun Selenium scraper unavailable"
+                    )
                 return DanggeunScraper(headless=headless)
             if platform == "bunjang":
                 if BunjangScraper is None:
-                    raise ScraperDependencyUnavailable("Bunjang Selenium scraper unavailable")
+                    raise ScraperDependencyUnavailable(
+                        "Bunjang Selenium scraper unavailable"
+                    )
                 return BunjangScraper(headless=headless)
             if platform == "joonggonara":
                 if JoonggonaraScraper is None:
-                    raise ScraperDependencyUnavailable("Joonggonara Selenium scraper unavailable")
+                    raise ScraperDependencyUnavailable(
+                        "Joonggonara Selenium scraper unavailable"
+                    )
                 if headless:
-                    self.logger.warning("중고나라: 헤드리스 모드에서 네이버 봇 탐지로 결과가 제한될 수 있습니다")
+                    self.logger.warning(
+                        "중고나라: 헤드리스 모드에서 네이버 봇 탐지로 결과가 제한될 수 있습니다"
+                    )
                 return JoonggonaraScraper(headless=headless)
 
         if engine_kind == "playwright":
             if platform == "danggeun":
                 if PlaywrightDanggeunScraper is None:
-                    raise ScraperDependencyUnavailable("PlaywrightDanggeunScraper unavailable")
+                    raise ScraperDependencyUnavailable(
+                        "PlaywrightDanggeunScraper unavailable"
+                    )
                 return PlaywrightDanggeunScraper(headless=headless)
             if platform == "bunjang":
                 if PlaywrightBunjangScraper is None:
-                    raise ScraperDependencyUnavailable("PlaywrightBunjangScraper unavailable")
+                    raise ScraperDependencyUnavailable(
+                        "PlaywrightBunjangScraper unavailable"
+                    )
                 return PlaywrightBunjangScraper(headless=headless)
             if platform == "joonggonara":
                 if PlaywrightJoonggonaraScraper is None:
-                    raise ScraperDependencyUnavailable("PlaywrightJoonggonaraScraper unavailable")
+                    raise ScraperDependencyUnavailable(
+                        "PlaywrightJoonggonaraScraper unavailable"
+                    )
                 return PlaywrightJoonggonaraScraper(headless=headless)
 
-        raise ValueError(f"Unsupported scraper kind: platform={platform}, kind={engine_kind}")
+        raise ValueError(
+            f"Unsupported scraper kind: platform={platform}, kind={engine_kind}"
+        )
 
     @staticmethod
     async def _await_awaitable(awaitable: Awaitable[object]) -> object:
@@ -164,17 +193,32 @@ class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
                 self._platform_backoff_until.pop(platform, None)
             return False
         remaining = max(0.0, until - perf_counter())
-        self.logger.warning(f"Skipping {platform} scrape due to temporary backoff ({remaining:.1f}s remaining)")
+        self.logger.warning(
+            f"Skipping {platform} scrape due to temporary backoff ({remaining:.1f}s remaining)"
+        )
         return True
 
-    def _maybe_schedule_platform_backoff(self, platform: str, reason: str | None) -> None:
+    def _maybe_schedule_platform_backoff(
+        self, platform: str, reason: str | None
+    ) -> None:
         text = str(reason or "").lower()
         if not text:
             return
-        if not any(token in text for token in ("http_403", "http_429", "captcha", "blocked", "too many requests")):
+        if not any(
+            token in text
+            for token in (
+                "http_403",
+                "http_429",
+                "captcha",
+                "blocked",
+                "too many requests",
+            )
+        ):
             return
         self._platform_backoff_until[platform] = perf_counter() + 300.0
-        self.logger.warning(f"Scheduled temporary scrape backoff: platform={platform} reason={reason}")
+        self.logger.warning(
+            f"Scheduled temporary scrape backoff: platform={platform} reason={reason}"
+        )
 
     def _quality_failure_reason(self, platform: str, items: list[Item]) -> str | None:
         report = evaluate_scrape_quality(platform, items)
@@ -186,14 +230,18 @@ class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
             f"malformed={report.get('malformed_count')} reasons={report.get('reasons')}"
         )
 
-    async def _create_started_scraper(self, platform: str, kind: str, headless: bool) -> ScraperProtocol:
+    async def _create_started_scraper(
+        self, platform: str, kind: str, headless: bool
+    ) -> ScraperProtocol:
         """Create one scraper (in the executor) and start it when it is async-lifecycle based."""
         if self._executor is None:
             raise RuntimeError("Executor is not initialized")
         loop = asyncio.get_running_loop()
         scraper: ScraperProtocol | None = None
         try:
-            scraper = await loop.run_in_executor(self._executor, self._create_scraper, platform, headless, kind)
+            scraper = await loop.run_in_executor(
+                self._executor, self._create_scraper, platform, headless, kind
+            )
             assert scraper is not None
             if kind == "playwright":
                 await self._start_scraper(platform, scraper)
@@ -231,16 +279,20 @@ class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
 
             for index, kind in enumerate(engine_order):
                 try:
-                    scraper = await self._create_started_scraper(platform, kind, headless)
+                    scraper = await self._create_started_scraper(
+                        platform, kind, headless
+                    )
                 except ScraperDependencyUnavailable as e:
                     self.logger.info(f"Engine unavailable for {platform} ({kind}): {e}")
                     continue
                 except Exception as e:
-                    self.logger.warning(f"Failed to initialize {platform} ({kind}): {e}")
+                    self.logger.warning(
+                        f"Failed to initialize {platform} ({kind}): {e}"
+                    )
                     continue
                 self.primary_scrapers[platform] = scraper
                 self.primary_scraper_kind[platform] = kind
-                self._fallback_candidates[platform] = list(engine_order[index + 1:])
+                self._fallback_candidates[platform] = list(engine_order[index + 1 :])
                 break
 
             if platform not in self.primary_scrapers:
@@ -253,7 +305,9 @@ class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
             )
 
         active_count = len(self.primary_scrapers)
-        self.logger.info(f"Initialized primary scraper(s)={active_count}: {list(self.primary_scrapers.keys())}")
+        self.logger.info(
+            f"Initialized primary scraper(s)={active_count}: {list(self.primary_scrapers.keys())}"
+        )
         self._update_status(f"스크래퍼 {active_count}개 초기화 완료")
 
     def _has_fallback_option(self, platform: str) -> bool:
@@ -273,10 +327,14 @@ class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
             try:
                 scraper = await self._create_started_scraper(platform, kind, headless)
             except ScraperDependencyUnavailable as e:
-                self.logger.info(f"Fallback engine unavailable for {platform} ({kind}): {e}")
+                self.logger.info(
+                    f"Fallback engine unavailable for {platform} ({kind}): {e}"
+                )
                 continue
             except Exception as e:
-                self.logger.warning(f"Failed to create fallback {platform} ({kind}): {e}")
+                self.logger.warning(
+                    f"Failed to create fallback {platform} ({kind}): {e}"
+                )
                 continue
             self.fallback_scrapers[platform] = scraper
             self.fallback_scraper_kind[platform] = kind
@@ -284,7 +342,9 @@ class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
             self.logger.info(f"{platform} fallback scraper created lazily: {kind}")
             return True
 
-        self._fallback_retry_after[platform] = perf_counter() + float(self.FALLBACK_RETRY_COOLDOWN_SECONDS)
+        self._fallback_retry_after[platform] = perf_counter() + float(
+            self.FALLBACK_RETRY_COOLDOWN_SECONDS
+        )
         self.logger.warning(
             f"No fallback scraper for {platform}; retry after {self.FALLBACK_RETRY_COOLDOWN_SECONDS:.0f}s"
         )
@@ -304,9 +364,13 @@ class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
             if scraper is None:
                 return await self._create_fallback_scraper(platform)
             loop = asyncio.get_running_loop()
-            if await loop.run_in_executor(self._executor, self._check_scraper_health, scraper):
+            if await loop.run_in_executor(
+                self._executor, self._check_scraper_health, scraper
+            ):
                 return True
-            self.logger.warning(f"fallback scraper health check failed for {platform}; recreating fallback only")
+            self.logger.warning(
+                f"fallback scraper health check failed for {platform}; recreating fallback only"
+            )
             self.fallback_scrapers.pop(platform, None)
             self.fallback_scraper_kind.pop(platform, None)
             await self._close_scraper(platform, scraper)
@@ -318,9 +382,13 @@ class ScraperLifecycleMixin(_HostBase_ScraperLifecycleMixin):
             return self.primary_scrapers.get(platform) is not None
 
         loop = asyncio.get_running_loop()
-        if await loop.run_in_executor(self._executor, self._check_scraper_health, scraper):
+        if await loop.run_in_executor(
+            self._executor, self._check_scraper_health, scraper
+        ):
             return True
 
-        self.logger.warning(f"primary scraper health check failed for {platform}; reinitializing")
+        self.logger.warning(
+            f"primary scraper health check failed for {platform}; reinitializing"
+        )
         await self.initialize_scrapers([platform])
         return platform in self.primary_scrapers

@@ -34,7 +34,16 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
         "[class*='nickname']",
         "[class*='user-name']",
     )
-    TIME_MARKERS = ("방금", "초 전", "분 전", "시간 전", "일 전", "주 전", "달 전", "끌올")
+    TIME_MARKERS = (
+        "방금",
+        "초 전",
+        "분 전",
+        "시간 전",
+        "일 전",
+        "주 전",
+        "달 전",
+        "끌올",
+    )
 
     INVALID_TITLE_PATTERNS = [
         "판매완료",
@@ -147,7 +156,9 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
                     return value
         return None
 
-    async def _extract_first_matching_text(self, page, selectors: tuple[str, ...]) -> str | None:
+    async def _extract_first_matching_text(
+        self, page, selectors: tuple[str, ...]
+    ) -> str | None:
         for selector in selectors:
             try:
                 elements = await page.query_selector_all(selector)
@@ -167,7 +178,9 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
                     aria_label = await element.get_attribute("aria-label")
                 except Exception:
                     aria_label = None
-                candidates.append({"text": text, "href": href, "aria_label": aria_label})
+                candidates.append(
+                    {"text": text, "href": href, "aria_label": aria_label}
+                )
             value = pick_seller_candidate(candidates, platform="danggeun")
             if value:
                 return value
@@ -178,7 +191,9 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
             return item
 
         page = await self.get_page()
-        ok = await self.navigate_with_retry(item.link, wait_until="domcontentloaded", max_retries=2)
+        ok = await self.navigate_with_retry(
+            item.link, wait_until="domcontentloaded", max_retries=2
+        )
         if not ok:
             return item
         await page.wait_for_timeout(800)
@@ -189,9 +204,13 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
         except Exception:
             page_text = ""
 
-        seller = item.seller or await self._extract_first_matching_text(page, self.DETAIL_SELLER_SELECTORS)
+        seller = item.seller or await self._extract_first_matching_text(
+            page, self.DETAIL_SELLER_SELECTORS
+        )
         if not seller and page_text:
-            seller = self._extract_label_value(page_text, ("판매자", "작성자", "당근이웃"))
+            seller = self._extract_label_value(
+                page_text, ("판매자", "작성자", "당근이웃")
+            )
 
         location_value = item.location or self._extract_location(page_text)
 
@@ -210,7 +229,9 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
         )
 
     @classmethod
-    def _build_dom_card_map_from_snapshot(cls, snapshot) -> dict[str, dict[str, str | None]]:
+    def _build_dom_card_map_from_snapshot(
+        cls, snapshot
+    ) -> dict[str, dict[str, str | None]]:
         card_map: dict[str, dict[str, str | None]] = {}
         for anchor in snapshot.anchors:
             attrs = anchor.attrs
@@ -276,7 +297,9 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
                         continue
 
                     card_data = dom_card_map.get(article_id, {})
-                    title = str(product.get("name", "")).strip() or str(card_data.get("title") or "")
+                    title = str(product.get("name", "")).strip() or str(
+                        card_data.get("title") or ""
+                    )
                     if not self._is_valid_title(title):
                         drop_reasons["invalid_title"] += 1
                         continue
@@ -285,9 +308,13 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
                     if price == "가격문의" and card_data.get("price"):
                         price = str(card_data["price"])
 
-                    location_text = self._extract_location(str(product.get("description", "")))
+                    location_text = self._extract_location(
+                        str(product.get("description", ""))
+                    )
                     if not location_text:
-                        location_text = normalize_location_value(card_data.get("location"))
+                        location_text = normalize_location_value(
+                            card_data.get("location")
+                        )
 
                     thumbnail = product.get("image") or card_data.get("thumbnail")
                     seen_ids.add(article_id)
@@ -319,7 +346,9 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
             f"drop_reason_count={metrics.get('drop_reason_count', {})}"
         )
 
-    def _parse_snapshot_items(self, snapshot, keyword: str) -> tuple[list[Item], dict[str, object]]:
+    def _parse_snapshot_items(
+        self, snapshot, keyword: str
+    ) -> tuple[list[Item], dict[str, object]]:
         dom_card_map = self._build_dom_card_map_from_snapshot(snapshot)
         drop_reasons: Counter[str] = Counter()
         items, json_ld_item_count = self._parse_json_ld_items(
@@ -373,8 +402,12 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
         metrics["drop_reason_count"] = dict(drop_reasons)
         return items, metrics
 
-    async def _dump_anomaly_if_needed(self, page, keyword: str, metrics: dict[str, object], items: list[Item]) -> None:
-        candidate_count = self._metric_int(metrics, "json_ld_item_count") + self._metric_int(metrics, "dom_card_count")
+    async def _dump_anomaly_if_needed(
+        self, page, keyword: str, metrics: dict[str, object], items: list[Item]
+    ) -> None:
+        candidate_count = self._metric_int(
+            metrics, "json_ld_item_count"
+        ) + self._metric_int(metrics, "dom_card_count")
         if items or candidate_count <= 0:
             return
         self._last_failure_kind = "parser_zero"
@@ -391,7 +424,9 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
             self.logger.warning("당근 지역 확인 실패: %s", exc)
             return
         if region is None:
-            self.logger.warning("당근 지역을 확인하지 못해 접속 지역으로 검색합니다: %s", text)
+            self.logger.warning(
+                "당근 지역을 확인하지 못해 접속 지역으로 검색합니다: %s", text
+            )
             return
         try:
             await page.wait_for_timeout(1000)
@@ -415,13 +450,17 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
                 region.slug,
             )
         except Exception as exc:
-            self.logger.warning("당근 지역 선택에 실패해 접속 지역으로 검색합니다: %s", exc)
+            self.logger.warning(
+                "당근 지역 선택에 실패해 접속 지역으로 검색합니다: %s", exc
+            )
 
     async def search(self, keyword: str, location: str | None = None) -> list[Item]:
         page = await self.get_page()
         url = build_danggeun_search_url(keyword)
 
-        ok = await self.navigate_with_retry(url, wait_until="domcontentloaded", max_retries=2)
+        ok = await self.navigate_with_retry(
+            url, wait_until="domcontentloaded", max_retries=2
+        )
         if not ok:
             return []
         await self._apply_search_region(page, location)

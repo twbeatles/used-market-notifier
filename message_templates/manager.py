@@ -26,7 +26,9 @@ class MessageTemplateManager:
             else self.DEFAULT_TEMPLATES.copy()
         )
 
-    def _normalize_templates(self, templates: Sequence[object] | None) -> list[MessageTemplate]:
+    def _normalize_templates(
+        self, templates: Sequence[object] | None
+    ) -> list[MessageTemplate]:
         """
         Normalize templates coming from settings (e.g. models.MessageTemplate) or dicts
         into this module's MessageTemplate (which has render()).
@@ -46,7 +48,9 @@ class MessageTemplateManager:
                 content = str(t.get("content", "") or "")
                 platform = str(t.get("platform", "all") or "all")
                 if name and content:
-                    normalized.append(MessageTemplate(name=name, content=content, platform=platform))
+                    normalized.append(
+                        MessageTemplate(name=name, content=content, platform=platform)
+                    )
                 continue
 
             # models.MessageTemplate or other objects with attributes
@@ -54,7 +58,9 @@ class MessageTemplateManager:
             content = str(getattr(t, "content", "") or "")
             platform = str(getattr(t, "platform", "all") or "all")
             if name and content:
-                normalized.append(MessageTemplate(name=name, content=content, platform=platform))
+                normalized.append(
+                    MessageTemplate(name=name, content=content, platform=platform)
+                )
 
         return normalized
 
@@ -72,11 +78,12 @@ class MessageTemplateManager:
             return self.templates
 
         return [
-            t for t in self.templates
-            if t.platform == "all" or t.platform == platform
+            t for t in self.templates if t.platform == "all" or t.platform == platform
         ]
 
-    def render_template(self, template_name: str, context: Mapping[str, object]) -> str | None:
+    def render_template(
+        self, template_name: str, context: Mapping[str, object]
+    ) -> str | None:
         """
         Render a template by name with the given context.
 
@@ -94,11 +101,9 @@ class MessageTemplateManager:
 
     def add_template(self, name: str, content: str, platform: str = "all"):
         """Add a new template"""
-        self.templates.append(MessageTemplate(
-            name=name,
-            content=content,
-            platform=platform
-        ))
+        self.templates.append(
+            MessageTemplate(name=name, content=content, platform=platform)
+        )
 
     def update_template(
         self,
@@ -127,7 +132,7 @@ class MessageTemplateManager:
             "{seller} - 판매자 이름",
             "{location} - 지역",
             "{target_price} - 목표 가격",
-            "{platform} - 플랫폼 이름"
+            "{platform} - 플랫폼 이름",
         ]
 
     @staticmethod

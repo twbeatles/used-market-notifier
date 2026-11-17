@@ -11,9 +11,11 @@ from .common import *
 
 if TYPE_CHECKING:
     from engine.monitor import MonitorEngine
+
     _HostBase_SearchFlowMixin = MonitorEngine
 else:
     _HostBase_SearchFlowMixin = object
+
 
 class SearchFlowMixin(_HostBase_SearchFlowMixin):
     @staticmethod
@@ -48,7 +50,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
         return deduped
 
     def _fallback_budget_available(self, platform: str) -> bool:
-        max_fallback = max(0, int(getattr(self.settings.settings, "max_fallback_per_cycle", 3) or 0))
+        max_fallback = max(
+            0, int(getattr(self.settings.settings, "max_fallback_per_cycle", 3) or 0)
+        )
         if max_fallback <= 0:
             return False
         if self._cycle_fallback_counts is None:
@@ -58,7 +62,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
     def _increment_fallback_budget(self, platform: str) -> None:
         if self._cycle_fallback_counts is None:
             return
-        self._cycle_fallback_counts[platform] = self._cycle_fallback_counts.get(platform, 0) + 1
+        self._cycle_fallback_counts[platform] = (
+            self._cycle_fallback_counts.get(platform, 0) + 1
+        )
 
     def _danggeun_search_location(self, keyword_config: SearchKeyword) -> str | None:
         """키워드 지역이 있으면 그걸, 없으면 설정의 당근 검색 지역을 씁니다."""
@@ -69,7 +75,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
         default_region = str(getattr(settings, "danggeun_region", "") or "").strip()
         return default_region or None
 
-    def _warn_danggeun_location_best_effort(self, keyword_config: SearchKeyword) -> None:
+    def _warn_danggeun_location_best_effort(
+        self, keyword_config: SearchKeyword
+    ) -> None:
         if "danggeun" not in (keyword_config.platforms or []):
             return
         location = self._danggeun_search_location(keyword_config)
@@ -87,7 +95,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
         if self.on_status_update:
             self.on_status_update(self.DANGGEUN_LOCATION_WARNING)
 
-    async def search_keyword(self, keyword_config: SearchKeyword, blocked_set: Optional[set] = None) -> int:
+    async def search_keyword(
+        self, keyword_config: SearchKeyword, blocked_set: Optional[set] = None
+    ) -> int:
         """Search a single keyword across enabled platforms and return new-item count."""
         search_start = perf_counter()
         new_count = 0
@@ -100,12 +110,16 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
         active_platforms: list[str] = []
         semaphore = asyncio.Semaphore(self.SCRAPER_CONCURRENCY)
 
-        self._update_status(f"검색중: '{keyword_config.keyword}' ({', '.join(keyword_config.platforms)})")
+        self._update_status(
+            f"검색중: '{keyword_config.keyword}' ({', '.join(keyword_config.platforms)})"
+        )
         self._warn_danggeun_location_best_effort(keyword_config)
 
         async def scrape_platform(platform: str):
             if self._cycle_platform_attempts is not None:
-                self._cycle_platform_attempts[platform] = self._cycle_platform_attempts.get(platform, 0) + 1
+                self._cycle_platform_attempts[platform] = (
+                    self._cycle_platform_attempts.get(platform, 0) + 1
+                )
 
             if self._platform_is_backed_off(platform):
                 return platform, [], 0, 0, False, "backoff", False
@@ -131,9 +145,15 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                         search_fn = getattr(scraper, "search", None)
                         search_location = keyword_config.location
                         if platform == "danggeun":
-                            search_location = self._danggeun_search_location(keyword_config)
-                        if callable(search_fn) and inspect.iscoroutinefunction(search_fn):
-                            items_raw = await search_fn(keyword_config.keyword, search_location)
+                            search_location = self._danggeun_search_location(
+                                keyword_config
+                            )
+                        if callable(search_fn) and inspect.iscoroutinefunction(
+                            search_fn
+                        ):
+                            items_raw = await search_fn(
+                                keyword_config.keyword, search_location
+                            )
                         else:
                             loop = asyncio.get_running_loop()
                             items_raw = await loop.run_in_executor(
@@ -145,14 +165,22 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                     error = None
                 except Exception as e:
                     items_raw = []
-                    kind = getattr(scraper, "get_last_failure_kind", lambda: None)() or "unknown"
+                    kind = (
+                        getattr(scraper, "get_last_failure_kind", lambda: None)()
+                        or "unknown"
+                    )
                     error = f"{kind}: {e}"
                 if error is None:
-                    kind = getattr(scraper, "get_last_failure_kind", lambda: None)() or None
+                    kind = (
+                        getattr(scraper, "get_last_failure_kind", lambda: None)()
+                        or None
+                    )
                     if kind in {"http_403", "http_429", "captcha_or_blocked"}:
                         error = kind
                     else:
-                        quality_reason = self._quality_failure_reason(platform, items_raw)
+                        quality_reason = self._quality_failure_reason(
+                            platform, items_raw
+                        )
                         if quality_reason:
                             error = quality_reason
                             items_raw = []
@@ -164,7 +192,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                 return items_raw, error
 
             started_total = perf_counter()
-            primary_items, primary_error = await run_scrape(primary_scraper, primary_kind)
+            primary_items, primary_error = await run_scrape(
+                primary_scraper, primary_kind
+            )
             self._maybe_schedule_platform_backoff(platform, primary_error)
 
             fallback_used = False
@@ -173,10 +203,13 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
             fallback_error: str | None = None
 
             if primary_error:
-                fallback_reason = "primary_malformed" if "parser_malformed" in primary_error else "primary_exception"
-            elif (
-                len(primary_items) == 0
-                and bool(getattr(self.settings.settings, "fallback_on_empty_results", True))
+                fallback_reason = (
+                    "primary_malformed"
+                    if "parser_malformed" in primary_error
+                    else "primary_exception"
+                )
+            elif len(primary_items) == 0 and bool(
+                getattr(self.settings.settings, "fallback_on_empty_results", True)
             ):
                 fallback_reason = "primary_empty"
 
@@ -192,14 +225,20 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                     if ensured:
                         # Re-read fallback scraper in case ensure() reinitialized instances.
                         fallback_scraper = self.fallback_scrapers.get(platform)
-                        fallback_kind = self.fallback_scraper_kind.get(platform, fallback_kind)
+                        fallback_kind = self.fallback_scraper_kind.get(
+                            platform, fallback_kind
+                        )
                         if fallback_scraper is None:
                             fallback_reason = f"{fallback_reason}_fallback_unavailable"
                         else:
                             fallback_used = True
                             self._increment_fallback_budget(platform)
-                            fallback_items, fallback_error = await run_scrape(fallback_scraper, fallback_kind)
-                            self._maybe_schedule_platform_backoff(platform, fallback_error)
+                            fallback_items, fallback_error = await run_scrape(
+                                fallback_scraper, fallback_kind
+                            )
+                            self._maybe_schedule_platform_backoff(
+                                platform, fallback_error
+                            )
                             if fallback_error:
                                 self.logger.warning(
                                     f"Fallback scrape failed: platform={platform} "
@@ -217,7 +256,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                 f"elapsed_ms={total_elapsed_ms:.1f}"
             )
             # 오류 없이 끝난 검색(0건 포함)만 알림 기준선을 확정할 수 있다.
-            search_ok = primary_error is None or (fallback_used and fallback_error is None)
+            search_ok = primary_error is None or (
+                fallback_used and fallback_error is None
+            )
             return (
                 platform,
                 merged_items,
@@ -244,25 +285,38 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                 platform, items_raw, _, _, _, _, search_ok = result
                 platform_search_ok[platform] = bool(search_ok)
                 if self._cycle_platform_raw_counts is not None:
-                    self._cycle_platform_raw_counts[platform] = self._cycle_platform_raw_counts.get(platform, 0) + len(
-                        items_raw
+                    self._cycle_platform_raw_counts[platform] = (
+                        self._cycle_platform_raw_counts.get(platform, 0)
+                        + len(items_raw)
                     )
                 platform_results[platform] = items_raw
 
         for platform in active_platforms:
             if self._stop_requested():
-                self.logger.info(f"Stop requested; skipping remaining platforms for '{keyword_config.keyword}'")
+                self.logger.info(
+                    f"Stop requested; skipping remaining platforms for '{keyword_config.keyword}'"
+                )
                 break
             items_raw = platform_results.get(platform) or []
             search_ok = platform_search_ok.get(platform, False)
             # 기준선이 없는 (검색 조건, 플랫폼)의 결과는 알림 없이 저장만 한다.
             baseline_ready = self.db.has_search_baseline(signature, platform)
             raw_count = len(items_raw)
-            metadata_enabled = bool(getattr(self.settings.settings, "metadata_enrichment_enabled", False))
-            conditional_enabled = bool(
-                getattr(self.settings.settings, "conditional_metadata_enrichment_enabled", True)
+            metadata_enabled = bool(
+                getattr(self.settings.settings, "metadata_enrichment_enabled", False)
             )
-            enrichment_budget = self.METADATA_ENRICHMENT_LIMIT if (metadata_enabled or conditional_enabled) else 0
+            conditional_enabled = bool(
+                getattr(
+                    self.settings.settings,
+                    "conditional_metadata_enrichment_enabled",
+                    True,
+                )
+            )
+            enrichment_budget = (
+                self.METADATA_ENRICHMENT_LIMIT
+                if (metadata_enabled or conditional_enabled)
+                else 0
+            )
 
             items_prefilter, used_prefilter = await self._enrich_items_with_budget(
                 platform,
@@ -270,14 +324,18 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                 items_raw,
                 enrichment_budget,
                 phase="prefilter",
-                predicate=lambda item, kw=keyword_config, blocked=blocked_set: self._needs_prefilter_metadata_enrichment(
-                    item,
-                    kw,
-                    blocked,
+                predicate=lambda item, kw=keyword_config, blocked=blocked_set: (
+                    self._needs_prefilter_metadata_enrichment(
+                        item,
+                        kw,
+                        blocked,
+                    )
                 ),
                 force=conditional_enabled,
             )
-            enrichment_budget = max(0, enrichment_budget - used_prefilter) if metadata_enabled else 0
+            enrichment_budget = (
+                max(0, enrichment_budget - used_prefilter) if metadata_enabled else 0
+            )
 
             # Apply per-keyword filters (price/location/exclude keywords)
             items: list[Item] = []
@@ -295,7 +353,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                 )
 
             if blocked_set:
-                items = [it for it in items if not self._item_is_blocked(it, blocked_set)]
+                items = [
+                    it for it in items if not self._item_is_blocked(it, blocked_set)
+                ]
 
             items, _ = await self._enrich_items_with_budget(
                 platform,
@@ -306,7 +366,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                 predicate=self._needs_metadata_enrichment,
             )
 
-            self.logger.info(f"Found {len(items)} items on {platform} for '{keyword_config.keyword}'")
+            self.logger.info(
+                f"Found {len(items)} items on {platform} for '{keyword_config.keyword}'"
+            )
             process_start = perf_counter()
             platform_new = 0
             db_ms_total = 0.0
@@ -316,7 +378,8 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
             seen_listing_ids: list[int] = []
 
             existing_ids = self.db.get_existing_article_ids(
-                platform, [str(it.article_id) for it in items if getattr(it, "article_id", None)]
+                platform,
+                [str(it.article_id) for it in items if getattr(it, "article_id", None)],
             )
 
             for item in items:
@@ -324,7 +387,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                     continue
 
                 # Skip fuzzy duplicate checks for known article IDs.
-                if str(item.article_id) not in existing_ids and self.db.is_fuzzy_duplicate(item):
+                if str(
+                    item.article_id
+                ) not in existing_ids and self.db.is_fuzzy_duplicate(item):
                     continue
 
                 db_started = perf_counter()
@@ -337,7 +402,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                     platform_new += 1
                     self.logger.info(f"New item: {item.title}")
 
-                    wants_notify = baseline_ready and not self.is_first_run and notify_enabled
+                    wants_notify = (
+                        baseline_ready and not self.is_first_run and notify_enabled
+                    )
                     if wants_notify and notified >= self.NOTIFICATION_BURST_LIMIT:
                         overflow_new += 1
                         wants_notify = False
@@ -347,7 +414,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                         tags = self.auto_tagger.analyze(item.title)
                         if tags:
                             self.db.add_auto_tags(listing_id, tags)
-                            self.logger.debug(f"Auto-tagged '{item.title}' with: {tags}")
+                            self.logger.debug(
+                                f"Auto-tagged '{item.title}' with: {tags}"
+                            )
 
                     if self.on_new_item:
                         self.on_new_item(item)
@@ -360,18 +429,32 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                     self.logger.info(
                         f"Price change: {item.title} ({price_change['old_price']} -> {price_change['new_price']})"
                     )
-                    fav = self.db.get_favorite_details(listing_id) if listing_id is not None else None
+                    fav = (
+                        self.db.get_favorite_details(listing_id)
+                        if listing_id is not None
+                        else None
+                    )
                     new_price_display = price_change["new_price"]
 
-                    if fav and fav.get("target_price") and price_change.get("new_numeric"):
+                    if (
+                        fav
+                        and fav.get("target_price")
+                        and price_change.get("new_numeric")
+                    ):
                         if price_change["new_numeric"] <= fav["target_price"]:
                             new_price_display += " (target hit)"
                             self.logger.info(f"Target price hit for {item.title}")
 
                     if self.on_price_change:
-                        self.on_price_change(item, price_change["old_price"], price_change["new_price"])
+                        self.on_price_change(
+                            item, price_change["old_price"], price_change["new_price"]
+                        )
 
-                    if not self.is_first_run and notify_enabled and notified >= self.NOTIFICATION_BURST_LIMIT:
+                    if (
+                        not self.is_first_run
+                        and notify_enabled
+                        and notified >= self.NOTIFICATION_BURST_LIMIT
+                    ):
                         overflow_price += 1
                     elif not self.is_first_run and notify_enabled:
                         notified += 1
@@ -383,7 +466,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                             listing_id=listing_id,
                         )
 
-            self.db.record_search_stats(keyword_config.keyword, platform, len(items), platform_new)
+            self.db.record_search_stats(
+                keyword_config.keyword, platform, len(items), platform_new
+            )
             self.db.touch_listings_seen(seen_listing_ids)
             if search_ok and not baseline_ready:
                 self.db.establish_search_baseline(signature, platform)
@@ -404,7 +489,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
             )
 
         total_ms = (perf_counter() - search_start) * 1000
-        self.logger.info(f"[perf] keyword '{keyword_config.keyword}' total_elapsed_ms={total_ms:.1f}")
+        self.logger.info(
+            f"[perf] keyword '{keyword_config.keyword}' total_elapsed_ms={total_ms:.1f}"
+        )
         return new_count
 
     @staticmethod
@@ -412,12 +499,16 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
         platforms = ",".join(sorted(keyword_config.platforms or []))
         return f"{keyword_search_signature(keyword_config)}|{platforms}"
 
-    def _minutes_since_keyword_run(self, keyword_config: SearchKeyword, interval_key: str) -> Optional[float]:
+    def _minutes_since_keyword_run(
+        self, keyword_config: SearchKeyword, interval_key: str
+    ) -> Optional[float]:
         """마지막 검색 이후 경과 분. 이 엔진에서 검색한 적이 없으면 DB 기록(UTC)으로 판정한다."""
         last_run = self._keyword_last_run.get(interval_key)
         if last_run is not None:
             return (time.monotonic() - last_run) / 60
-        last_time = self.db.get_last_search_time(keyword_config.keyword, platforms=keyword_config.platforms)
+        last_time = self.db.get_last_search_time(
+            keyword_config.keyword, platforms=keyword_config.platforms
+        )
         if last_time is None:
             return None
         # search_stats.checked_at 은 SQLite CURRENT_TIMESTAMP(UTC)이므로 UTC 기준으로 비교한다.
@@ -430,14 +521,22 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
         total_new = 0
         keywords = self.settings.settings.keywords
 
-        self._cycle_platform_raw_counts = {p: 0 for p in ("danggeun", "bunjang", "joonggonara")}
-        self._cycle_platform_attempts = {p: 0 for p in ("danggeun", "bunjang", "joonggonara")}
-        self._cycle_fallback_counts = {p: 0 for p in ("danggeun", "bunjang", "joonggonara")}
+        self._cycle_platform_raw_counts = {
+            p: 0 for p in ("danggeun", "bunjang", "joonggonara")
+        }
+        self._cycle_platform_attempts = {
+            p: 0 for p in ("danggeun", "bunjang", "joonggonara")
+        }
+        self._cycle_fallback_counts = {
+            p: 0 for p in ("danggeun", "bunjang", "joonggonara")
+        }
         self._cycle_danggeun_location_warning_keys = set()
         self._enrichment_cache = {}
         blocked_sellers = self.db.get_blocked_sellers()
         self._cycle_blocked_set = {
-            (row.get("seller_name"), row.get("platform")) for row in blocked_sellers if row.get("seller_name")
+            (row.get("seller_name"), row.get("platform"))
+            for row in blocked_sellers
+            if row.get("seller_name")
         }
 
         try:
@@ -459,7 +558,9 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                         continue
 
                 try:
-                    total_new += await self.search_keyword(kw, blocked_set=self._cycle_blocked_set)
+                    total_new += await self.search_keyword(
+                        kw, blocked_set=self._cycle_blocked_set
+                    )
                 except Exception as e:
                     self.logger.error(f"Error processing keyword '{kw.keyword}': {e}")
                 self._keyword_last_run[interval_key] = time.monotonic()
@@ -474,11 +575,17 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                     continue
                 raw_total = (self._cycle_platform_raw_counts or {}).get(platform, 0)
                 if raw_total == 0:
-                    self._empty_result_counter[platform] = self._empty_result_counter.get(platform, 0) + 1
+                    self._empty_result_counter[platform] = (
+                        self._empty_result_counter.get(platform, 0) + 1
+                    )
                     if self._empty_result_counter[platform] == 3:
-                        self.logger.warning(f"{platform}: 3 cycles with 0 raw results - scraper may be blocked/broken")
+                        self.logger.warning(
+                            f"{platform}: 3 cycles with 0 raw results - scraper may be blocked/broken"
+                        )
                         if self.on_error:
-                            self.on_error(f"{platform} scraper may be blocked/broken (3 cycles 0 raw results)")
+                            self.on_error(
+                                f"{platform} scraper may be blocked/broken (3 cycles 0 raw results)"
+                            )
                         await self.initialize_scrapers([platform])
                 else:
                     self._empty_result_counter[platform] = 0
@@ -498,8 +605,12 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
             self.logger.info(
                 f"Initial crawl complete. Found {total_new} items (notifications skipped for initial run)"
             )
-            self._update_status(f"초기 스크래핑 완료: 새 상품 {total_new}개 (초기 알림 스킵)")
+            self._update_status(
+                f"초기 스크래핑 완료: 새 상품 {total_new}개 (초기 알림 스킵)"
+            )
 
         cycle_ms = (perf_counter() - cycle_started) * 1000
-        self.logger.info(f"[perf] cycle total_new={total_new} elapsed_ms={cycle_ms:.1f}")
+        self.logger.info(
+            f"[perf] cycle total_new={total_new} elapsed_ms={cycle_ms:.1f}"
+        )
         return total_new

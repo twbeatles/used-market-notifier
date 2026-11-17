@@ -21,4 +21,3 @@ class CompareDialog(
         self.listings = listings
         self.notes = {}  # Row notes for comparison
         self.setup_ui()
-

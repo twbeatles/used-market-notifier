@@ -19,9 +19,11 @@ from ....link_utils import open_external_url
 
 if TYPE_CHECKING:
     from gui.widgets.stats.dashboard import StatsWidget
+
     _HostBase_StatsActionsMixin = StatsWidget
 else:
     _HostBase_StatsActionsMixin = object
+
 
 class StatsActionsMixin(_HostBase_StatsActionsMixin):
     """Actions behavior."""
@@ -43,10 +45,8 @@ class StatsActionsMixin(_HostBase_StatsActionsMixin):
         if url:
             self.open_url(url)
 
-
     def open_url(self, url):
         open_external_url(self, self.engine, url)
-
 
     def show_context_menu(self, pos):
         row = self.recent_table.rowAt(pos.y())
@@ -66,7 +66,6 @@ class StatsActionsMixin(_HostBase_StatsActionsMixin):
         elif action == block_action:
             self.block_seller(row)
 
-
     def _listing_to_item(self, listing: dict) -> Item:
         return Item(
             platform=str(listing.get("platform", "")),
@@ -80,7 +79,6 @@ class StatsActionsMixin(_HostBase_StatsActionsMixin):
             location=listing.get("location"),
             price_numeric=listing.get("price_numeric"),
         )
-
 
     def block_seller(self, row):
         """Block the seller of the selected item."""
@@ -101,18 +99,28 @@ class StatsActionsMixin(_HostBase_StatsActionsMixin):
         enrichment_enabled = bool(
             self.engine
             and hasattr(self.engine, "settings")
-            and getattr(self.engine.settings.settings, "metadata_enrichment_enabled", False)
+            and getattr(
+                self.engine.settings.settings, "metadata_enrichment_enabled", False
+            )
         )
         if not seller and enrichment_enabled and listing and self.engine:
             try:
-                enriched = self.engine.enrich_item_metadata_once(self._listing_to_item(listing), platform=platform)
+                enriched = self.engine.enrich_item_metadata_once(
+                    self._listing_to_item(listing), platform=platform
+                )
                 if enriched.seller or enriched.location:
                     db.add_listing(enriched)
-                    listing = db.get_listing_by_id(int(listing_id)) if listing_id else listing
+                    listing = (
+                        db.get_listing_by_id(int(listing_id)) if listing_id else listing
+                    )
                     seller = (listing or {}).get("seller") or enriched.seller
                     self.refresh_stats(force=True)
             except Exception as e:
-                QMessageBox.warning(self, "보강 실패", f"seller/location 보강 중 오류가 발생했습니다.\n{e}")
+                QMessageBox.warning(
+                    self,
+                    "보강 실패",
+                    f"seller/location 보강 중 오류가 발생했습니다.\n{e}",
+                )
                 return
 
         if not seller:
@@ -134,7 +142,6 @@ class StatsActionsMixin(_HostBase_StatsActionsMixin):
             self.engine.db.add_seller_filter(seller, platform, is_blocked=True)
             QMessageBox.information(self, "완료", "판매자를 차단했습니다.")
 
-
     def add_to_favorites(self, row):
         item = self.recent_table.item(row, 0)
         if not item:
@@ -146,7 +153,6 @@ class StatsActionsMixin(_HostBase_StatsActionsMixin):
                 QMessageBox.information(self, "성공", "즐겨찾기에 추가했습니다.")
             else:
                 QMessageBox.warning(self, "알림", "이미 즐겨찾기에 등록된 상품입니다.")
-
 
     def show_export_menu(self):
         btn = self.sender()
@@ -162,9 +168,10 @@ class StatsActionsMixin(_HostBase_StatsActionsMixin):
         elif action == excel_action:
             self.export_data("excel")
 
-
     def export_data(self, format_type):
-        filter_str = "CSV Files (*.csv)" if format_type == "csv" else "Excel Files (*.xlsx)"
+        filter_str = (
+            "CSV Files (*.csv)" if format_type == "csv" else "Excel Files (*.xlsx)"
+        )
         filename, _ = QFileDialog.getSaveFileName(self, "파일 저장", "", filter_str)
         if not filename:
             return

@@ -95,10 +95,16 @@ def parse_region_locations(payload: Mapping[str, Any] | None) -> list[DanggeunRe
 def _matches_query(region: DanggeunRegion, query: str) -> bool:
     compact_query = query.replace(" ", "")
     fields = [region.name, region.name1, region.name2, region.name3, region.label]
-    return any(query == field or compact_query == field.replace(" ", "") for field in fields if field)
+    return any(
+        query == field or compact_query == field.replace(" ", "")
+        for field in fields
+        if field
+    )
 
 
-def choose_danggeun_region(query: str, regions: list[DanggeunRegion]) -> DanggeunRegion | None:
+def choose_danggeun_region(
+    query: str, regions: list[DanggeunRegion]
+) -> DanggeunRegion | None:
     """같은 지명이 여러 곳이면 입력과 맞는 후보 중 서울 동을 먼저 고릅니다."""
     text = normalize_whitespace(query)
     if not text or not regions:

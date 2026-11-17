@@ -7,9 +7,11 @@ from .common import *
 
 if TYPE_CHECKING:
     from engine.monitor import MonitorEngine
+
     _HostBase_MetadataEnrichmentMixin = MonitorEngine
 else:
     _HostBase_MetadataEnrichmentMixin = object
+
 
 class MetadataEnrichmentMixin(_HostBase_MetadataEnrichmentMixin):
     def _create_auto_tagger_from_settings(self) -> AutoTagger:
@@ -31,7 +33,9 @@ class MetadataEnrichmentMixin(_HostBase_MetadataEnrichmentMixin):
                     icon = getattr(tr, "icon", None) or tr.get("icon") or "🏷️"
                     enabled = getattr(tr, "enabled", None)
                     if enabled is None:
-                        enabled = tr.get("enabled", True) if hasattr(tr, "get") else True
+                        enabled = (
+                            tr.get("enabled", True) if hasattr(tr, "get") else True
+                        )
                     if not tag_name:
                         continue
                     rules.append(
@@ -51,14 +55,20 @@ class MetadataEnrichmentMixin(_HostBase_MetadataEnrichmentMixin):
             return AutoTagger()
 
     def _needs_metadata_enrichment(self, item: Item) -> bool:
-        return not bool(getattr(item, "seller", None)) or not bool(getattr(item, "location", None))
+        return not bool(getattr(item, "seller", None)) or not bool(
+            getattr(item, "location", None)
+        )
 
     @staticmethod
-    def _blocked_seller_applies_to_platform(blocked_platform: str | None, platform: str) -> bool:
+    def _blocked_seller_applies_to_platform(
+        blocked_platform: str | None, platform: str
+    ) -> bool:
         value = str(blocked_platform or "").strip().lower()
         return not value or value == platform
 
-    def _item_is_blocked(self, item: Item, blocked_set: set[tuple[str, Optional[str]]]) -> bool:
+    def _item_is_blocked(
+        self, item: Item, blocked_set: set[tuple[str, Optional[str]]]
+    ) -> bool:
         seller = str(getattr(item, "seller", "") or "").strip()
         platform = str(getattr(item, "platform", "") or "").strip().lower()
         if not seller or not blocked_set:
@@ -113,9 +123,13 @@ class MetadataEnrichmentMixin(_HostBase_MetadataEnrichmentMixin):
         loop = asyncio.get_running_loop()
         return await loop.run_in_executor(self._executor, scraper.enrich_item, item)
 
-    async def enrich_item_metadata(self, item: Item, platform: str | None = None) -> Item:
+    async def enrich_item_metadata(
+        self, item: Item, platform: str | None = None
+    ) -> Item:
         """Best-effort metadata enrichment for seller/location fields."""
-        target_platform = str(platform or getattr(item, "platform", "") or "").strip().lower()
+        target_platform = (
+            str(platform or getattr(item, "platform", "") or "").strip().lower()
+        )
         if not target_platform or not self._needs_metadata_enrichment(item):
             return item
         article_id = str(getattr(item, "article_id", "") or "").strip()
@@ -130,11 +144,19 @@ class MetadataEnrichmentMixin(_HostBase_MetadataEnrichmentMixin):
             # 폴백이 없으면 건너뛴다. (_ensure_scraper가 primary를 재생성하지 않도록)
             if use_fallback and not self._has_fallback_option(target_platform):
                 break
-            if not await self._ensure_scraper(target_platform, use_fallback=use_fallback):
+            if not await self._ensure_scraper(
+                target_platform, use_fallback=use_fallback
+            ):
                 continue
 
-            scraper_map = self.fallback_scrapers if use_fallback else self.primary_scrapers
-            scraper_kind_map = self.fallback_scraper_kind if use_fallback else self.primary_scraper_kind
+            scraper_map = (
+                self.fallback_scrapers if use_fallback else self.primary_scrapers
+            )
+            scraper_kind_map = (
+                self.fallback_scraper_kind
+                if use_fallback
+                else self.primary_scraper_kind
+            )
             scraper = scraper_map.get(target_platform)
             if scraper is None:
                 continue
@@ -169,7 +191,9 @@ class MetadataEnrichmentMixin(_HostBase_MetadataEnrichmentMixin):
             or not items
             or (
                 not force
-                and not getattr(self.settings.settings, "metadata_enrichment_enabled", False)
+                and not getattr(
+                    self.settings.settings, "metadata_enrichment_enabled", False
+                )
             )
         ):
             return items, 0
@@ -186,8 +210,10 @@ class MetadataEnrichmentMixin(_HostBase_MetadataEnrichmentMixin):
                 enriched = await self.enrich_item_metadata(item, platform=platform)
                 if (
                     getattr(enriched, "seller", None) != getattr(item, "seller", None)
-                    or getattr(enriched, "location", None) != getattr(item, "location", None)
-                    or getattr(enriched, "sale_status", None) != getattr(item, "sale_status", None)
+                    or getattr(enriched, "location", None)
+                    != getattr(item, "location", None)
+                    or getattr(enriched, "sale_status", None)
+                    != getattr(item, "sale_status", None)
                 ):
                     self.logger.info(
                         f"Metadata enriched: phase={phase} platform={platform} keyword='{keyword}' "
@@ -203,9 +229,13 @@ class MetadataEnrichmentMixin(_HostBase_MetadataEnrichmentMixin):
 
         return enriched_items, attempted
 
-    def enrich_item_metadata_once(self, item: Item, platform: str | None = None) -> Item:
+    def enrich_item_metadata_once(
+        self, item: Item, platform: str | None = None
+    ) -> Item:
         """Synchronous one-shot enrichment for UI actions."""
-        target_platform = str(platform or getattr(item, "platform", "") or "").strip().lower()
+        target_platform = (
+            str(platform or getattr(item, "platform", "") or "").strip().lower()
+        )
         if not target_platform or not self._needs_metadata_enrichment(item):
             return item
 
@@ -218,13 +248,17 @@ class MetadataEnrichmentMixin(_HostBase_MetadataEnrichmentMixin):
                 try:
                     self._probe_playwright_runtime_sync()
                 except Exception as e:
-                    self.logger.warning(f"Skipping Playwright enrichment for {target_platform}: {e}")
+                    self.logger.warning(
+                        f"Skipping Playwright enrichment for {target_platform}: {e}"
+                    )
                     continue
 
             try:
                 scraper = self._create_scraper(target_platform, headless, kind)
             except Exception as e:
-                self.logger.warning(f"Failed to create enrichment scraper {target_platform}/{kind}: {e}")
+                self.logger.warning(
+                    f"Failed to create enrichment scraper {target_platform}/{kind}: {e}"
+                )
                 continue
 
             try:
@@ -232,7 +266,9 @@ class MetadataEnrichmentMixin(_HostBase_MetadataEnrichmentMixin):
                 if isinstance(enriched, Item):
                     current = self._refresh_price_numeric(current, enriched)
             except Exception as e:
-                self.logger.warning(f"One-shot metadata enrichment failed {target_platform}/{kind}: {e}")
+                self.logger.warning(
+                    f"One-shot metadata enrichment failed {target_platform}/{kind}: {e}"
+                )
             finally:
                 self._close_scraper_safe(target_platform, scraper)
 

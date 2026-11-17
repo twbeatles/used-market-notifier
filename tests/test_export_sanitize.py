@@ -7,7 +7,14 @@ import unittest
 
 from export_manager import ExportManager, sanitize_cell
 
-DANGEROUS = ['=HYPERLINK("http://example.invalid","클릭")', "+cmd", "-2+3", "@SUM(A1)", "\t=1", "\r=1"]
+DANGEROUS = [
+    '=HYPERLINK("http://example.invalid","클릭")',
+    "+cmd",
+    "-2+3",
+    "@SUM(A1)",
+    "\t=1",
+    "\r=1",
+]
 
 
 class ExportSanitizeTest(unittest.TestCase):
@@ -23,7 +30,9 @@ class ExportSanitizeTest(unittest.TestCase):
             from openpyxl import load_workbook
         except ImportError:
             self.skipTest("openpyxl not installed")
-        rows = [{"title": v, "price": 10000} for v in DANGEROUS] + [{"title": "정상 제목", "price": 5}]
+        rows = [{"title": v, "price": 10000} for v in DANGEROUS] + [
+            {"title": "정상 제목", "price": 5}
+        ]
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "out.xlsx")
             ok, _ = ExportManager.export_to_excel(rows, path, ["title", "price"])

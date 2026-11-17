@@ -37,7 +37,9 @@ class MonitoringMixin(QWidget):
 
     def toggle_monitoring(self):
         self._monitor_state_init()
-        if (self.monitor_thread and self.monitor_thread.isRunning()) or self._pending_start:
+        if (
+            self.monitor_thread and self.monitor_thread.isRunning()
+        ) or self._pending_start:
             self.stop_monitoring()  # also cancels a start that is waiting for the old thread
         else:
             self.start_monitoring()
@@ -106,7 +108,9 @@ class MonitoringMixin(QWidget):
             # Engine stopped on its own (no scrapers, too many errors, ...).
             self.monitor_thread = None
             self.update_ui_state(False)
-            self.on_status_update("모니터링이 종료되었습니다. 다시 시작하려면 버튼을 눌러주세요.")
+            self.on_status_update(
+                "모니터링이 종료되었습니다. 다시 시작하려면 버튼을 눌러주세요."
+            )
         self._prune_stopping_threads()
         if self._stopping_threads:
             return
@@ -125,7 +129,9 @@ class MonitoringMixin(QWidget):
     def _wait_for_stopping_threads(self, timeout_ms: int) -> bool:
         for thread in list(self._stopping_threads):
             if not thread.wait(max(0, int(timeout_ms))):
-                logging.getLogger("Main").warning("Monitor thread did not stop within %sms", timeout_ms)
+                logging.getLogger("Main").warning(
+                    "Monitor thread did not stop within %sms", timeout_ms
+                )
                 return False
         self._prune_stopping_threads()
         return True
@@ -173,6 +179,7 @@ class MonitoringMixin(QWidget):
             self.monitor_page.set_status("모니터링 중")
             # Update last search time
             from datetime import datetime
+
             self.monitor_page.set_last_search(
                 f"마지막 검색: {datetime.now().astimezone().strftime('%H:%M:%S')}"
             )
@@ -182,19 +189,17 @@ class MonitoringMixin(QWidget):
         # (first cycle, new-search baseline, burst limit); keep the tray consistent.
         if not getattr(item, "notification_suppressed", False):
             self.tray_icon.show_notification(
-                f"새 상품 - {item.platform}",
-                f"{item.title}\n{item.price}"
+                f"새 상품 - {item.platform}", f"{item.title}\n{item.price}"
             )
 
         self._mark_live_data_dirty(reason="new_item")
 
     def on_price_change(self, item, old_price: str, new_price: str):
-        if hasattr(self.engine, 'is_first_run') and self.engine.is_first_run:
+        if hasattr(self.engine, "is_first_run") and self.engine.is_first_run:
             self._mark_live_data_dirty(reason="price_change")
             return
         self.tray_icon.show_notification(
-            "가격 변동",
-            f"{item.title}\n{old_price} → {new_price}"
+            "가격 변동", f"{item.title}\n{old_price} → {new_price}"
         )
         self._mark_live_data_dirty(reason="price_change")
 

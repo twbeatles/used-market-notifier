@@ -7,9 +7,11 @@ from .common import *
 
 if TYPE_CHECKING:
     from storage.database import DatabaseManager
+
     _HostBase_SchemaMixin = DatabaseManager
 else:
     _HostBase_SchemaMixin = object
+
 
 class SchemaMixin(_HostBase_SchemaMixin):
     def create_tables(self):
@@ -18,7 +20,7 @@ class SchemaMixin(_HostBase_SchemaMixin):
             cursor = self.conn.cursor()
 
             # Main listings table
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS listings (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     platform TEXT NOT NULL,
@@ -37,10 +39,10 @@ class SchemaMixin(_HostBase_SchemaMixin):
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     UNIQUE(platform, article_id)
                 )
-            ''')
+            """)
 
             # Price history table for tracking changes
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS price_history (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     listing_id INTEGER NOT NULL,
@@ -51,10 +53,10 @@ class SchemaMixin(_HostBase_SchemaMixin):
                     changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     FOREIGN KEY (listing_id) REFERENCES listings(id)
                 )
-            ''')
+            """)
 
             # Search Statistics table
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS search_stats (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     keyword TEXT NOT NULL,
@@ -63,10 +65,10 @@ class SchemaMixin(_HostBase_SchemaMixin):
                     new_items INTEGER DEFAULT 0,
                     checked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
-            ''')
+            """)
 
             # Favorites table
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS favorites (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     listing_id INTEGER NOT NULL UNIQUE,
@@ -75,10 +77,10 @@ class SchemaMixin(_HostBase_SchemaMixin):
                     added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     FOREIGN KEY (listing_id) REFERENCES listings(id)
                 )
-            ''')
+            """)
 
             # Notification Log table
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS notification_log (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     listing_id INTEGER NOT NULL,
@@ -88,9 +90,9 @@ class SchemaMixin(_HostBase_SchemaMixin):
                     is_read BOOLEAN DEFAULT 0,
                     FOREIGN KEY (listing_id) REFERENCES listings(id)
                 )
-            ''')
+            """)
 
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS notification_delivery_log (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     listing_id INTEGER NOT NULL,
@@ -102,10 +104,10 @@ class SchemaMixin(_HostBase_SchemaMixin):
                     sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     FOREIGN KEY (listing_id) REFERENCES listings(id)
                 )
-            ''')
+            """)
 
             # Seller Filter table
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS seller_filters (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     seller_name TEXT NOT NULL,
@@ -115,51 +117,65 @@ class SchemaMixin(_HostBase_SchemaMixin):
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     UNIQUE(seller_name, platform)
                 )
-            ''')
+            """)
 
             # Create indexes for better query performance
-            cursor.execute('CREATE INDEX IF NOT EXISTS idx_listings_platform ON listings(platform)')
-            cursor.execute('CREATE INDEX IF NOT EXISTS idx_listings_keyword ON listings(keyword)')
-            cursor.execute('CREATE INDEX IF NOT EXISTS idx_listings_created ON listings(created_at)')
-            cursor.execute('CREATE INDEX IF NOT EXISTS idx_price_history_listing ON price_history(listing_id)')
-            cursor.execute('CREATE INDEX IF NOT EXISTS idx_search_stats_date ON search_stats(checked_at)')
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_listings_platform ON listings(platform)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_listings_keyword ON listings(keyword)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_listings_created ON listings(created_at)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_price_history_listing ON price_history(listing_id)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_search_stats_date ON search_stats(checked_at)"
+            )
             # Composite index for duplicate checking (most frequent query)
-            cursor.execute('CREATE INDEX IF NOT EXISTS idx_listings_platform_article ON listings(platform, article_id)')
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_listings_platform_article ON listings(platform, article_id)"
+            )
             # Additional indexes for new features
-            cursor.execute('CREATE INDEX IF NOT EXISTS idx_favorites_listing ON favorites(listing_id)')
             cursor.execute(
-                'CREATE INDEX IF NOT EXISTS idx_search_stats_keyword_checked '
-                'ON search_stats(keyword, checked_at DESC)'
+                "CREATE INDEX IF NOT EXISTS idx_favorites_listing ON favorites(listing_id)"
             )
             cursor.execute(
-                'CREATE INDEX IF NOT EXISTS idx_price_history_changed_at '
-                'ON price_history(changed_at DESC)'
+                "CREATE INDEX IF NOT EXISTS idx_search_stats_keyword_checked "
+                "ON search_stats(keyword, checked_at DESC)"
             )
             cursor.execute(
-                'CREATE INDEX IF NOT EXISTS idx_notification_log_sent_at '
-                'ON notification_log(sent_at DESC)'
+                "CREATE INDEX IF NOT EXISTS idx_price_history_changed_at "
+                "ON price_history(changed_at DESC)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_notification_log_sent_at "
+                "ON notification_log(sent_at DESC)"
             )
 
             # Search history table for keyword suggestions
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS search_history (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     keyword TEXT NOT NULL UNIQUE,
                     use_count INTEGER DEFAULT 1,
                     last_used TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
-            ''')
+            """)
 
             # Meta table for one-time migrations / feature flags
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS meta (
                     key TEXT PRIMARY KEY,
                     value TEXT
                 )
-            ''')
+            """)
 
             # Listing notes table for user annotations
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS listing_notes (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     listing_id INTEGER NOT NULL UNIQUE,
@@ -170,9 +186,9 @@ class SchemaMixin(_HostBase_SchemaMixin):
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     FOREIGN KEY (listing_id) REFERENCES listings(id)
                 )
-            ''')
+            """)
 
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS listing_auto_tags (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     listing_id INTEGER NOT NULL,
@@ -181,9 +197,9 @@ class SchemaMixin(_HostBase_SchemaMixin):
                     UNIQUE(listing_id, tag_name),
                     FOREIGN KEY (listing_id) REFERENCES listings(id)
                 )
-            ''')
+            """)
 
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS sale_status_history (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     listing_id INTEGER NOT NULL,
@@ -192,61 +208,79 @@ class SchemaMixin(_HostBase_SchemaMixin):
                     changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     FOREIGN KEY (listing_id) REFERENCES listings(id)
                 )
-            ''')
+            """)
 
             # 알림 기준선: (검색 조건 서명, 플랫폼)별 첫 성공 검색 시각
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS search_baselines (
                     signature TEXT NOT NULL,
                     platform TEXT NOT NULL,
                     established_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     PRIMARY KEY (signature, platform)
                 )
-            ''')
+            """)
 
             # 매물을 마지막으로 검색 결과에서 본 시각 (정리 기준)
-            cursor.execute('''
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS listing_last_seen (
                     listing_id INTEGER PRIMARY KEY,
                     last_seen_at TIMESTAMP NOT NULL,
                     FOREIGN KEY (listing_id) REFERENCES listings(id)
                 )
-            ''')
+            """)
 
             # Index for listing_notes (created after table exists)
-            cursor.execute('CREATE INDEX IF NOT EXISTS idx_listing_notes_listing ON listing_notes(listing_id)')
-            cursor.execute('CREATE INDEX IF NOT EXISTS idx_listing_auto_tags_listing ON listing_auto_tags(listing_id)')
             cursor.execute(
-                'CREATE INDEX IF NOT EXISTS idx_sale_status_history_listing_changed '
-                'ON sale_status_history(listing_id, changed_at DESC)'
+                "CREATE INDEX IF NOT EXISTS idx_listing_notes_listing ON listing_notes(listing_id)"
             )
             cursor.execute(
-                'CREATE INDEX IF NOT EXISTS idx_notification_delivery_log_sent_at '
-                'ON notification_delivery_log(sent_at DESC)'
+                "CREATE INDEX IF NOT EXISTS idx_listing_auto_tags_listing ON listing_auto_tags(listing_id)"
             )
             cursor.execute(
-                'CREATE INDEX IF NOT EXISTS idx_notification_delivery_log_type_sent_at '
-                'ON notification_delivery_log(notification_type, sent_at DESC)'
+                "CREATE INDEX IF NOT EXISTS idx_sale_status_history_listing_changed "
+                "ON sale_status_history(listing_id, changed_at DESC)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_notification_delivery_log_sent_at "
+                "ON notification_delivery_log(sent_at DESC)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_notification_delivery_log_type_sent_at "
+                "ON notification_delivery_log(notification_type, sent_at DESC)"
             )
 
             # Migrations for existing databases.
-            self._add_column_if_missing(cursor, "listings", "sale_status", 'TEXT DEFAULT "for_sale"')
-            self._add_column_if_missing(cursor, "listings", "price_numeric", "INTEGER DEFAULT 0")
+            self._add_column_if_missing(
+                cursor, "listings", "sale_status", 'TEXT DEFAULT "for_sale"'
+            )
+            self._add_column_if_missing(
+                cursor, "listings", "price_numeric", "INTEGER DEFAULT 0"
+            )
             self._add_column_if_missing(cursor, "listings", "normalized_url", "TEXT")
-            self._add_column_if_missing(cursor, "price_history", "old_price_numeric", "INTEGER")
-            self._add_column_if_missing(cursor, "price_history", "new_price_numeric", "INTEGER")
-            self._add_column_if_missing(cursor, "listing_notes", "auto_tags", 'TEXT DEFAULT "[]"')
-            cursor.execute('CREATE INDEX IF NOT EXISTS idx_listings_platform_normalized_url ON listings(platform, normalized_url)')
+            self._add_column_if_missing(
+                cursor, "price_history", "old_price_numeric", "INTEGER"
+            )
+            self._add_column_if_missing(
+                cursor, "price_history", "new_price_numeric", "INTEGER"
+            )
+            self._add_column_if_missing(
+                cursor, "listing_notes", "auto_tags", 'TEXT DEFAULT "[]"'
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_listings_platform_normalized_url ON listings(platform, normalized_url)"
+            )
 
             # Index for sale_status (must be created after column exists for older DBs)
             try:
-                cursor.execute('CREATE INDEX IF NOT EXISTS idx_listings_sale_status ON listings(sale_status)')
+                cursor.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_listings_sale_status ON listings(sale_status)"
+                )
             except Exception:
                 pass
             try:
                 cursor.execute(
-                    'CREATE INDEX IF NOT EXISTS idx_listings_status_platform_created '
-                    'ON listings(sale_status, platform, created_at DESC)'
+                    "CREATE INDEX IF NOT EXISTS idx_listings_status_platform_created "
+                    "ON listings(sale_status, platform, created_at DESC)"
                 )
             except Exception:
                 pass
@@ -280,10 +314,10 @@ class SchemaMixin(_HostBase_SchemaMixin):
 
     def _set_meta(self, cursor: sqlite3.Cursor, key: str, value: str) -> None:
         cursor.execute(
-            '''
+            """
             INSERT INTO meta (key, value) VALUES (?, ?)
             ON CONFLICT(key) DO UPDATE SET value = excluded.value
-            ''',
+            """,
             (key, value),
         )
 
@@ -312,7 +346,9 @@ class SchemaMixin(_HostBase_SchemaMixin):
         key = "normalized_url_migrated_v1"
         if self._get_meta(cursor, key) == "1":
             return
-        cursor.execute("SELECT id, url FROM listings WHERE COALESCE(normalized_url, '') = ''")
+        cursor.execute(
+            "SELECT id, url FROM listings WHERE COALESCE(normalized_url, '') = ''"
+        )
         rows = cursor.fetchall()
         if rows:
             cursor.executemany(
@@ -321,21 +357,39 @@ class SchemaMixin(_HostBase_SchemaMixin):
             )
         self._set_meta(cursor, key, "1")
         self.conn.commit()
-        self.logger.info("Normalized URL migration complete. listings updated=%s.", len(rows))
+        self.logger.info(
+            "Normalized URL migration complete. listings updated=%s.", len(rows)
+        )
 
     def _verify_schema_integrity(self, cursor: sqlite3.Cursor) -> None:
         required = {
-            "listings": {"platform", "article_id", "url", "normalized_url", "sale_status", "price_numeric"},
-            "notification_delivery_log": {"listing_id", "notification_type", "status", "attempt"},
+            "listings": {
+                "platform",
+                "article_id",
+                "url",
+                "normalized_url",
+                "sale_status",
+                "price_numeric",
+            },
+            "notification_delivery_log": {
+                "listing_id",
+                "notification_type",
+                "status",
+                "attempt",
+            },
             "meta": {"key", "value"},
         }
         missing: list[str] = []
         for table, columns in required.items():
             cursor.execute(f"PRAGMA table_info({table})")
             present = {str(row["name"]) for row in cursor.fetchall()}
-            missing.extend(f"{table}.{column}" for column in columns if column not in present)
+            missing.extend(
+                f"{table}.{column}" for column in columns if column not in present
+            )
         if missing:
-            raise RuntimeError(f"Missing required database columns: {', '.join(sorted(missing))}")
+            raise RuntimeError(
+                f"Missing required database columns: {', '.join(sorted(missing))}"
+            )
 
     def _migrate_price_parse_version(self, cursor: sqlite3.Cursor) -> None:
         """
@@ -372,7 +426,9 @@ class SchemaMixin(_HostBase_SchemaMixin):
             if not rows:
                 break
             batch = [(parse_price_kr(row["price"]), row["id"]) for row in rows]
-            cursor.executemany("UPDATE listings SET price_numeric = ? WHERE id = ?", batch)
+            cursor.executemany(
+                "UPDATE listings SET price_numeric = ? WHERE id = ?", batch
+            )
             updated += len(batch)
         self.conn.commit()
 
@@ -385,7 +441,11 @@ class SchemaMixin(_HostBase_SchemaMixin):
                 if not rows:
                     break
                 ph_batch = [
-                    (parse_price_kr(row["old_price"]), parse_price_kr(row["new_price"]), row["id"])
+                    (
+                        parse_price_kr(row["old_price"]),
+                        parse_price_kr(row["new_price"]),
+                        row["id"],
+                    )
                     for row in rows
                 ]
                 cursor.executemany(
@@ -410,7 +470,9 @@ class SchemaMixin(_HostBase_SchemaMixin):
         if self._get_meta(cursor, key) == "1":
             return
 
-        cursor.execute("SELECT listing_id, note, status_tag, auto_tags FROM listing_notes")
+        cursor.execute(
+            "SELECT listing_id, note, status_tag, auto_tags FROM listing_notes"
+        )
         rows = cursor.fetchall()
         for row in rows:
             listing_id = row["listing_id"]
@@ -426,18 +488,20 @@ class SchemaMixin(_HostBase_SchemaMixin):
 
             for tag_name in tags:
                 cursor.execute(
-                    '''
+                    """
                     INSERT INTO listing_auto_tags (listing_id, tag_name)
                     VALUES (?, ?)
                     ON CONFLICT(listing_id, tag_name) DO NOTHING
-                    ''',
+                    """,
                     (listing_id, tag_name),
                 )
 
             note = str(row["note"] or "").strip()
             status_tag = str(row["status_tag"] or "interested").strip() or "interested"
             if tags and not note and status_tag == "interested":
-                cursor.execute("DELETE FROM listing_notes WHERE listing_id = ?", (listing_id,))
+                cursor.execute(
+                    "DELETE FROM listing_notes WHERE listing_id = ?", (listing_id,)
+                )
 
         self._set_meta(cursor, key, "1")
         self.conn.commit()

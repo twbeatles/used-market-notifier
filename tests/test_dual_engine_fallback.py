@@ -73,7 +73,9 @@ class TestDualEngineFallback(unittest.IsolatedAsyncioTestCase):
         engine._ensure_scraper = _always_ready
         return engine
 
-    async def _make_engine_with_settings(self, settings_wrapper: _SettingsWrapper) -> MonitorEngine:
+    async def _make_engine_with_settings(
+        self, settings_wrapper: _SettingsWrapper
+    ) -> MonitorEngine:
         engine = MonitorEngine(settings_wrapper, db=self.db)
         engine._executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
 
@@ -85,7 +87,9 @@ class TestDualEngineFallback(unittest.IsolatedAsyncioTestCase):
 
     async def test_primary_success_no_fallback(self):
         engine = await self._make_engine()
-        primary = _FakeScraper(items=[_item("danggeun", "a1", "아이폰", "https://e/a1")])
+        primary = _FakeScraper(
+            items=[_item("danggeun", "a1", "아이폰", "https://e/a1")]
+        )
         fallback = _FakeScraper(items=[_item("danggeun", "a2", "맥북", "https://e/a2")])
 
         engine.primary_scrapers["danggeun"] = primary
@@ -105,7 +109,9 @@ class TestDualEngineFallback(unittest.IsolatedAsyncioTestCase):
     async def test_primary_exception_fallback_success(self):
         engine = await self._make_engine()
         primary = _FakeScraper(exc=RuntimeError("primary failed"))
-        fallback = _FakeScraper(items=[_item("danggeun", "a10", "아이폰", "https://e/a10")])
+        fallback = _FakeScraper(
+            items=[_item("danggeun", "a10", "아이폰", "https://e/a10")]
+        )
 
         engine.primary_scrapers["danggeun"] = primary
         engine.primary_scraper_kind["danggeun"] = "playwright"
@@ -122,9 +128,13 @@ class TestDualEngineFallback(unittest.IsolatedAsyncioTestCase):
             engine._executor.shutdown(wait=True, cancel_futures=True)
 
     async def test_primary_exception_fallback_even_when_empty_fallback_disabled(self):
-        engine = await self._make_engine_with_settings(_SettingsWrapper(fallback_on_empty_results=False))
+        engine = await self._make_engine_with_settings(
+            _SettingsWrapper(fallback_on_empty_results=False)
+        )
         primary = _FakeScraper(exc=RuntimeError("primary failed"))
-        fallback = _FakeScraper(items=[_item("danggeun", "a11", "item", "https://e/a11")])
+        fallback = _FakeScraper(
+            items=[_item("danggeun", "a11", "item", "https://e/a11")]
+        )
 
         engine.primary_scrapers["danggeun"] = primary
         engine.primary_scraper_kind["danggeun"] = "playwright"
@@ -143,7 +153,9 @@ class TestDualEngineFallback(unittest.IsolatedAsyncioTestCase):
     async def test_primary_empty_fallback_success(self):
         engine = await self._make_engine()
         primary = _FakeScraper(items=[])
-        fallback = _FakeScraper(items=[_item("danggeun", "a20", "맥북", "https://e/a20")])
+        fallback = _FakeScraper(
+            items=[_item("danggeun", "a20", "맥북", "https://e/a20")]
+        )
 
         engine.primary_scrapers["danggeun"] = primary
         engine.primary_scraper_kind["danggeun"] = "playwright"

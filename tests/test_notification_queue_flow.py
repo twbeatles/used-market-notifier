@@ -17,24 +17,42 @@ class TelegramNotifier:
     def __init__(self):
         self.calls = 0
         self.message_calls = 0
-        self._last_delivery_result = {"success": False, "error_message": None, "rate_limited": False}
+        self._last_delivery_result = {
+            "success": False,
+            "error_message": None,
+            "rate_limited": False,
+        }
 
     async def send_message(self, text: str) -> bool:
         _ = text
         self.message_calls += 1
-        self._last_delivery_result = {"success": True, "error_message": None, "rate_limited": False}
+        self._last_delivery_result = {
+            "success": True,
+            "error_message": None,
+            "rate_limited": False,
+        }
         return True
 
     async def send_item(self, item: Item, with_image: bool = True) -> bool:
         _ = (item, with_image)
         self.calls += 1
-        self._last_delivery_result = {"success": True, "error_message": None, "rate_limited": False}
+        self._last_delivery_result = {
+            "success": True,
+            "error_message": None,
+            "rate_limited": False,
+        }
         return True
 
-    async def send_price_change(self, item: Item, old_price: str, new_price: str) -> bool:
+    async def send_price_change(
+        self, item: Item, old_price: str, new_price: str
+    ) -> bool:
         _ = (item, old_price, new_price)
         self.calls += 1
-        self._last_delivery_result = {"success": True, "error_message": None, "rate_limited": False}
+        self._last_delivery_result = {
+            "success": True,
+            "error_message": None,
+            "rate_limited": False,
+        }
         return True
 
     def get_last_delivery_result(self) -> dict:
@@ -44,11 +62,19 @@ class TelegramNotifier:
 class DiscordNotifier:
     def __init__(self):
         self.calls = 0
-        self._last_delivery_result = {"success": False, "error_message": None, "rate_limited": False}
+        self._last_delivery_result = {
+            "success": False,
+            "error_message": None,
+            "rate_limited": False,
+        }
 
     async def send_message(self, text: str) -> bool:
         _ = text
-        self._last_delivery_result = {"success": True, "error_message": None, "rate_limited": False}
+        self._last_delivery_result = {
+            "success": True,
+            "error_message": None,
+            "rate_limited": False,
+        }
         return True
 
     async def send_item(self, item: Item, with_image: bool = True) -> bool:
@@ -62,7 +88,9 @@ class DiscordNotifier:
         }
         return success
 
-    async def send_price_change(self, item: Item, old_price: str, new_price: str) -> bool:
+    async def send_price_change(
+        self, item: Item, old_price: str, new_price: str
+    ) -> bool:
         _ = (item, old_price, new_price)
         return await self.send_item(item)
 
@@ -191,7 +219,9 @@ class TestNotificationQueueFlow(unittest.IsolatedAsyncioTestCase):
                     return
 
                 engine._sleep_or_stop = _no_sleep
-                engine._notification_worker_task = asyncio.create_task(engine._notification_worker())
+                engine._notification_worker_task = asyncio.create_task(
+                    engine._notification_worker()
+                )
 
                 item = Item(
                     platform="danggeun",
@@ -212,14 +242,19 @@ class TestNotificationQueueFlow(unittest.IsolatedAsyncioTestCase):
 
                 success_logs = db.get_notification_logs(limit=10)
                 self.assertEqual(len(success_logs), 2)
-                self.assertEqual({row["notification_type"] for row in success_logs}, {"telegram", "discord"})
+                self.assertEqual(
+                    {row["notification_type"] for row in success_logs},
+                    {"telegram", "discord"},
+                )
 
                 summary = db.get_notification_delivery_summary(days=7)
                 self.assertEqual(summary["telegram"]["success_count"], 1)
                 self.assertEqual(summary["telegram"]["failed_count"], 0)
                 self.assertEqual(summary["discord"]["success_count"], 1)
                 self.assertEqual(summary["discord"]["failed_count"], 1)
-                self.assertEqual(summary["discord"]["last_failure_message"], "temporary failure")
+                self.assertEqual(
+                    summary["discord"]["last_failure_message"], "temporary failure"
+                )
 
                 engine._stop_event.set()
                 await engine._drain_notification_queue()
@@ -243,7 +278,9 @@ class TestNotificationQueueFlow(unittest.IsolatedAsyncioTestCase):
                     engine._stop_event.set()
 
                 engine._sleep_or_stop = _set_stop  # type: ignore[method-assign]
-                engine._notification_worker_task = asyncio.create_task(engine._notification_worker())
+                engine._notification_worker_task = asyncio.create_task(
+                    engine._notification_worker()
+                )
 
                 item = Item(
                     platform="danggeun",

@@ -7,9 +7,11 @@ from .common import *
 
 if TYPE_CHECKING:
     from engine.monitor import MonitorEngine
+
     _HostBase_RuntimeMixin = MonitorEngine
 else:
     _HostBase_RuntimeMixin = object
+
 
 class RuntimeMixin(_HostBase_RuntimeMixin):
     async def _sleep_or_stop(self, seconds: float) -> None:
@@ -78,13 +80,17 @@ class RuntimeMixin(_HostBase_RuntimeMixin):
             while self.running:
                 try:
                     if not self.primary_scrapers:
-                        self.logger.warning("No active scrapers; attempting reinitialize...")
+                        self.logger.warning(
+                            "No active scrapers; attempting reinitialize..."
+                        )
                         await self.initialize_scrapers()
                         if not self.primary_scrapers:
                             error_count += 1
                             if error_count >= max_errors:
                                 if self.on_error:
-                                    self.on_error("Too many errors, stopping monitoring")
+                                    self.on_error(
+                                        "Too many errors, stopping monitoring"
+                                    )
                                 break
                             await self._sleep_or_stop(30)
                             continue
@@ -94,7 +100,9 @@ class RuntimeMixin(_HostBase_RuntimeMixin):
                     error_count = 0
 
                     interval = self.settings.settings.check_interval_seconds
-                    self._update_status(f"다음 검색까지 {interval}초 대기중... (새 상품 {new_items}개)")
+                    self._update_status(
+                        f"다음 검색까지 {interval}초 대기중... (새 상품 {new_items}개)"
+                    )
                     await self._sleep_or_stop(interval)
 
                 except asyncio.CancelledError:
@@ -102,7 +110,9 @@ class RuntimeMixin(_HostBase_RuntimeMixin):
                     break
                 except Exception as e:
                     error_count += 1
-                    self.logger.error(f"Error in monitoring loop (attempt {error_count}): {e}")
+                    self.logger.error(
+                        f"Error in monitoring loop (attempt {error_count}): {e}"
+                    )
                     if self.on_error:
                         self.on_error(str(e))
                     if error_count >= max_errors:
@@ -141,7 +151,11 @@ class RuntimeMixin(_HostBase_RuntimeMixin):
         t = self._start_task
         if t is not None and loop is not None:
             try:
-                if t.get_loop() is loop and asyncio.current_task() is not t and not t.done():
+                if (
+                    t.get_loop() is loop
+                    and asyncio.current_task() is not t
+                    and not t.done()
+                ):
                     try:
                         await asyncio.wait_for(t, timeout=15.0)
                     except asyncio.TimeoutError:
@@ -161,7 +175,9 @@ class RuntimeMixin(_HostBase_RuntimeMixin):
         worker = self._notification_worker_task
         if queue is not None:
             try:
-                await asyncio.wait_for(queue.join(), timeout=self.NOTIFICATION_DRAIN_TIMEOUT)
+                await asyncio.wait_for(
+                    queue.join(), timeout=self.NOTIFICATION_DRAIN_TIMEOUT
+                )
             except asyncio.TimeoutError:
                 self.logger.warning(
                     f"Notification queue drain timed out; forcing shutdown remaining_jobs={queue.qsize()}"
@@ -217,9 +233,15 @@ class RuntimeMixin(_HostBase_RuntimeMixin):
         scrapers = close_targets
         if scrapers:
             try:
-                close_tasks = [self._close_scraper(platform, scraper) for platform, scraper in scrapers]
+                close_tasks = [
+                    self._close_scraper(platform, scraper)
+                    for platform, scraper in scrapers
+                ]
                 if close_tasks:
-                    await asyncio.wait_for(asyncio.gather(*close_tasks, return_exceptions=True), timeout=20.0)
+                    await asyncio.wait_for(
+                        asyncio.gather(*close_tasks, return_exceptions=True),
+                        timeout=20.0,
+                    )
             except Exception as e:
                 self.logger.warning(f"Scraper close failed: {e}")
 

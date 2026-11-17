@@ -23,8 +23,13 @@ class TestExistingArticleIds(unittest.TestCase):
                     )
                     db.conn.commit()
 
-                candidates = [f"id{i}" for i in range(0, 1200, 50)] + ["missing-1", "missing-2"]
-                existing = db.get_existing_article_ids("danggeun", candidates, chunk_size=200)
+                candidates = [f"id{i}" for i in range(0, 1200, 50)] + [
+                    "missing-1",
+                    "missing-2",
+                ]
+                existing = db.get_existing_article_ids(
+                    "danggeun", candidates, chunk_size=200
+                )
 
                 self.assertIn("id0", existing)
                 self.assertIn("id1150", existing)

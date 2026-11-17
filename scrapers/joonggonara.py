@@ -73,7 +73,9 @@ class JoonggonaraScraper(SeleniumScraper):
         try:
             parts = urlsplit(normalized)
             qs = parse_qs(parts.query or "")
-            article_ids = qs.get("articleid") or qs.get("articleId") or qs.get("articleID")
+            article_ids = (
+                qs.get("articleid") or qs.get("articleId") or qs.get("articleID")
+            )
             if article_ids and article_ids[0]:
                 match = re.search(r"(\d+)", str(article_ids[0]))
                 if match:
@@ -99,10 +101,14 @@ class JoonggonaraScraper(SeleniumScraper):
 
         try:
             WebDriverWait(self.driver, self.wait_time).until(
-                EC.frame_to_be_available_and_switch_to_it((By.CSS_SELECTOR, "iframe#cafe_main"))
+                EC.frame_to_be_available_and_switch_to_it(
+                    (By.CSS_SELECTOR, "iframe#cafe_main")
+                )
             )
             time.sleep(0.5)
-            body_text = (self.driver.find_element(By.TAG_NAME, "body").text or "").strip()
+            body_text = (
+                self.driver.find_element(By.TAG_NAME, "body").text or ""
+            ).strip()
         except Exception:
             body_text = ""
         finally:
@@ -159,7 +165,9 @@ class JoonggonaraScraper(SeleniumScraper):
             time.sleep(2)
             try:
                 WebDriverWait(self.driver, self.wait_time).until(
-                    EC.presence_of_element_located((By.CSS_SELECTOR, "a[href*='cafe.naver.com/joonggonara']"))
+                    EC.presence_of_element_located(
+                        (By.CSS_SELECTOR, "a[href*='cafe.naver.com/joonggonara']")
+                    )
                 )
             except Exception:
                 self.logger.info(f"No Joonggonara article links found for '{keyword}'")

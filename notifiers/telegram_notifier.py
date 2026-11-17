@@ -20,7 +20,9 @@ def _load_aiohttp():
 
 
 aiohttp = _load_aiohttp()
-_AIOHTTP_CLIENT_ERROR = getattr(aiohttp, "ClientError", Exception) if aiohttp else Exception
+_AIOHTTP_CLIENT_ERROR = (
+    getattr(aiohttp, "ClientError", Exception) if aiohttp else Exception
+)
 
 
 class TelegramNotifier(BaseNotifier):
@@ -68,7 +70,9 @@ class TelegramNotifier(BaseNotifier):
             self._set_delivery_result(False, "telegram notifier disabled")
             return False
         if aiohttp is None:
-            self.logger.error("aiohttp is not installed; Telegram notifier is unavailable")
+            self.logger.error(
+                "aiohttp is not installed; Telegram notifier is unavailable"
+            )
             self._set_delivery_result(False, "aiohttp is not installed")
             return False
 
@@ -103,10 +107,14 @@ class TelegramNotifier(BaseNotifier):
 
                         if response.status == 429:
                             rate_limited = True
-                            retry_after = await self._read_telegram_retry_after(response)
+                            retry_after = await self._read_telegram_retry_after(
+                                response
+                            )
                             last_error = f"HTTP 429 {body[:300]}".strip()
                             if retry_after and attempt < max_retries - 1:
-                                self.logger.warning(f"Telegram rate limited. Retrying after {retry_after}s.")
+                                self.logger.warning(
+                                    f"Telegram rate limited. Retrying after {retry_after}s."
+                                )
                                 await asyncio.sleep(retry_after)
                                 continue
                         elif response.status >= 500 and attempt < max_retries - 1:
@@ -117,7 +125,9 @@ class TelegramNotifier(BaseNotifier):
                             last_error = f"HTTP {response.status} {body[:300]}".strip()
 
                         self.logger.warning(f"Telegram API failed: {last_error}")
-                        self._set_delivery_result(False, last_error, rate_limited=rate_limited)
+                        self._set_delivery_result(
+                            False, last_error, rate_limited=rate_limited
+                        )
                         return False
             except asyncio.TimeoutError:
                 last_error = f"timeout on attempt {attempt + 1}/{max_retries}"
@@ -176,13 +186,19 @@ class TelegramNotifier(BaseNotifier):
                 if success:
                     return True
             except Exception as e:
-                self.logger.warning(f"Failed to send Telegram photo, falling back to text: {e}")
+                self.logger.warning(
+                    f"Failed to send Telegram photo, falling back to text: {e}"
+                )
 
         return await self.send_message(message)
 
-    async def send_price_change(self, item: Item, old_price: str, new_price: str) -> bool:
+    async def send_price_change(
+        self, item: Item, old_price: str, new_price: str
+    ) -> bool:
         """Send price change notification."""
         if not self.enabled:
             self._set_delivery_result(False, "telegram notifier disabled")
             return False
-        return await self.send_message(self.format_price_change_message(item, old_price, new_price))
+        return await self.send_message(
+            self.format_price_change_message(item, old_price, new_price)
+        )

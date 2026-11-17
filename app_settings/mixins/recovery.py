@@ -14,9 +14,11 @@ from ..json_io import write_json_atomic
 
 if TYPE_CHECKING:
     from app_settings.manager import SettingsManager
+
     _HostBase_SettingsRecoveryMixin = SettingsManager
 else:
     _HostBase_SettingsRecoveryMixin = object
+
 
 class SettingsRecoveryMixin(_HostBase_SettingsRecoveryMixin):
     """Recovery behavior."""
@@ -42,7 +44,6 @@ class SettingsRecoveryMixin(_HostBase_SettingsRecoveryMixin):
         if isinstance(failures, list) and field not in failures:
             failures.append(field)
 
-
     def _create_default(self) -> AppSettings:
         """Create default settings"""
         settings = AppSettings(
@@ -54,10 +55,9 @@ class SettingsRecoveryMixin(_HostBase_SettingsRecoveryMixin):
             keywords=[
                 SearchKeyword(keyword="맥북 에어 M2"),
                 SearchKeyword(keyword="아이폰 15 프로"),
-            ]
+            ],
         )
         return settings
-
 
     def _recover_from_broken_settings(self, error: Exception) -> AppSettings:
         """Quarantine a broken settings file and restore from backup when possible."""
@@ -84,12 +84,13 @@ class SettingsRecoveryMixin(_HostBase_SettingsRecoveryMixin):
         recovered = self._restore_settings_from_backup()
         if recovered is not None:
             self.load_recovery_state["recovered_from_backup"] = True
-            self.load_recovery_state["recovered_backup_path"] = self.last_recovered_backup
+            self.load_recovery_state["recovered_backup_path"] = (
+                self.last_recovered_backup
+            )
             return recovered
 
         self.load_recovery_state["used_default"] = True
         return self._create_default()
-
 
     def _restore_settings_from_backup(self) -> AppSettings | None:
         """Restore settings from the newest valid backup archive."""

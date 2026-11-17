@@ -43,10 +43,14 @@ class CleanupLastSeenTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_preview_and_cleanup_use_last_seen(self):
-        preview = self.db.get_cleanup_preview(days=30, exclude_favorites=True, exclude_noted=True)
+        preview = self.db.get_cleanup_preview(
+            days=30, exclude_favorites=True, exclude_noted=True
+        )
         self.assertEqual(preview["delete_count"], 1)
 
-        deleted = self.db.cleanup_old_listings(days=30, exclude_favorites=True, exclude_noted=True)
+        deleted = self.db.cleanup_old_listings(
+            days=30, exclude_favorites=True, exclude_noted=True
+        )
         self.assertEqual(deleted, 1)
         remaining = {row[0] for row in self.db.conn.execute("SELECT id FROM listings")}
         self.assertEqual(remaining, {self.still_listed, self.fresh})
@@ -57,7 +61,9 @@ class CleanupLastSeenTest(unittest.TestCase):
 
     def test_touch_is_idempotent_and_updates(self):
         self.db.touch_listings_seen([self.gone, self.gone])
-        preview = self.db.get_cleanup_preview(days=30, exclude_favorites=True, exclude_noted=True)
+        preview = self.db.get_cleanup_preview(
+            days=30, exclude_favorites=True, exclude_noted=True
+        )
         self.assertEqual(preview["delete_count"], 0)
 
 

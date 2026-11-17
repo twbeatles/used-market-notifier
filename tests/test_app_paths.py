@@ -19,8 +19,10 @@ class AppPathsTest(unittest.TestCase):
     def test_frozen_root_is_executable_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / "UsedMarketNotifier.exe"
-            with mock.patch.object(sys, "frozen", True, create=True), \
-                    mock.patch.object(sys, "executable", str(exe)):
+            with (
+                mock.patch.object(sys, "frozen", True, create=True),
+                mock.patch.object(sys, "executable", str(exe)),
+            ):
                 self.assertEqual(app_paths.app_root(), exe.resolve().parent)
 
     def test_ensure_app_root_cwd_switches_directory(self):
@@ -53,14 +55,22 @@ class SetupLoggingTest(unittest.TestCase):
 
     def test_unwritable_log_path_does_not_raise(self):
         with tempfile.TemporaryDirectory() as tmp:
-            bad_path = os.path.join(tmp, "missing-dir", "notifier.log")  # parent does not exist
+            bad_path = os.path.join(
+                tmp, "missing-dir", "notifier.log"
+            )  # parent does not exist
             app_main.setup_logging(bad_path)  # must not raise
             self.assertFalse(
-                any(isinstance(h, logging.FileHandler) for h in logging.getLogger().handlers)
+                any(
+                    isinstance(h, logging.FileHandler)
+                    for h in logging.getLogger().handlers
+                )
             )
 
     def test_no_console_in_windowed_build(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sys, "stdout", None):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(sys, "stdout", None),
+        ):
             app_main.setup_logging(os.path.join(tmp, "notifier.log"))
             handlers = logging.getLogger().handlers
             self.assertTrue(any(isinstance(h, logging.FileHandler) for h in handlers))

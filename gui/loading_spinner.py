@@ -16,45 +16,45 @@ from qfluentwidgets import (
 
 class LoadingSpinner(QWidget):
     """Animated loading spinner with rotating dots"""
-    
+
     FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
-    
+
     def __init__(self, message: str = "로딩 중...", parent=None):
         super().__init__(parent)
         self._frame_index = 0
         self._message = message
         self._setup_ui()
-        
+
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._next_frame)
-    
+
     def _setup_ui(self):
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.setContentsMargins(20, 40, 20, 40)
-        
+
         # Spinner
         self.spinner_label = CaptionLabel(self.FRAMES[0], self)
         self.spinner_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.spinner_label)
-        
+
         # Message
         self.message_label = CaptionLabel(self._message, self)
         self.message_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.message_label)
-    
+
     def _next_frame(self):
         self._frame_index = (self._frame_index + 1) % len(self.FRAMES)
         self.spinner_label.setText(self.FRAMES[self._frame_index])
-    
+
     def start(self):
         self._timer.start(80)
         self.show()
-    
+
     def stop(self):
         self._timer.stop()
         self.hide()
-    
+
     def set_message(self, message: str):
         self._message = message
         self.message_label.setText(message)
@@ -70,12 +70,14 @@ class EmptyStateWidget(QWidget):
         message: str = "표시할 항목이 없습니다.",
         action_text: str | None = None,
         action_callback=None,
-        parent=None
+        parent=None,
     ):
         super().__init__(parent)
         self._setup_ui(icon, title, message, action_text, action_callback)
 
-    def _setup_ui(self, icon, title: str, message: str, action_text: str | None, action_callback):
+    def _setup_ui(
+        self, icon, title: str, message: str, action_text: str | None, action_callback
+    ):
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.setContentsMargins(40, 60, 40, 60)

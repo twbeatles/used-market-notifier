@@ -28,11 +28,16 @@ def _dpapi(data: bytes, protect: bool) -> bytes:
     from ctypes import wintypes
 
     class DATA_BLOB(ctypes.Structure):
-        _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+        _fields_ = [
+            ("cbData", wintypes.DWORD),
+            ("pbData", ctypes.POINTER(ctypes.c_char)),
+        ]
 
     def _blob(raw: bytes) -> tuple[DATA_BLOB, ctypes.Array]:
         buffer = ctypes.create_string_buffer(raw, len(raw))
-        return DATA_BLOB(len(raw), ctypes.cast(buffer, ctypes.POINTER(ctypes.c_char))), buffer
+        return DATA_BLOB(
+            len(raw), ctypes.cast(buffer, ctypes.POINTER(ctypes.c_char))
+        ), buffer
 
     windll = ctypes.windll
     crypt32 = windll.crypt32
@@ -71,7 +76,9 @@ def protect_secret(value: str | None) -> str:
     if not text or is_protected(text) or not dpapi_available():
         return text
     try:
-        return PREFIX + base64.b64encode(_dpapi(text.encode("utf-8"), protect=True)).decode("ascii")
+        return PREFIX + base64.b64encode(
+            _dpapi(text.encode("utf-8"), protect=True)
+        ).decode("ascii")
     except Exception as exc:
         # Never lose the value because encryption failed; keep previous behavior.
         logger.warning(f"Secret encryption unavailable, storing as plain text: {exc}")
@@ -87,11 +94,17 @@ def unprotect_secret(value: str | None) -> tuple[str, bool]:
     if not dpapi_available():
         return "", False
     try:
-        raw = base64.b64decode(text[len(PREFIX):], validate=True)
+        raw = base64.b64decode(text[len(PREFIX) :], validate=True)
         return _dpapi(raw, protect=False).decode("utf-8"), True
     except Exception as exc:
         logger.warning(f"Secret decryption failed: {exc}")
         return "", False
 
 
-__all__ = ["PREFIX", "dpapi_available", "is_protected", "protect_secret", "unprotect_secret"]
+__all__ = [
+    "PREFIX",
+    "dpapi_available",
+    "is_protected",
+    "protect_secret",
+    "unprotect_secret",
+]

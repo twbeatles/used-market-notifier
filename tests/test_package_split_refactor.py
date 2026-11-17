@@ -14,10 +14,21 @@ class TestModelsPackage(unittest.TestCase):
         import models
 
         expected = [
-            "AppSettings", "FavoriteItem", "Item", "KeywordPreset",
-            "MessageTemplate", "NotificationLog", "NotificationSchedule",
-            "NotificationType", "NotifierConfig", "Platform", "SaleStatus",
-            "SearchKeyword", "SellerFilter", "TagRule", "ThemeMode",
+            "AppSettings",
+            "FavoriteItem",
+            "Item",
+            "KeywordPreset",
+            "MessageTemplate",
+            "NotificationLog",
+            "NotificationSchedule",
+            "NotificationType",
+            "NotifierConfig",
+            "Platform",
+            "SaleStatus",
+            "SearchKeyword",
+            "SellerFilter",
+            "TagRule",
+            "ThemeMode",
         ]
         for name in expected:
             self.assertTrue(hasattr(models, name), f"models.{name} missing")
@@ -26,16 +37,28 @@ class TestModelsPackage(unittest.TestCase):
     def test_behavior_preserved(self):
         from models import Item, SearchKeyword
 
-        item = Item(platform="danggeun", article_id="1", title="아이폰",
-                    price="100,000원", link="http://x", keyword="아이폰",
-                    location="강남")
+        item = Item(
+            platform="danggeun",
+            article_id="1",
+            title="아이폰",
+            price="100,000원",
+            link="http://x",
+            keyword="아이폰",
+            location="강남",
+        )
         kw = SearchKeyword(keyword="아이폰", location="강남")
         self.assertTrue(kw.matches(item))
         self.assertEqual(item.parse_price(), 100000)
 
         strict = SearchKeyword(keyword="아이폰", location="강남")
-        no_loc = Item(platform="danggeun", article_id="2", title="아이폰",
-                      price="100,000원", link="http://y", keyword="아이폰")
+        no_loc = Item(
+            platform="danggeun",
+            article_id="2",
+            title="아이폰",
+            price="100,000원",
+            link="http://y",
+            keyword="아이폰",
+        )
         self.assertFalse(strict.matches_location(no_loc))
 
 
@@ -53,14 +76,15 @@ class TestMessageTemplatesPackage(unittest.TestCase):
         from message_templates import MessageTemplate, MessageTemplateManager
         from models import MessageTemplate as ModelTemplate
 
-        mgr = MessageTemplateManager(custom_templates=[
-            ModelTemplate(name="m", content="hi {title}", platform="all"),
-            {"name": "d", "content": "hello {title}", "platform": "bunjang"},
-            MessageTemplate(name="n", content="yo {title}", platform="all"),
-        ])
+        mgr = MessageTemplateManager(
+            custom_templates=[
+                ModelTemplate(name="m", content="hi {title}", platform="all"),
+                {"name": "d", "content": "hello {title}", "platform": "bunjang"},
+                MessageTemplate(name="n", content="yo {title}", platform="all"),
+            ]
+        )
         self.assertEqual(len(mgr.get_templates()), 3)
-        self.assertEqual(
-            mgr.render_template("m", {"title": "T"}), "hi T")
+        self.assertEqual(mgr.render_template("m", {"title": "T"}), "hi T")
         self.assertEqual(len(mgr.get_templates(platform="danggeun")), 2)
 
     def test_clipboard_and_context_helpers(self):
@@ -68,8 +92,13 @@ class TestMessageTemplatesPackage(unittest.TestCase):
 
         self.assertTrue(callable(MessageTemplateManager.copy_to_clipboard))
         ctx = MessageTemplateManager().create_context_from_listing(
-            {"title": "T", "price": "P", "seller": "S",
-             "location": "L", "platform": "danggeun"},
+            {
+                "title": "T",
+                "price": "P",
+                "seller": "S",
+                "location": "L",
+                "platform": "danggeun",
+            },
             target_price=1000,
         )
         self.assertEqual(ctx["platform"], "당근마켓")
@@ -106,8 +135,13 @@ class TestBackupSplit(unittest.TestCase):
     def test_surface_preserved(self):
         from backup_manager import BackupManager
 
-        for name in ("create_backup", "restore_backup", "list_backups",
-                     "auto_backup_if_needed", "cleanup_old_backups"):
+        for name in (
+            "create_backup",
+            "restore_backup",
+            "list_backups",
+            "auto_backup_if_needed",
+            "cleanup_old_backups",
+        ):
             self.assertTrue(hasattr(BackupManager, name), name)
         self.assertEqual(BackupManager._safe_member_basename("a.zip"), "a.zip")
         self.assertIsNone(BackupManager._safe_member_basename("../x"))
@@ -131,8 +165,15 @@ class TestThemeSplit(unittest.TestCase):
 
         parts = [getattr(dark_sections, name) for name in dark_sections.__all__]
         self.assertEqual("".join(parts), DARK_STYLE)
-        for selector in ("QPushButton", "QTabBar::tab", "QScrollBar",
-                         "QMenu", "QSlider", "QSpinBox", "glassCard"):
+        for selector in (
+            "QPushButton",
+            "QTabBar::tab",
+            "QScrollBar",
+            "QMenu",
+            "QSlider",
+            "QSpinBox",
+            "glassCard",
+        ):
             self.assertIn(selector, DARK_STYLE)
         self.assertTrue(LIGHT_STYLE)
 
@@ -142,17 +183,36 @@ class TestMainWindowSplit(unittest.TestCase):
         from gui.main.window import MainWindow
 
         expected = [
-            "setup_ui", "create_header", "setup_tray", "setup_shortcuts",
-            "open_add_keyword", "focus_listings_search", "show_shortcuts_help",
-            "_run_startup_maintenance", "_on_startup_cleanup_done",
-            "_on_startup_cleanup_failed", "_check_auto_backup",
-            "_show_settings_recovery_notice", "_mark_live_data_dirty",
-            "_flush_live_data_refresh", "_on_tab_changed",
-            "refresh_current_tab", "toggle_monitoring", "start_monitoring",
-            "on_monitor_finished", "stop_monitoring", "update_ui_state",
-            "on_status_update", "on_new_item", "on_price_change",
-            "on_error", "open_settings", "apply_theme",
-            "_detect_system_dark_mode", "show_window", "quit_app",
+            "setup_ui",
+            "create_header",
+            "setup_tray",
+            "setup_shortcuts",
+            "open_add_keyword",
+            "focus_listings_search",
+            "show_shortcuts_help",
+            "_run_startup_maintenance",
+            "_on_startup_cleanup_done",
+            "_on_startup_cleanup_failed",
+            "_check_auto_backup",
+            "_show_settings_recovery_notice",
+            "_mark_live_data_dirty",
+            "_flush_live_data_refresh",
+            "_on_tab_changed",
+            "refresh_current_tab",
+            "toggle_monitoring",
+            "start_monitoring",
+            "on_monitor_finished",
+            "stop_monitoring",
+            "update_ui_state",
+            "on_status_update",
+            "on_new_item",
+            "on_price_change",
+            "on_error",
+            "open_settings",
+            "apply_theme",
+            "_detect_system_dark_mode",
+            "show_window",
+            "quit_app",
             "closeEvent",
         ]
         missing = [name for name in expected if not hasattr(MainWindow, name)]
@@ -163,20 +223,35 @@ class TestEngineStorageSplit(unittest.TestCase):
     def test_engine_surface_preserved(self):
         from monitor_engine import MonitorEngine
 
-        for name in ("initialize_notifiers", "send_notifications",
-                     "_notification_worker", "_deliver_notification_channels",
-                     "_send_system_message", "_notification_policy",
-                     "search_keyword", "run_cycle", "start", "stop"):
+        for name in (
+            "initialize_notifiers",
+            "send_notifications",
+            "_notification_worker",
+            "_deliver_notification_channels",
+            "_send_system_message",
+            "_notification_policy",
+            "search_keyword",
+            "run_cycle",
+            "start",
+            "stop",
+        ):
             self.assertTrue(hasattr(MonitorEngine, name), name)
 
     def test_storage_surface_preserved(self):
         from db import DatabaseManager
 
-        for name in ("record_search_stats", "get_dashboard_snapshot",
-                     "get_daily_stats", "get_price_changes",
-                     "get_recent_listings", "get_status_counts",
-                     "get_status_history", "add_listing",
-                     "get_total_listings", "get_listings_by_keyword"):
+        for name in (
+            "record_search_stats",
+            "get_dashboard_snapshot",
+            "get_daily_stats",
+            "get_price_changes",
+            "get_recent_listings",
+            "get_status_counts",
+            "get_status_history",
+            "add_listing",
+            "get_total_listings",
+            "get_listings_by_keyword",
+        ):
             self.assertTrue(hasattr(DatabaseManager, name), name)
 
 

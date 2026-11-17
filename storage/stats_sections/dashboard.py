@@ -29,24 +29,28 @@ class StatsDashboardMixin:
 
             cursor = self.conn.cursor()
 
-            cursor.execute('SELECT COUNT(*) as count FROM listings')
-            total = cursor.fetchone()['count']
+            cursor.execute("SELECT COUNT(*) as count FROM listings")
+            total = cursor.fetchone()["count"]
 
-            cursor.execute('''
+            cursor.execute("""
                 SELECT platform, COUNT(*) as count
                 FROM listings
                 GROUP BY platform
-            ''')
-            by_platform = {row['platform']: row['count'] for row in cursor.fetchall()}
+            """)
+            by_platform = {row["platform"]: row["count"] for row in cursor.fetchall()}
 
-            cursor.execute('''
+            cursor.execute(
+                """
                 SELECT * FROM listings
                 ORDER BY created_at DESC
                 LIMIT ?
-            ''', (recent_limit,))
+            """,
+                (recent_limit,),
+            )
             recent = [dict(row) for row in cursor.fetchall()]
 
-            cursor.execute('''
+            cursor.execute(
+                """
                 SELECT
                     l.platform, l.article_id, l.title, l.url, l.thumbnail,
                     ph.old_price, ph.new_price, ph.changed_at
@@ -55,10 +59,12 @@ class StatsDashboardMixin:
                 WHERE ph.changed_at >= datetime('now', ?)
                 ORDER BY ph.changed_at DESC
                 LIMIT ?
-            ''', (f'-{price_change_days} days', price_change_limit))
+            """,
+                (f"-{price_change_days} days", price_change_limit),
+            )
             price_changes = [dict(row) for row in cursor.fetchall()]
 
-            cursor.execute('''
+            cursor.execute("""
                 SELECT
                     keyword,
                     COUNT(*) as count,
@@ -69,10 +75,11 @@ class StatsDashboardMixin:
                 WHERE price_numeric > 0
                 GROUP BY keyword
                 ORDER BY count DESC
-            ''')
+            """)
             analysis = [dict(row) for row in cursor.fetchall()]
 
-            cursor.execute('''
+            cursor.execute(
+                """
                 SELECT
                     DATE(checked_at) as date,
                     SUM(items_found) as items_found,
@@ -81,11 +88,13 @@ class StatsDashboardMixin:
                 WHERE checked_at >= datetime('now', ?)
                 GROUP BY DATE(checked_at)
                 ORDER BY date
-            ''', (f'-{daily_days} days',))
+            """,
+                (f"-{daily_days} days",),
+            )
             daily = [dict(row) for row in cursor.fetchall()]
 
             cursor.execute(
-                '''
+                """
                 SELECT
                     l.platform,
                     l.title,
@@ -97,18 +106,18 @@ class StatsDashboardMixin:
                 JOIN listings l ON ssh.listing_id = l.id
                 ORDER BY ssh.changed_at DESC
                 LIMIT 20
-                '''
+                """
             )
             status_history = [dict(row) for row in cursor.fetchall()]
 
             snapshot = {
-                'total': total,
-                'by_platform': by_platform,
-                'recent': recent,
-                'price_changes': price_changes,
-                'analysis': analysis,
-                'daily_stats': daily,
-                'status_history': status_history,
+                "total": total,
+                "by_platform": by_platform,
+                "recent": recent,
+                "price_changes": price_changes,
+                "analysis": analysis,
+                "daily_stats": daily,
+                "status_history": status_history,
             }
             self._stats_cache[cache_key] = snapshot
             self._cache_time = now
@@ -119,7 +128,7 @@ class StatsDashboardMixin:
         with self.lock:
             cursor = self.conn.cursor()
             cursor.execute(
-                '''
+                """
                 SELECT
                     l.platform,
                     l.title,
@@ -131,7 +140,7 @@ class StatsDashboardMixin:
                 JOIN listings l ON ssh.listing_id = l.id
                 ORDER BY ssh.changed_at DESC
                 LIMIT ?
-                ''',
+                """,
                 (limit,),
             )
             return [dict(row) for row in cursor.fetchall()]

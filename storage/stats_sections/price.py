@@ -9,7 +9,8 @@ class StatsPriceMixin:
         """Get recent price changes"""
         with self.lock:
             cursor = self.conn.cursor()
-            cursor.execute('''
+            cursor.execute(
+                """
                 SELECT
                     l.platform, l.article_id, l.title, l.url, l.thumbnail,
                     ph.old_price, ph.new_price, ph.changed_at
@@ -18,7 +19,9 @@ class StatsPriceMixin:
                 WHERE ph.changed_at >= datetime('now', ?)
                 ORDER BY ph.changed_at DESC
                 LIMIT 50
-            ''', (f'-{days} days',))
+            """,
+                (f"-{days} days",),
+            )
             return [dict(row) for row in cursor.fetchall()]
 
 

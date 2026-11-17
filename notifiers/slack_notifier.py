@@ -18,7 +18,9 @@ def _load_aiohttp():
 
 
 aiohttp = _load_aiohttp()
-_AIOHTTP_CLIENT_ERROR = getattr(aiohttp, "ClientError", Exception) if aiohttp else Exception
+_AIOHTTP_CLIENT_ERROR = (
+    getattr(aiohttp, "ClientError", Exception) if aiohttp else Exception
+)
 
 
 class SlackNotifier(BaseNotifier):
@@ -67,7 +69,9 @@ class SlackNotifier(BaseNotifier):
                                 retry_after = None
                             last_error = f"HTTP 429 {body[:300]}".strip()
                             if retry_after is not None and attempt < max_retries - 1:
-                                self.logger.warning(f"Slack rate limited. Retrying after {retry_after:.1f}s.")
+                                self.logger.warning(
+                                    f"Slack rate limited. Retrying after {retry_after:.1f}s."
+                                )
                                 await asyncio.sleep(retry_after)
                                 continue
                         elif response.status >= 500 and attempt < max_retries - 1:
@@ -78,7 +82,9 @@ class SlackNotifier(BaseNotifier):
                             last_error = f"HTTP {response.status} {body[:300]}".strip()
 
                         self.logger.warning(f"Slack webhook failed: {last_error}")
-                        self._set_delivery_result(False, last_error, rate_limited=rate_limited)
+                        self._set_delivery_result(
+                            False, last_error, rate_limited=rate_limited
+                        )
                         return False
             except asyncio.TimeoutError:
                 last_error = f"timeout on attempt {attempt + 1}/{max_retries}"
@@ -126,7 +132,9 @@ class SlackNotifier(BaseNotifier):
 
         extra_fields = []
         if item.location:
-            extra_fields.append({"type": "mrkdwn", "text": f"*Location*\n{item.location}"})
+            extra_fields.append(
+                {"type": "mrkdwn", "text": f"*Location*\n{item.location}"}
+            )
         if item.seller:
             extra_fields.append({"type": "mrkdwn", "text": f"*Seller*\n{item.seller}"})
         if extra_fields:
@@ -142,7 +150,9 @@ class SlackNotifier(BaseNotifier):
         blocks.append({"type": "divider"})
         return await self._send_webhook({"blocks": blocks})
 
-    async def send_price_change(self, item: Item, old_price: str, new_price: str) -> bool:
+    async def send_price_change(
+        self, item: Item, old_price: str, new_price: str
+    ) -> bool:
         try:
             old_num = int("".join(ch for ch in old_price if ch.isdigit()) or "0")
             new_num = int("".join(ch for ch in new_price if ch.isdigit()) or "0")

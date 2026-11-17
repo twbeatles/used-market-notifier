@@ -18,7 +18,9 @@ def _load_aiohttp():
 
 
 aiohttp = _load_aiohttp()
-_AIOHTTP_CLIENT_ERROR = getattr(aiohttp, "ClientError", Exception) if aiohttp else Exception
+_AIOHTTP_CLIENT_ERROR = (
+    getattr(aiohttp, "ClientError", Exception) if aiohttp else Exception
+)
 
 
 class DiscordNotifier(BaseNotifier):
@@ -34,7 +36,9 @@ class DiscordNotifier(BaseNotifier):
             self._set_delivery_result(False, "discord notifier disabled")
             return False
         if aiohttp is None:
-            self.logger.error("aiohttp is not installed; Discord notifier is unavailable")
+            self.logger.error(
+                "aiohttp is not installed; Discord notifier is unavailable"
+            )
             self._set_delivery_result(False, "aiohttp is not installed")
             return False
 
@@ -75,7 +79,9 @@ class DiscordNotifier(BaseNotifier):
                                     retry_after = None
                             last_error = f"HTTP 429 {body[:300]}".strip()
                             if retry_after is not None and attempt < max_retries - 1:
-                                self.logger.warning(f"Discord rate limited. Retrying after {retry_after:.1f}s.")
+                                self.logger.warning(
+                                    f"Discord rate limited. Retrying after {retry_after:.1f}s."
+                                )
                                 await asyncio.sleep(retry_after)
                                 continue
                         elif response.status >= 500 and attempt < max_retries - 1:
@@ -86,7 +92,9 @@ class DiscordNotifier(BaseNotifier):
                             last_error = f"HTTP {response.status} {body[:300]}".strip()
 
                         self.logger.warning(f"Discord webhook failed: {last_error}")
-                        self._set_delivery_result(False, last_error, rate_limited=rate_limited)
+                        self._set_delivery_result(
+                            False, last_error, rate_limited=rate_limited
+                        )
                         return False
             except asyncio.TimeoutError:
                 last_error = f"timeout on attempt {attempt + 1}/{max_retries}"
@@ -131,15 +139,21 @@ class DiscordNotifier(BaseNotifier):
         }
 
         if item.location:
-            embed["fields"].append({"name": "Location", "value": item.location, "inline": True})
+            embed["fields"].append(
+                {"name": "Location", "value": item.location, "inline": True}
+            )
         if item.seller:
-            embed["fields"].append({"name": "Seller", "value": item.seller, "inline": True})
+            embed["fields"].append(
+                {"name": "Seller", "value": item.seller, "inline": True}
+            )
         if with_image and item.thumbnail:
             embed["thumbnail"] = {"url": item.thumbnail}
 
         return await self._send_webhook({"embeds": [embed]})
 
-    async def send_price_change(self, item: Item, old_price: str, new_price: str) -> bool:
+    async def send_price_change(
+        self, item: Item, old_price: str, new_price: str
+    ) -> bool:
         try:
             old_num = int("".join(ch for ch in old_price if ch.isdigit()) or "0")
             new_num = int("".join(ch for ch in new_price if ch.isdigit()) or "0")

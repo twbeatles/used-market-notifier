@@ -18,9 +18,10 @@ class ExportDialog(
 ):
     """ExportDialog dialog."""
 
-    def __init__(self, db, current_filters: Mapping[str, object] | None = None, parent=None):
+    def __init__(
+        self, db, current_filters: Mapping[str, object] | None = None, parent=None
+    ):
         super().__init__(parent)
         self.db = db
         self.current_filters = current_filters or {}
         self.setup_ui()
-    

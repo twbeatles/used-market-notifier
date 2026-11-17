@@ -12,17 +12,21 @@ from .tagging import MessageTemplate, TagRule
 @dataclass
 class KeywordPreset:
     """Preset for quickly applying keyword configurations"""
+
     name: str
     min_price: int | None = None
     max_price: int | None = None
     location: str | None = None
     exclude_keywords: list[str] = field(default_factory=list)
-    platforms: list[str] = field(default_factory=lambda: ["danggeun", "bunjang", "joonggonara"])
+    platforms: list[str] = field(
+        default_factory=lambda: ["danggeun", "bunjang", "joonggonara"]
+    )
 
 
 @dataclass
 class AppSettings:
     """Application settings"""
+
     check_interval_seconds: int = 300
     headless_mode: bool = True
     db_path: str = "listings.db"
@@ -33,7 +37,9 @@ class AppSettings:
     theme_mode: ThemeMode = ThemeMode.DARK
     confirm_link_open: bool = True
     notifications_enabled: bool = False  # Notifications OFF by default
-    notification_schedule: NotificationSchedule = field(default_factory=NotificationSchedule)
+    notification_schedule: NotificationSchedule = field(
+        default_factory=NotificationSchedule
+    )
     notifiers: list[NotifierConfig] = field(default_factory=list)
     keywords: list[SearchKeyword] = field(default_factory=list)
     keyword_presets: list[KeywordPreset] = field(default_factory=list)

@@ -109,7 +109,11 @@ class TestDanggeunRegion(unittest.TestCase):
 
     def test_unknown_query_returns_none(self):
         self.assertIsNone(choose_danggeun_region("없는동네", []))
-        self.assertIsNone(resolve_danggeun_region("없는동네", fetcher=lambda _query: {"locations": []}))
+        self.assertIsNone(
+            resolve_danggeun_region(
+                "없는동네", fetcher=lambda _query: {"locations": []}
+            )
+        )
 
 
 if __name__ == "__main__":

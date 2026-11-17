@@ -4,7 +4,9 @@ from .common import *
 from .normalization import normalize_location_value
 
 
-def extract_label_value(text: str, labels: Iterable[str], *, max_chars: int = 80) -> str | None:
+def extract_label_value(
+    text: str, labels: Iterable[str], *, max_chars: int = 80
+) -> str | None:
     text_value = str(text or "")
     for label in labels:
         pattern = rf"{re.escape(label)}\s*[:：]?\s*([^\n]{{1,{max_chars}}})"
@@ -15,8 +17,20 @@ def extract_label_value(text: str, labels: Iterable[str], *, max_chars: int = 80
                 return candidate
     return None
 
+
 def extract_location_from_text(text: str) -> str | None:
-    labeled = extract_label_value(text, ("거래 희망지역", "거래희망지역", "거래 지역", "거래지역", "지역 정보", "지역정보", "지역"))
+    labeled = extract_label_value(
+        text,
+        (
+            "거래 희망지역",
+            "거래희망지역",
+            "거래 지역",
+            "거래지역",
+            "지역 정보",
+            "지역정보",
+            "지역",
+        ),
+    )
     if labeled:
         normalized = normalize_location_value(labeled)
         if normalized:
@@ -25,6 +39,7 @@ def extract_location_from_text(text: str) -> str | None:
     if not match:
         return None
     return normalize_location_value(match.group(0))
+
 
 def extract_profile_name_from_aria_label(value: str | None) -> str | None:
     text = normalize_whitespace(value)
@@ -36,7 +51,10 @@ def extract_profile_name_from_aria_label(value: str | None) -> str | None:
     candidate = normalize_whitespace(match.group(1))
     return candidate or None
 
-def pick_seller_candidate(candidates: Iterable[dict[str, Any]], *, platform: str) -> str | None:
+
+def pick_seller_candidate(
+    candidates: Iterable[dict[str, Any]], *, platform: str
+) -> str | None:
     normalized_platform = str(platform or "").strip().lower()
     for candidate in candidates:
         text = normalize_whitespace(candidate.get("text"))
@@ -66,6 +84,7 @@ def pick_seller_candidate(candidates: Iterable[dict[str, Any]], *, platform: str
         return text
     return None
 
+
 def merge_item_metadata(
     item: Item,
     *,
@@ -90,7 +109,9 @@ def merge_item_metadata(
     resolved_title = normalize_whitespace(str(title or "")) or item.title
     resolved_seller = normalize_whitespace(str(seller or "")) or item.seller
     resolved_location = normalize_location_value(location) or item.location
-    resolved_sale_status = normalize_whitespace(str(sale_status or "")) or item.sale_status
+    resolved_sale_status = (
+        normalize_whitespace(str(sale_status or "")) or item.sale_status
+    )
 
     return Item(
         platform=item.platform,
@@ -106,6 +127,7 @@ def merge_item_metadata(
         price_numeric=resolved_price_numeric,
     )
 
+
 def _lookup_path(payload: Any, path: tuple[Any, ...]) -> Any:
     current = payload
     for key in path:
@@ -119,6 +141,7 @@ def _lookup_path(payload: Any, path: tuple[Any, ...]) -> Any:
             continue
         return None
     return current
+
 
 def _first_non_empty(*values: Any) -> Any:
     for value in values:
@@ -137,17 +160,35 @@ def _first_non_empty(*values: Any) -> Any:
         return value
     return None
 
+
 def normalize_sale_status(value: Any) -> str | None:
     raw = normalize_whitespace(str(value or ""))
     if not raw:
         return None
 
     normalized = re.sub(r"[^a-z0-9가-힣]+", "", raw.lower())
-    if normalized in {"onsale", "sale", "selling", "forsale", "판매중", "판매", "available", "진행중"}:
+    if normalized in {
+        "onsale",
+        "sale",
+        "selling",
+        "forsale",
+        "판매중",
+        "판매",
+        "available",
+        "진행중",
+    }:
         return "for_sale"
     if normalized in {"reservation", "reserved", "reserve", "예약", "예약중", "hold"}:
         return "reserved"
-    if normalized in {"sold", "soldout", "soldoutcompleted", "판매완료", "거래완료", "완료", "품절"}:
+    if normalized in {
+        "sold",
+        "soldout",
+        "soldoutcompleted",
+        "판매완료",
+        "거래완료",
+        "완료",
+        "품절",
+    }:
         return "sold"
     if normalized in {"unknown", "미확인", "알수없음"}:
         return "unknown"

@@ -12,9 +12,11 @@ T = TypeVar("T")
 
 if TYPE_CHECKING:
     from scrapers.playwright.base import PlaywrightScraper
+
     _HostBase_PlaywrightDebugMixin = PlaywrightScraper
 else:
     _HostBase_PlaywrightDebugMixin = object
+
 
 class PlaywrightDebugMixin(_HostBase_PlaywrightDebugMixin):
     """Debug behavior."""
@@ -28,28 +30,35 @@ class PlaywrightDebugMixin(_HostBase_PlaywrightDebugMixin):
             save_screenshots=True,
             save_html=True,
             save_network_logs=True,
-            save_console_logs=True
+            save_console_logs=True,
         )
-    
 
     async def take_screenshot(self, filename: str | None = None) -> bytes | None:
         """Take a screenshot for debugging"""
         if not self._page:
             return None
-        
+
         if filename:
             await self._page.screenshot(path=filename, full_page=True)
             self.logger.info(f"📸 Screenshot saved: {filename}")
-        
+
         return await self._page.screenshot(full_page=True)
 
-
-    async def dump_debug_artifacts(self, keyword: str, summary: dict, *, prefix: str = "anomaly") -> dict[str, str]:
+    async def dump_debug_artifacts(
+        self, keyword: str, summary: dict, *, prefix: str = "anomaly"
+    ) -> dict[str, str]:
         """Persist lightweight HTML/screenshot/summary artifacts for anomalous searches."""
         page = await self.get_page()
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        safe_keyword = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in str(keyword or ""))[:40] or "keyword"
-        base_name = f"{self.__class__.__name__.lower()}_{safe_keyword}_{prefix}_{timestamp}"
+        safe_keyword = (
+            "".join(
+                ch if ch.isalnum() or ch in "-_" else "_" for ch in str(keyword or "")
+            )[:40]
+            or "keyword"
+        )
+        base_name = (
+            f"{self.__class__.__name__.lower()}_{safe_keyword}_{prefix}_{timestamp}"
+        )
         self.DEBUG_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
         html_path = self.DEBUG_OUTPUT_DIR / f"{base_name}.html"
@@ -58,7 +67,9 @@ class PlaywrightDebugMixin(_HostBase_PlaywrightDebugMixin):
 
         html = await page.content()
         html_path.write_text(html, encoding="utf-8")
-        json_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+        json_path.write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         await page.screenshot(path=str(png_path), full_page=True)
 
         self.logger.warning(

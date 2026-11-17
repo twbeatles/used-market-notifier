@@ -57,7 +57,10 @@ class TestPriceMigration(unittest.TestCase):
             try:
                 with db.lock:
                     cur = db.conn.cursor()
-                    cur.execute("SELECT price_numeric FROM listings WHERE article_id = ?", ("x1",))
+                    cur.execute(
+                        "SELECT price_numeric FROM listings WHERE article_id = ?",
+                        ("x1",),
+                    )
                     price_numeric = cur.fetchone()[0]
                     self.assertEqual(price_numeric, 100000)
 
@@ -73,4 +76,3 @@ class TestPriceMigration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
