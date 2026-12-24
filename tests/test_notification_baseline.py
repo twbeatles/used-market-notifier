@@ -1,9 +1,9 @@
 """Regression: per-(search signature, platform) notification baseline and burst limit (ISSUE-002)."""
 
-import concurrent.futures
 import os
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 
 from db import DatabaseManager
 from models import AppSettings, Item, SearchKeyword
@@ -73,7 +73,7 @@ class NotificationBaselineTest(unittest.IsolatedAsyncioTestCase):
             db=self.db,
             suppress_initial_notifications=suppress_initial,
         )
-        engine._executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
+        engine._executor = ThreadPoolExecutor(max_workers=2)
         engine.primary_scrapers["bunjang"] = self.scraper
         engine.primary_scraper_kind["bunjang"] = "selenium"
 
@@ -169,6 +169,16 @@ class NotificationBaselineTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.system), 1)
         self.assertIn("5", self.system[0])
         self._shutdown(engine)
+
+    async def test_sold_new_item_is_stored_without_notification(self):
+        engine = self._engine([SearchKeyword(keyword="아이폰", platforms=["bunjang"])])
+        await engine.run_cycle()
+        self.catalog["아이폰"].append({**_entry("아이폰", 90), "sale_status": "sold"})
+        self.catalog["아이폰"].append(_entry("아이폰", 91))
+        await engine.run_cycle()
+        self._shutdown(engine)
+        self.assertEqual(self.sent, [("아이폰-91", False)])
+        self.assertTrue(self.db.is_duplicate("bunjang", "아이폰-90"))
 
     async def test_new_item_callback_marks_suppressed_items(self):
         keywords = [SearchKeyword(keyword="아이폰", platforms=["bunjang"])]

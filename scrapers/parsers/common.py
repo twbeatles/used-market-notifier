@@ -108,12 +108,15 @@ class HtmlAnchorSnapshot:
     attrs: dict[str, str]
     text: str
     image: str | None = None
+    badge: str = ""  # 네이버 검색의 거래 상태 배지("판매", "완료")
+    highlighted: bool = False  # 검색어 강조(<mark>) 포함 여부
 
 
 @dataclass
 class HtmlDocumentSnapshot:
     anchors: list[HtmlAnchorSnapshot]
     ld_json_scripts: list[str]
+    state_script: str = ""  # 당근 검색 결과 데이터가 든 스크립트
 
 
 @dataclass
@@ -134,15 +137,30 @@ class _SnapshotHTMLParser(HTMLParser):
         self.ld_json_scripts: list[str] = []
         self._anchor_stack: list[dict[str, Any]] = []
         self._script_chunks: list[str] | None = None
+        self._state_chunks: list[str] | None = None
+        self.state_script = ""
+        self._in_badge = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attr_map = {str(k): str(v or "") for k, v in attrs}
         if tag == "a":
-            self._anchor_stack.append({"attrs": attr_map, "chunks": [], "images": []})
+            self._anchor_stack.append(
+                {
+                    "attrs": attr_map,
+                    "chunks": [],
+                    "images": [],
+                    "badge": "",
+                    "highlighted": False,
+                }
+            )
+            self._in_badge = False
             return
 
         if tag == "script" and attr_map.get("type") == "application/ld+json":
             self._script_chunks = []
+            return
+        if tag == "script" and not attr_map.get("src"):
+            self._state_chunks = []
             return
 
         if tag == "img" and self._anchor_stack:
@@ -151,10 +169,31 @@ class _SnapshotHTMLParser(HTMLParser):
                 self._anchor_stack[-1]["images"].append(src)
             return
 
+        if self._anchor_stack and tag == "mark":
+            self._anchor_stack[-1]["highlighted"] = True
+            return
+
+        if self._anchor_stack and tag == "span":
+            class_name = attr_map.get("class", "")
+            if "ico_badge" in class_name:
+                self._in_badge = True
+            elif "seed-text" in class_name:
+                # 당근 카드는 제목과 가격이 줄바꿈 없이 이어진 span이다.
+                self._anchor_stack[-1]["chunks"].append("\n")
+            return
+
         if tag in self.BLOCK_BREAK_TAGS and self._anchor_stack:
             self._anchor_stack[-1]["chunks"].append("\n")
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "span":
+            self._in_badge = False
+        if tag == "script" and self._state_chunks is not None:
+            script_text = "".join(self._state_chunks)
+            if "window.__remixContext" in script_text and not self.state_script:
+                self.state_script = script_text
+            self._state_chunks = None
+            return
         if tag == "script" and self._script_chunks is not None:
             script_text = "".join(self._script_chunks).strip()
             if script_text:
@@ -171,6 +210,8 @@ class _SnapshotHTMLParser(HTMLParser):
                     attrs=raw_anchor["attrs"],
                     text=text,
                     image=image,
+                    badge=normalize_whitespace(raw_anchor["badge"]),
+                    highlighted=bool(raw_anchor["highlighted"]),
                 )
             )
 
@@ -178,8 +219,14 @@ class _SnapshotHTMLParser(HTMLParser):
             self._anchor_stack[-1]["chunks"].append("\n")
 
     def handle_data(self, data: str) -> None:
+        if self._state_chunks is not None:
+            self._state_chunks.append(data)
+            return
         if self._anchor_stack:
-            self._anchor_stack[-1]["chunks"].append(data)
+            if self._in_badge:
+                self._anchor_stack[-1]["badge"] += data
+            else:
+                self._anchor_stack[-1]["chunks"].append(data)
         if self._script_chunks is not None:
             self._script_chunks.append(data)
 

@@ -116,7 +116,10 @@ class TestBunjangFixtureParser(unittest.TestCase):
         self.assertEqual(by_id["433667944"].price, "345,000원")
         self.assertEqual(by_id["433826511"].title, "아이폰 13 프로맥스 128기가")
         self.assertEqual(by_id["433826511"].price, "455,000원")
-        self.assertIn("imp_id=track", by_id["433667944"].link)
+        # 검색마다 바뀌는 추적 파라미터는 저장하지 않는다.
+        self.assertEqual(
+            by_id["433667944"].link, "https://m.bunjang.co.kr/products/433667944"
+        )
         self.assertGreaterEqual(cast(int, metrics["dom_product_link_count"]), 3)
 
     def test_detail_api_payload_maps_status_and_metadata(self):

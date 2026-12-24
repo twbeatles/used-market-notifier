@@ -10,6 +10,42 @@ from .urls import (
     validate_platform_url,
 )
 
+_BADGE_STATUS = {"완료": "sold", "예약": "reserved", "판매": "for_sale"}
+_SELLER_LINK_SUFFIX_RE = re.compile(r"\s*상품\s*더보기\s*[〉>]?.*$")
+# 중고나라 앱에서 등록된 글의 본문은 "상품 정보 제목 10,000원 시세조회 ..." 순서로 시작한다.
+_SNIPPET_PRICE_RE = re.compile(
+    r"상품 정보 .{0,150}?(?<![\d,])(\d{1,3}(?:,\d{3})+|\d+)\s*원 (?:시세조회|결제 혜택|상품 상태)"
+)
+_SNIPPET_LOCATION_RE = re.compile(r"거래 희망지역 (.{1,60}?) 판매자 정보")
+_SNIPPET_SELLER_RE = re.compile(r"판매자 정보 (.{1,40}?) 상품 더보기")
+
+
+def clean_joonggonara_seller(value: str | None) -> str | None:
+    """판매자 이름 뒤에 붙는 "상품 더보기 〉" 링크 문구를 제거합니다."""
+    return _SELLER_LINK_SUFFIX_RE.sub("", normalize_whitespace(value)).strip() or None
+
+
+def parse_joonggonara_snippet(text: str) -> dict[str, str | None]:
+    """검색 결과 본문 요약에서 가격, 거래 희망지역, 판매자를 읽습니다."""
+    body = normalize_whitespace(text)
+    price = _SNIPPET_PRICE_RE.search(body)
+    location = _SNIPPET_LOCATION_RE.search(body)
+    seller = _SNIPPET_SELLER_RE.search(body)
+    location_text = location.group(1).strip(" -") if location else ""
+    return {
+        "price": format_price_kr(int(price.group(1).replace(",", "")))
+        if price
+        else None,
+        "location": normalize_location_value(location_text),
+        "seller": clean_joonggonara_seller(seller.group(1)) if seller else None,
+    }
+
+
+def _title_matches_keyword(title: str, keyword: str) -> bool:
+    compact = title.lower().replace(" ", "")
+    tokens = str(keyword or "").lower().split()
+    return not tokens or any(token in compact for token in tokens)
+
 
 def is_valid_joonggonara_title(title: str) -> bool:
     cleaned = normalize_whitespace(title)
@@ -69,6 +105,20 @@ def parse_joonggonara_search_items(
     snapshot = parse_html_snapshot(html)
     items: list[Item] = []
     seen_ids: set[str] = set()
+    snippets: dict[str, dict[str, str | None]] = {}
+    thumbnails: dict[str, str] = {}
+    has_highlight = False
+
+    for anchor in snapshot.anchors:
+        article_id = extract_numeric_article_id(anchor.attrs.get("href", ""))
+        if not article_id:
+            continue
+        has_highlight = has_highlight or anchor.highlighted
+        if anchor.image and anchor.image.startswith("https://"):
+            thumbnails.setdefault(article_id, anchor.image)
+        parsed = parse_joonggonara_snippet(anchor.text)
+        if any(parsed.values()):
+            snippets.setdefault(article_id, parsed)
 
     for anchor in snapshot.anchors:
         candidate = classify_joonggonara_candidate(
@@ -80,15 +130,27 @@ def parse_joonggonara_search_items(
         if article_id in seen_ids:
             continue
         seen_ids.add(article_id)
+        # 최신순 검색에는 본문에만 검색어가 있는 글(다른 상품)이 섞인다.
+        # 네이버가 동의어를 강조한 제목은 남기고, 강조 표시가 없는 페이지는 거르지 않는다.
+        if (
+            has_highlight
+            and not anchor.highlighted
+            and not _title_matches_keyword(candidate["title"], keyword)
+        ):
+            continue
+        snippet = snippets.get(article_id, {})
         items.append(
             Item(
                 platform="joonggonara",
                 article_id=article_id,
                 title=candidate["title"],
-                price="가격문의",
+                price=snippet.get("price") or "가격문의",
                 link=candidate["link"],
                 keyword=keyword,
-                thumbnail=None,
+                thumbnail=thumbnails.get(article_id),
+                seller=snippet.get("seller"),
+                location=snippet.get("location"),
+                sale_status=_BADGE_STATUS.get(anchor.badge),
             )
         )
         if len(items) >= max_results:
@@ -217,7 +279,7 @@ def parse_joonggonara_detail_text(text: str) -> dict[str, str | None]:
                 seller = candidate
                 break
     if seller:
-        seller = normalize_whitespace(seller)
+        seller = clean_joonggonara_seller(seller)
 
     return {
         "title": title,

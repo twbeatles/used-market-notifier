@@ -402,8 +402,12 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                     platform_new += 1
                     self.logger.info(f"New item: {item.title}")
 
+                    # 이미 거래가 끝난 글은 저장만 하고 알리지 않는다.
                     wants_notify = (
-                        baseline_ready and not self.is_first_run and notify_enabled
+                        baseline_ready
+                        and not self.is_first_run
+                        and notify_enabled
+                        and item.sale_status != "sold"
                     )
                     if wants_notify and notified >= self.NOTIFICATION_BURST_LIMIT:
                         overflow_new += 1

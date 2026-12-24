@@ -19,6 +19,20 @@ def build_danggeun_search_url(keyword: str, region_slug: str | None = None) -> s
     return url
 
 
+def build_joonggonara_search_url(keyword: str) -> str:
+    """중고나라 카페 글을 찾는 네이버 카페 검색 URL (최신순).
+
+    `st=date`가 없으면 관련도순이라 새 글이 첫 페이지에 거의 나오지 않는다.
+    `cafe_where=articlec`(거래글)는 앱 등록 전환 이후 새 글이 없으므로 쓰지 않는다.
+    """
+    encoded = quote(str(keyword or "").strip())
+    return (
+        "https://search.naver.com/search.naver"
+        f"?where=article&ssc=tab.cafe.all&st=date"
+        f"&query={encoded}%20site%3Acafe.naver.com%2Fjoonggonara"
+    )
+
+
 def normalize_url_for_match(url: str) -> str:
     raw = str(url or "").strip()
     if not raw:

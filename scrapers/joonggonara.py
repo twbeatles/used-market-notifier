@@ -6,10 +6,11 @@ from __future__ import annotations
 import hashlib
 import re
 import time
-from urllib.parse import parse_qs, quote, urlsplit, urlunsplit
+from urllib.parse import parse_qs, urlsplit, urlunsplit
 
 from .base import Item
 from .marketplace_parsers import (
+    build_joonggonara_search_url,
     extract_numeric_article_id,
     is_valid_joonggonara_title,
     parse_joonggonara_detail_text,
@@ -152,11 +153,7 @@ class JoonggonaraScraper(SeleniumScraper):
 
     def search(self, keyword: str, location: str | None = None) -> list[Item]:
         """Search Joonggonara via Naver Search cafe tab."""
-        encoded = quote(keyword)
-        url = (
-            "https://search.naver.com/search.naver"
-            f"?where=article&ssc=tab.cafe.all&query={encoded}%20site%3Acafe.naver.com%2Fjoonggonara"
-        )
+        url = build_joonggonara_search_url(keyword)
 
         self.logger.info(f"Visiting {url}")
         self.driver.get(url)

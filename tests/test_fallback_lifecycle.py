@@ -1,10 +1,10 @@
 # pyright: reportAttributeAccessIssue=false, reportOptionalMemberAccess=false
 """Regression: lazy fallback scrapers and no primary re-creation during enrichment (ISSUE-005)."""
 
-import concurrent.futures
 import os
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 
 from db import DatabaseManager
 from models import AppSettings, Item
@@ -61,7 +61,7 @@ class FallbackLifecycleTest(unittest.IsolatedAsyncioTestCase):
 
     def _engine(self, mode: str, unavailable: tuple[str, ...] = ()) -> MonitorEngine:
         engine = MonitorEngine(_Settings(mode), db=self.db)
-        engine._executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
+        engine._executor = ThreadPoolExecutor(max_workers=2)
 
         def _create(platform, headless, kind):
             if kind in unavailable:

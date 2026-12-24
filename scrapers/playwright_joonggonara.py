@@ -3,11 +3,10 @@
 
 from __future__ import annotations
 
-from urllib.parse import quote
-
 from models import Item
 
 from .marketplace_parsers import (
+    build_joonggonara_search_url,
     parse_joonggonara_detail_text,
     parse_joonggonara_search_items,
 )
@@ -96,11 +95,7 @@ class PlaywrightJoonggonaraScraper(PlaywrightScraper):
 
     async def search(self, keyword: str, location: str | None = None) -> list[Item]:
         page = await self.get_page()
-        encoded = quote(keyword)
-        url = (
-            "https://search.naver.com/search.naver"
-            f"?where=article&ssc=tab.cafe.all&query={encoded}%20site%3Acafe.naver.com%2Fjoonggonara"
-        )
+        url = build_joonggonara_search_url(keyword)
 
         ok = await self.navigate_with_retry(
             url, wait_until="domcontentloaded", max_retries=2

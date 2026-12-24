@@ -56,7 +56,7 @@ class MonitorEngine(
         self.is_first_run = bool(suppress_initial_notifications)
 
         # Thread pool for synchronous scraping (created lazily on start()).
-        self._executor: Optional[concurrent.futures.ThreadPoolExecutor] = None
+        self._executor: Optional[ThreadPoolExecutor] = None
 
         # Stop/close state for idempotent teardown
         self._resources_closed = False

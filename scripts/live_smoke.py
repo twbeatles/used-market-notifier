@@ -20,8 +20,10 @@ if str(ROOT) not in sys.path:
 
 from playwright.async_api import async_playwright
 
+from price_utils import is_unknown_price_text
 from scrapers.marketplace_parsers import (
     build_danggeun_search_url,
+    build_joonggonara_search_url,
     evaluate_scrape_quality,
     parse_bunjang_search_items,
     parse_html_snapshot,
@@ -35,10 +37,7 @@ def _urls(keyword: str) -> dict[str, str]:
     return {
         "danggeun": build_danggeun_search_url(keyword),
         "bunjang": f"https://m.bunjang.co.kr/search/products?q={encoded}&order=date",
-        "joonggonara": (
-            "https://search.naver.com/search.naver"
-            f"?where=article&ssc=tab.cafe.all&query={encoded}%20site%3Acafe.naver.com%2Fjoonggonara"
-        ),
+        "joonggonara": build_joonggonara_search_url(keyword),
     }
 
 
@@ -72,8 +71,10 @@ async def _inspect_platform(
     if platform == "danggeun":
         scraper = object.__new__(PlaywrightDanggeunScraper)
         items, metrics = scraper._parse_snapshot_items(snapshot, keyword)
-        candidate_count = metrics.get("json_ld_item_count", 0) or metrics.get(
-            "dom_card_count", 0
+        candidate_count = (
+            metrics.get("embedded_item_count", 0)
+            or metrics.get("json_ld_item_count", 0)
+            or metrics.get("dom_card_count", 0)
         )
     elif platform == "bunjang":
         items, metrics = parse_bunjang_search_items(snapshot, keyword)
@@ -103,6 +104,13 @@ async def _inspect_platform(
         "candidate_count": candidate_count,
         "item_count": len(items),
         "quality": quality,
+        # 0에 가까워지면 사이트 구조가 바뀌어 해당 값을 못 읽고 있다는 뜻이다.
+        "field_counts": {
+            "price": sum(not is_unknown_price_text(item.price) for item in items),
+            "location": sum(bool(item.location) for item in items),
+            "seller": sum(bool(item.seller) for item in items),
+            "sale_status": sum(bool(item.sale_status) for item in items),
+        },
         "sample": [
             {
                 "id": item.article_id,

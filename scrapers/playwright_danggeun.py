@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import re
@@ -11,9 +12,14 @@ from collections import Counter
 from models import Item
 
 from .marketplace_parsers import (
+    DanggeunEmbeddedSearch,
+    DanggeunRegion,
+    build_danggeun_items,
     build_danggeun_search_url,
+    danggeun_availability_status,
     extract_location_from_text,
     normalize_location_value,
+    parse_danggeun_embedded_search,
     parse_html_snapshot,
     pick_seller_candidate,
     resolve_danggeun_region,
@@ -22,9 +28,9 @@ from .playwright_base import PlaywrightScraper
 
 
 class PlaywrightDanggeunScraper(PlaywrightScraper):
-    """Danggeun scraper with JSON-LD first parsing, HTML snapshot fallback, and anomaly diagnostics."""
+    """Danggeun scraper with embedded-data first parsing, JSON-LD/HTML snapshot fallback, and anomaly diagnostics."""
 
-    MAX_RESULTS = 120
+    MAX_RESULTS = 400  # 검색 한 번에 약 280건이 온다
     CARD_SELECTOR = "a[href^='/kr/buy-sell/']"
     CARD_BADGE_LINES = {"바로구매", "광고"}
     DETAIL_SELLER_SELECTORS = (
@@ -308,13 +314,14 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
                     if price == "가격문의" and card_data.get("price"):
                         price = str(card_data["price"])
 
-                    location_text = self._extract_location(
-                        str(product.get("description", ""))
+                    # 카드의 동네가 정확하다. 설명문에는 다른 지역 이름이 섞인다.
+                    location_text = normalize_location_value(
+                        card_data.get("location")
+                    ) or self._extract_location(str(product.get("description", "")))
+                    offers = product.get("offers")
+                    availability = (
+                        offers.get("availability") if isinstance(offers, dict) else None
                     )
-                    if not location_text:
-                        location_text = normalize_location_value(
-                            card_data.get("location")
-                        )
 
                     thumbnail = product.get("image") or card_data.get("thumbnail")
                     seen_ids.add(article_id)
@@ -328,6 +335,7 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
                             keyword=keyword,
                             thumbnail=thumbnail,
                             location=location_text,
+                            sale_status=danggeun_availability_status(availability),
                         )
                     )
                     if len(items) >= self.MAX_RESULTS:
@@ -338,6 +346,7 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
     def _log_search_metrics(self, keyword: str, metrics: dict[str, object]) -> None:
         self.logger.info(
             f"Danggeun search metrics keyword='{keyword}' "
+            f"embedded_item_count={metrics.get('embedded_item_count', 0)} "
             f"json_ld_script_count={metrics.get('json_ld_script_count', 0)} "
             f"json_ld_item_count={metrics.get('json_ld_item_count', 0)} "
             f"dom_card_count={metrics.get('dom_card_count', 0)} "
@@ -347,8 +356,30 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
         )
 
     def _parse_snapshot_items(
-        self, snapshot, keyword: str
+        self, snapshot, keyword: str, embedded: DanggeunEmbeddedSearch | None = None
     ) -> tuple[list[Item], dict[str, object]]:
+        if embedded is None:
+            embedded = parse_danggeun_embedded_search(snapshot.state_script)
+        embedded_drops: Counter[str] = Counter()
+        embedded_items = build_danggeun_items(
+            embedded,
+            keyword,
+            extract_id=self._extract_article_id,
+            is_valid_title=self._is_valid_title,
+            max_results=self.MAX_RESULTS,
+            drop_reasons=embedded_drops,
+        )
+        if embedded_items:
+            return embedded_items, {
+                "embedded_item_count": len(embedded.articles),
+                "json_ld_script_count": len(snapshot.ld_json_scripts),
+                "json_ld_item_count": 0,
+                "dom_card_count": 0,
+                "items_after_json_ld": 0,
+                "items_after_dom_fallback": 0,
+                "drop_reason_count": dict(embedded_drops),
+            }
+
         dom_card_map = self._build_dom_card_map_from_snapshot(snapshot)
         drop_reasons: Counter[str] = Counter()
         items, json_ld_item_count = self._parse_json_ld_items(
@@ -359,6 +390,7 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
         )
 
         metrics: dict[str, object] = {
+            "embedded_item_count": len(embedded.articles),
             "json_ld_script_count": len(snapshot.ld_json_scripts),
             "json_ld_item_count": json_ld_item_count,
             "dom_card_count": len(dom_card_map),
@@ -405,29 +437,34 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
     async def _dump_anomaly_if_needed(
         self, page, keyword: str, metrics: dict[str, object], items: list[Item]
     ) -> None:
-        candidate_count = self._metric_int(
-            metrics, "json_ld_item_count"
-        ) + self._metric_int(metrics, "dom_card_count")
+        candidate_count = sum(
+            self._metric_int(metrics, key)
+            for key in ("embedded_item_count", "json_ld_item_count", "dom_card_count")
+        )
         if items or candidate_count <= 0:
             return
         self._last_failure_kind = "parser_zero"
         await self.dump_debug_artifacts(keyword, metrics, prefix="zero_results")
 
-    async def _apply_search_region(self, page, location: str | None) -> None:
-        """지역 선택 창에서 동네를 고릅니다. 주소의 in= 만으로는 목록이 비는 경우가 있습니다."""
+    async def _resolve_search_region(
+        self, location: str | None
+    ) -> DanggeunRegion | None:
         text = str(location or "").strip()
         if not text:
-            return
+            return None
         try:
-            region = resolve_danggeun_region(text)
+            region = await asyncio.to_thread(resolve_danggeun_region, text)
         except Exception as exc:
             self.logger.warning("당근 지역 확인 실패: %s", exc)
-            return
+            return None
         if region is None:
             self.logger.warning(
                 "당근 지역을 확인하지 못해 접속 지역으로 검색합니다: %s", text
             )
-            return
+        return region
+
+    async def _apply_search_region(self, page, region: DanggeunRegion) -> None:
+        """주소의 in= 이 적용되지 않았을 때 지역 선택 창에서 동네를 고릅니다."""
         try:
             await page.wait_for_timeout(1000)
             button = page.get_by_role("button", name="지역 선택")
@@ -456,25 +493,39 @@ class PlaywrightDanggeunScraper(PlaywrightScraper):
 
     async def search(self, keyword: str, location: str | None = None) -> list[Item]:
         page = await self.get_page()
-        url = build_danggeun_search_url(keyword)
+        region = await self._resolve_search_region(location)
+        url = build_danggeun_search_url(keyword, region.slug if region else None)
 
         ok = await self.navigate_with_retry(
             url, wait_until="domcontentloaded", max_retries=2
         )
         if not ok:
             return []
-        await self._apply_search_region(page, location)
-
-        try:
-            # 목록 카드는 첫 HTML 이후 붙는다. ld+json만 기다리면 빈 셸에서 끝난다.
-            await page.wait_for_selector(self.CARD_SELECTOR, timeout=12000)
-        except Exception:
-            pass
-        await page.wait_for_timeout(800)
 
         html = await page.content()
         snapshot = parse_html_snapshot(html)
-        items, metrics = self._parse_snapshot_items(snapshot, keyword)
+        embedded = parse_danggeun_embedded_search(snapshot.state_script)
+        region_applied = region is None or embedded.region_id == region.region_id
+        if region and region_applied:
+            self.logger.info("당근 검색 지역 적용: %s (%s)", region.label, region.slug)
+        if not embedded.found or not region_applied:
+            if region is not None and not region_applied:
+                await self._apply_search_region(page, region)
+            try:
+                # 데이터가 페이지에 없으면 목록 카드가 붙을 때까지 기다린다.
+                await page.wait_for_selector(self.CARD_SELECTOR, timeout=12000)
+            except Exception:
+                pass
+            await page.wait_for_timeout(800)
+            html = await page.content()
+            snapshot = parse_html_snapshot(html)
+            # 지역 선택은 화면만 바꾸고 처음 받은 데이터 스크립트는 이전 지역 그대로다.
+            if region_applied:
+                embedded = parse_danggeun_embedded_search(snapshot.state_script)
+            else:
+                embedded = DanggeunEmbeddedSearch()
+
+        items, metrics = self._parse_snapshot_items(snapshot, keyword, embedded)
         if not items and "검색 결과가 없어요" in html:
             self.logger.info(
                 "당근이 현재 접속 지역 기준으로 빈 결과를 반환했습니다. keyword='%s'",

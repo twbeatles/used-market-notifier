@@ -95,11 +95,12 @@ class KeywordEditDialog(QDialog):
         self.location_edit = LineEdit(self)
         self.location_edit.setPlaceholderText("예: 역삼동")
         self.location_edit.setToolTip(
-            "이 키워드의 당근 검색 지역입니다. 매물 지역명에 같은 글자가 있는 것만 남깁니다."
+            "이 키워드의 당근 검색 지역입니다. 매물 지역명에 같은 동 이름이 있는 것만 남깁니다.\n"
+            "당근 매물에는 동 이름만 나오므로 구나 시가 아닌 동으로 적으세요."
         )
         location_layout.addWidget(self.location_edit)
         location_note = CaptionLabel(
-            "매물 지역명에 이 글자가 있는 것만 남깁니다. "
+            "이 동의 매물만 남깁니다. 구나 시가 아닌 동 이름으로 적으세요. "
             "주변 동까지 보려면 비우고 설정에서 지역을 정하세요."
         )
         location_note.setWordWrap(True)

@@ -160,7 +160,7 @@ class MessageTemplateManager:
 
 > 참고: 현재 앱은 `scraper_mode` 설정에 따라 Playwright/Selenium 이중 엔진을 사용합니다.
 > 기본값은 `playwright_primary`이며, Playwright 런타임이 없으면 Selenium으로 자동 강등됩니다.
-> 당근 검색 지역은 설정 또는 키워드에 적은 동네를 지역 API로 확인한 뒤 검색 화면에서 선택합니다. 같은 지명은 서울 동을 우선합니다. 키워드 지역은 매물 지역명 필터로도 쓰이며, 지역 확인에 실패하면 접속 지역으로 검색합니다.
+> 당근 검색 지역은 설정 또는 키워드에 적은 동네를 지역 API로 확인한 뒤 검색 주소(`in=동네-코드`)로 적용합니다. 같은 지명은 서울 동을 우선합니다. 키워드 지역은 매물 지역명 필터로도 쓰이며, 지역 확인에 실패하면 접속 지역으로 검색합니다.
 > 가격문의, N/A 등 가격 미상 매물은 누락 방지를 위해 가격 필터를 통과합니다.
 
 ## 📁 디렉토리별 상세 역할
@@ -1014,6 +1014,32 @@ Findings, plan and task status: `specs/002-ui-ux-overhaul/`.
 - `KeywordEditDialog.get_keyword()` uses `dataclasses.replace` so fields without a widget survive an edit.
 - Verification: `python -m unittest discover -s tests -q` → 244 tests; `tests/test_ui_ux_overhaul.py` covers the above.
 
+## 2026-12 Marketplace Refresh (specs/003-marketplace-refresh)
+
+This section is the latest baseline for scraping and overrides older text if any conflict exists.
+Site survey and evidence: `specs/003-marketplace-refresh/research.md`.
+
+- Danggeun: `scrapers/parsers/danggeun_search.py` reads `buySellArticles` from `window.__remixContext` first (about 280 items with
+  dong, status and created time), then JSON-LD, then cards. Both engines share it. `MAX_RESULTS` is 400; do not lower it, because
+  the site sorts by relevance and new listings appear past position 120.
+- Danggeun region: the search URL carries `in=<dong>-<id>`. Trust embedded data only when `searchRegion.id` matches the requested
+  region; otherwise use the region picker and ignore the embedded data, which still describes the previous region.
+- Danggeun status: `Reserved` / JSON-LD `OutOfStock` mean reserved, not sold. Unknown values stay `None` so the stored status is kept.
+- Danggeun location filter compares dong names: `시 구 동`, `동-코드` and administrative dongs (`역삼1동` for `역삼동`) match.
+  A gu-only filter (`강남구`) still matches nothing, because listings carry only the dong name.
+- Joonggonara: build URLs with `build_joonggonara_search_url()` (`st=date`). Never use `cafe_where=articlec`; it has had no new posts
+  since 2025-09-22. Price, location and seller come from the result snippet when Naver shows them.
+- Joonggonara titles without the keyword or a Naver highlight are dropped (date order also returns body-only matches).
+- `web.joongna.com` answers automated browsers with 403. Do not work around it.
+- Bunjang: store `https://m.bunjang.co.kr/products/<id>` only. `ref_source=sa` is an ad; `ref_source=care` is a normal listing.
+- `normalize_url()` drops per-search tracking keys by host. A URL-only change never touches `updated_at`.
+- New listings already marked `sold` are stored but not notified.
+- `scripts/live_smoke.py` prints `field_counts`; a field dropping to 0 on Danggeun means the page structure changed.
+- Seller names from old versions may end with `상품 더보기 〉`; `_item_is_blocked()` cleans both sides so saved blocks keep working.
+- Import `ThreadPoolExecutor` directly in app code and tests. On Python 3.15 the `concurrent.futures.ThreadPoolExecutor` attribute can be an
+  unresolved lazy import.
+- Verification: `python -m unittest discover -s tests -q` → 261 tests. Released as **v1.4.0**.
+
 ## Spec Kit / Spec-Driven Development (AI 에이전트 필독)
 
 > 이 블록은 GitHub Spec Kit 활성화 및 기능 명세 작업 결과를 AI 에이전트가 바로 쓰도록 정리한 안내입니다.
@@ -1024,7 +1050,7 @@ Findings, plan and task status: `specs/002-ui-ux-overhaul/`.
 - **프로젝트**: `used-market-notifier`
 - **Spec Kit 초기화**: `.specify/ 있음`
 - **에이전트 스킬**: Grok=True, Claude=True, Codex/Agy(.agents)=True
-- **활성 기능**: `specs/002-ui-ux-overhaul` (이전: `specs/001-audit-remediation`)
+- **활성 기능**: `specs/003-marketplace-refresh` (이전: `specs/002-ui-ux-overhaul`, `specs/001-audit-remediation`)
 
 ### 에이전트가 먼저 읽을 파일
 

@@ -51,7 +51,7 @@ class RuntimeMixin(_HostBase_RuntimeMixin):
 
         if self._executor is None:
             # Scraping runs in executor; keep >2 workers for search + cleanup + health checks.
-            self._executor = concurrent.futures.ThreadPoolExecutor(max_workers=4)
+            self._executor = ThreadPoolExecutor(max_workers=4)
 
         self.running = True
         self._resources_closed = False

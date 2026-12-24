@@ -1,7 +1,7 @@
-import concurrent.futures
 import os
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 
 from db import DatabaseManager
 from models import AppSettings, Item, SearchKeyword
@@ -65,7 +65,7 @@ class TestDualEngineFallback(unittest.IsolatedAsyncioTestCase):
 
     async def _make_engine(self) -> MonitorEngine:
         engine = MonitorEngine(_SettingsWrapper(), db=self.db)
-        engine._executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
+        engine._executor = ThreadPoolExecutor(max_workers=2)
 
         async def _always_ready(platform: str, use_fallback: bool = False):
             return True
@@ -77,7 +77,7 @@ class TestDualEngineFallback(unittest.IsolatedAsyncioTestCase):
         self, settings_wrapper: _SettingsWrapper
     ) -> MonitorEngine:
         engine = MonitorEngine(settings_wrapper, db=self.db)
-        engine._executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
+        engine._executor = ThreadPoolExecutor(max_workers=2)
 
         async def _always_ready(platform: str, use_fallback: bool = False):
             return True

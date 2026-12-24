@@ -15,6 +15,28 @@ else:
     _HostBase_ListingPersistenceMixin = object
 
 
+# 같은 매물인데 검색할 때마다 값이 바뀌는 추적 파라미터
+_BUNJANG_TRACKING_KEYS = frozenset(
+    {
+        "imp_id",
+        "content_position",
+        "ref_source",
+        "ref_medium",
+        "ref_campaign",
+        "ref_code",
+        "ref_content",
+    }
+)
+_NAVER_CAFE_TRACKING_KEYS = frozenset({"art", "q", "tc"})
+_VOLATILE_QUERY_KEYS = {
+    "m.bunjang.co.kr": _BUNJANG_TRACKING_KEYS,
+    "bunjang.co.kr": _BUNJANG_TRACKING_KEYS,
+    "www.bunjang.co.kr": _BUNJANG_TRACKING_KEYS,
+    "cafe.naver.com": _NAVER_CAFE_TRACKING_KEYS,
+    "m.cafe.naver.com": _NAVER_CAFE_TRACKING_KEYS,
+}
+
+
 class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
     @staticmethod
     def normalize_url(url: str | None) -> str:
@@ -29,11 +51,13 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         scheme = (split.scheme or "https").lower()
         netloc = split.netloc.lower()
         path = split.path.rstrip("/") or split.path
+        volatile = _VOLATILE_QUERY_KEYS.get(netloc, frozenset())
         filtered_query = [
             (key, value)
             for key, value in parse_qsl(split.query, keep_blank_values=True)
             if not key.lower().startswith("utm_")
             and key.lower() not in {"fbclid", "gclid"}
+            and key.lower() not in volatile
         ]
         query = urlencode(sorted(filtered_query), doseq=True)
         return urlunsplit((scheme, netloc, path, query, ""))
@@ -207,7 +231,6 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
                 fields_changed = any(
                     (
                         updated_title != existing.get("title"),
-                        updated_url != existing.get("url"),
                         updated_normalized_url != existing.get("normalized_url"),
                         updated_thumbnail != existing.get("thumbnail"),
                         updated_seller != existing.get("seller"),
@@ -241,6 +264,14 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
                     )
                     self.conn.commit()
                     self._invalidate_cache()
+
+                elif updated_url != existing.get("url"):
+                    # 추적 파라미터만 바뀐 경우: 링크는 새 값으로 두되 수정 시각은 유지한다.
+                    cursor.execute(
+                        "UPDATE listings SET url = ? WHERE id = ?",
+                        (updated_url, existing["id"]),
+                    )
+                    self.conn.commit()
 
                 return False, price_change_info, existing["id"]
 

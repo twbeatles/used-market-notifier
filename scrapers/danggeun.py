@@ -8,9 +8,15 @@ import time
 
 from .base import Item
 from .marketplace_parsers import (
+    DanggeunEmbeddedSearch,
+    DanggeunRegion,
+    build_danggeun_items,
     build_danggeun_search_url,
+    danggeun_availability_status,
     extract_location_from_text,
     normalize_location_value,
+    parse_danggeun_embedded_search,
+    parse_html_snapshot,
     pick_seller_candidate,
     resolve_danggeun_region,
 )
@@ -29,7 +35,7 @@ def _xpath_literal(value: str) -> str:
 class DanggeunScraper(SeleniumScraper):
     """Danggeun Market (당근마켓) scraper with location filter support"""
 
-    MAX_RESULTS = 120
+    MAX_RESULTS = 400
     CARD_SELECTOR = "a[href^='/kr/buy-sell/']"
     CARD_BADGE_LINES = {"바로구매", "광고"}
     TIME_MARKERS = (
@@ -260,21 +266,27 @@ class DanggeunScraper(SeleniumScraper):
             price_numeric=item.price_numeric,
         )
 
-    def _apply_search_region(self, location: str | None) -> None:
-        """지역 선택 창에서 동네를 고릅니다."""
+    def _resolve_search_region(self, location: str | None) -> DanggeunRegion | None:
         text = str(location or "").strip()
         if not text:
-            return
+            return None
         try:
             region = resolve_danggeun_region(text)
         except Exception as exc:
             self.logger.warning("당근 지역 확인 실패: %s", exc)
-            return
+            return None
         if region is None:
             self.logger.warning(
                 "당근 지역을 확인하지 못해 접속 지역으로 검색합니다: %s", text
             )
-            return
+        return region
+
+    def _read_embedded_search(self) -> DanggeunEmbeddedSearch:
+        snapshot = parse_html_snapshot(self.driver.page_source)
+        return parse_danggeun_embedded_search(snapshot.state_script)
+
+    def _apply_search_region(self, region: DanggeunRegion) -> None:
+        """주소의 in= 이 적용되지 않았을 때 지역 선택 창에서 동네를 고릅니다."""
         try:
             button = WebDriverWait(self.driver, 5).until(
                 EC.element_to_be_clickable(
@@ -314,11 +326,26 @@ class DanggeunScraper(SeleniumScraper):
             keyword: Search term
             location: Optional location filter (e.g., "강남구", "서초동")
         """
-        url = build_danggeun_search_url(keyword)
+        region = self._resolve_search_region(location)
+        url = build_danggeun_search_url(keyword, region.slug if region else None)
 
         self.logger.info(f"Visiting {url}")
         self.driver.get(url)
-        self._apply_search_region(location)
+
+        embedded = self._read_embedded_search()
+        if region is not None and embedded.region_id != region.region_id:
+            self._apply_search_region(region)
+        elif embedded.found:
+            items = build_danggeun_items(
+                embedded,
+                keyword,
+                extract_id=self._extract_article_id,
+                is_valid_title=self._is_valid_title,
+                max_results=self.MAX_RESULTS,
+            )
+            if items or not embedded.articles:
+                self.logger.info(f"Found {len(items)} items via embedded data")
+                return items
 
         # Wait for content or JSON-LD
         try:
@@ -409,9 +436,9 @@ class DanggeunScraper(SeleniumScraper):
                         except Exception:
                             pass
 
-                        location_text = self._extract_location(desc)
-                        if not location_text:
-                            location_text = str(dom_data.get("location") or "") or None
+                        location_text = str(
+                            dom_data.get("location") or ""
+                        ) or self._extract_location(desc)
 
                         item = Item(
                             platform="danggeun",
@@ -424,6 +451,11 @@ class DanggeunScraper(SeleniumScraper):
                             if image_url
                             else dom_data.get("thumbnail"),
                             location=location_text,
+                            sale_status=danggeun_availability_status(
+                                offers.get("availability")
+                                if isinstance(offers, dict)
+                                else None
+                            ),
                         )
                         seen_ids.add(article_id)
                         items.append(item)

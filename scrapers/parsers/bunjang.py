@@ -240,14 +240,17 @@ def parse_bunjang_search_items(
             return
 
         parsed = parse_bunjang_card_text(anchor.text)
-        if parsed.is_ad:
+        # "AD" 문구가 바뀌어도 광고 링크(ref_source=sa)는 걸러 낸다.
+        ref_source = parse_qs(urlsplit(href).query).get("ref_source", [""])[0]
+        if parsed.is_ad or ref_source == "sa":
             drop("ad")
             return
         if parsed.malformed_reason:
             drop(parsed.malformed_reason)
             return
 
-        link = href or f"https://m.bunjang.co.kr/products/{pid}"
+        # 검색마다 바뀌는 추적 파라미터(imp_id 등)를 저장하지 않는다.
+        link = f"https://m.bunjang.co.kr/products/{pid}"
         items.append(
             Item(
                 platform="bunjang",

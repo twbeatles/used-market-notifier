@@ -3,6 +3,8 @@
 from typing import TYPE_CHECKING
 
 # pyright: reportAttributeAccessIssue=false
+from scrapers.marketplace_parsers import clean_joonggonara_seller
+
 from .common import *
 
 if TYPE_CHECKING:
@@ -71,9 +73,14 @@ class MetadataEnrichmentMixin(_HostBase_MetadataEnrichmentMixin):
     ) -> bool:
         seller = str(getattr(item, "seller", "") or "").strip()
         platform = str(getattr(item, "platform", "") or "").strip().lower()
+        if platform == "joonggonara":
+            seller = clean_joonggonara_seller(seller) or ""
         if not seller or not blocked_set:
             return False
         for blocked_seller, blocked_platform in blocked_set:
+            if platform == "joonggonara":
+                # 1.3.0 이전에는 이름 뒤에 "상품 더보기 〉"가 붙은 채 차단 목록에 저장됐다.
+                blocked_seller = clean_joonggonara_seller(blocked_seller)
             if blocked_seller != seller:
                 continue
             if self._blocked_seller_applies_to_platform(blocked_platform, platform):

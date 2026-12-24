@@ -1,12 +1,12 @@
 """Regression: responsive, non-blocking monitor stop and serialized restarts (ISSUE-006)."""
 
 import asyncio
-import concurrent.futures
 import os
 import shutil
 import tempfile
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -63,7 +63,7 @@ class EngineStopCheckTest(unittest.IsolatedAsyncioTestCase):
                 SearchKeyword(keyword=k, platforms=["bunjang"]) for k in ("a", "b", "c")
             ]
             engine = MonitorEngine(_Settings(keywords), db=db)
-            engine._executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
+            engine._executor = ThreadPoolExecutor(max_workers=2)
             engine._stop_event = asyncio.Event()
             engine._loop = asyncio.get_running_loop()
             scraper = _StopDuringSearchScraper([engine])

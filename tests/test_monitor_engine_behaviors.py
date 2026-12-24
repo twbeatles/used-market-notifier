@@ -1,7 +1,7 @@
-import concurrent.futures
 import os
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 
 from db import DatabaseManager
 from models import AppSettings, Item, SearchKeyword
@@ -124,7 +124,7 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
 
     async def _make_engine(self, **settings_overrides) -> MonitorEngine:
         engine = MonitorEngine(_SettingsWrapper(**settings_overrides), db=self.db)
-        engine._executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
+        engine._executor = ThreadPoolExecutor(max_workers=2)
 
         async def _always_ready(platform: str, use_fallback: bool = False):
             _ = (platform, use_fallback)

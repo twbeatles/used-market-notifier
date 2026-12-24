@@ -1,8 +1,23 @@
 """Search keyword model with per-keyword filters."""
 
+import re
 from dataclasses import dataclass, field
 
 from .item import Item
+
+
+def _danggeun_location_matches(wanted: str, actual: str) -> bool:
+    """당근 매물에는 동 이름만 있으므로 `시 구 동`, `동-코드` 입력은 동 이름으로 비교한다."""
+    wanted = " ".join(wanted.lower().split())
+    actual = actual.lower()
+    dong = re.sub(r"-\d+$", "", wanted).split(" ")[-1]
+    # 행정동(역삼1동, 행당제1동)은 법정동(역삼동, 행당동)으로도 찾을 수 있게 한다.
+    names = (
+        actual,
+        re.sub(r"\d+동", "동", actual),
+        re.sub(r"제\d+동", "동", actual),
+    )
+    return any(wanted in name or (dong and dong in name) for name in names)
 
 
 @dataclass
@@ -44,7 +59,7 @@ class SearchKeyword:
         if item_platform == "danggeun":
             if not item.location:
                 return False
-            return self.location.lower() in item.location.lower()
+            return _danggeun_location_matches(self.location, item.location)
 
         # Other platforms keep best-effort behavior.
         if not item.location:
