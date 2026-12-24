@@ -1,5 +1,7 @@
 """Keyword manager widget."""
 
+from gui.fluent_theme import make_scroll_area_seamless
+
 from .cards import KeywordCard
 from .common import *
 from .dialog import KeywordEditDialog
@@ -9,10 +11,12 @@ class KeywordManagerWidget(QWidget):
     """Modern card-based keyword manager"""
 
     keywords_changed = Signal()
+    view_listings_requested = Signal(str)
 
-    def __init__(self, settings_manager, parent=None):
+    def __init__(self, settings_manager, parent=None, db=None):
         super().__init__(parent)
         self.settings = settings_manager
+        self.db = db
         self.selected_index = -1
         self.cards = []
         self.setup_ui()
@@ -27,7 +31,7 @@ class KeywordManagerWidget(QWidget):
         header_layout = QHBoxLayout()
 
         header_layout.addWidget(SubtitleLabel("검색 키워드", self))
-        self.count_badge = CaptionLabel("0", self)
+        self.count_badge = CaptionLabel("0개", self)
         header_layout.addWidget(self.count_badge)
 
         header_layout.addStretch()
@@ -39,9 +43,11 @@ class KeywordManagerWidget(QWidget):
         header_layout.addWidget(add_btn)
 
         layout.addLayout(header_layout)
-        layout.addWidget(
-            CaptionLabel("모니터링할 검색어를 추가하고 필터를 설정하세요", self)
+        hint = CaptionLabel(
+            "켜져 있는 키워드만 검색합니다. 바꾼 내용은 바로 저장됩니다.", self
         )
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
 
         # Scroll area for cards
         scroll = ScrollArea(self)
@@ -55,39 +61,8 @@ class KeywordManagerWidget(QWidget):
         self.cards_layout.addStretch()
 
         scroll.setWidget(self.cards_container)
+        make_scroll_area_seamless(scroll)
         layout.addWidget(scroll, 1)
-
-        # Action buttons
-        action_layout = QHBoxLayout()
-        action_layout.setSpacing(8)
-
-        edit_btn = PushButton("수정", self)
-        edit_btn.setToolTip("선택한 키워드 설정을 수정합니다 (더블클릭으로도 가능)")
-        edit_btn.clicked.connect(self.edit_keyword)
-        action_layout.addWidget(edit_btn)
-
-        toggle_btn = PushButton("활성화 토글", self)
-        toggle_btn.setToolTip("키워드 모니터링 활성화/비활성화 전환")
-        toggle_btn.clicked.connect(self.toggle_keyword)
-        action_layout.addWidget(toggle_btn)
-
-        up_btn = PushButton("위로", self)
-        up_btn.setToolTip("키워드 순서를 위로 이동")
-        up_btn.clicked.connect(self.move_keyword_up)
-        action_layout.addWidget(up_btn)
-
-        down_btn = PushButton("아래로", self)
-        down_btn.setToolTip("키워드 순서를 아래로 이동")
-        down_btn.clicked.connect(self.move_keyword_down)
-        action_layout.addWidget(down_btn)
-
-        delete_btn = PushButton("삭제", self)
-        delete_btn.setToolTip("선택한 키워드를 삭제합니다")
-        delete_btn.clicked.connect(self.delete_keyword)
-        action_layout.addWidget(delete_btn)
-
-        action_layout.addStretch()
-        layout.addLayout(action_layout)
 
     def refresh_list(self):
         # Clear existing cards - proper cleanup to prevent memory leaks
@@ -119,6 +94,13 @@ class KeywordManagerWidget(QWidget):
             card = KeywordCard(i, kw)
             card.clicked.connect(self.on_card_clicked)
             card.double_clicked.connect(self.on_card_double_clicked)
+            card.toggled.connect(self.set_keyword_enabled)
+            card.view_requested.connect(self._view_listings)
+            card.edit_requested.connect(self.on_card_double_clicked)
+            card.move_requested.connect(
+                lambda index, step: self.move_keyword(index, index + step)
+            )
+            card.delete_requested.connect(self._delete_at)
             self.cards.append(card)
             self.cards_layout.addWidget(card)
 
@@ -128,7 +110,9 @@ class KeywordManagerWidget(QWidget):
                 EmptyStateWidget(
                     icon=FIF.TAG,
                     title="키워드가 없습니다",
-                    message="새 키워드 버튼을 눌러 모니터링할 검색어를 추가하세요.",
+                    message="찾는 물건 이름을 추가하면 세 곳의 중고마켓을 함께 검색합니다.",
+                    action_text="첫 키워드 추가",
+                    action_callback=self.add_keyword,
                     parent=self.cards_container,
                 )
             )
@@ -136,9 +120,36 @@ class KeywordManagerWidget(QWidget):
         self.cards_layout.addStretch()
 
         # Update count badge
-        self.count_badge.setText(str(len(keywords)))
+        self.count_badge.setText(f"{len(keywords)}개")
 
         self.selected_index = -1
+        self.refresh_market_info()
+
+    def refresh_market_info(self) -> None:
+        """카드에 수집 건수와 중간 가격을 채운다 (카드를 다시 만들지 않는다)."""
+        if self.db is None:
+            return
+        counts = self.db.get_listings_by_keyword()
+        summaries = self.db.get_market_price_summary()
+        for card in self.cards:
+            name = card.keyword.keyword
+            card.set_market_info(counts.get(name, 0), summaries.get(name))
+
+    def _view_listings(self, index: int) -> None:
+        self.view_listings_requested.emit(
+            self.settings.settings.keywords[index].keyword
+        )
+
+    def set_keyword_enabled(self, index: int, enabled: bool) -> None:
+        """스위치 상태를 저장한다. 카드를 다시 만들지 않아 포커스가 유지된다."""
+        keyword = self.settings.settings.keywords[index]
+        keyword.enabled = enabled
+        self.settings.update_keyword(index, keyword)
+        self.keywords_changed.emit()
+
+    def _delete_at(self, index: int) -> None:
+        self.selected_index = index
+        self.delete_keyword()
 
     def on_card_clicked(self, index: int):
         # Deselect previous
@@ -219,10 +230,7 @@ class KeywordManagerWidget(QWidget):
             return
 
         keyword = self.settings.settings.keywords[self.selected_index]
-        keyword.enabled = not keyword.enabled
-        self.settings.update_keyword(self.selected_index, keyword)
-        self.refresh_list()
-        self.keywords_changed.emit()
+        self.cards[self.selected_index].switch.setChecked(not keyword.enabled)
 
     def delete_keyword(self):
         if self.selected_index < 0:
@@ -238,10 +246,12 @@ class KeywordManagerWidget(QWidget):
 
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle("삭제 확인")
-        msg_box.setText(f"'{keyword.keyword}' 키워드를 삭제하시겠습니까?")
+        msg_box.setText(
+            f"'{keyword.keyword}' 키워드를 삭제할까요?\n이미 수집한 매물은 남습니다."
+        )
         msg_box.setIcon(QMessageBox.Icon.Question)
-        yes_btn = msg_box.addButton("예", QMessageBox.ButtonRole.YesRole)
-        msg_box.addButton("아니오", QMessageBox.ButtonRole.NoRole)
+        yes_btn = msg_box.addButton("삭제", QMessageBox.ButtonRole.YesRole)
+        msg_box.addButton("취소", QMessageBox.ButtonRole.NoRole)
         msg_box.exec()
 
         if msg_box.clickedButton() == yes_btn:

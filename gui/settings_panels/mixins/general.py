@@ -60,62 +60,64 @@ class GeneralSettingsMixin(_HostBase_GeneralSettingsMixin):
         monitor_layout.addRow("검색 주기", interval_row)
 
         self.headless_check = CheckBox("백그라운드 모드 (브라우저 창 숨김)")
-        monitor_layout.addRow("", self.headless_check)
+        monitor_layout.addRow(self.headless_check)
 
-        self.metadata_enrichment_check = CheckBox("seller/location 보강 수집 사용")
-        self.metadata_enrichment_check.setToolTip(
-            "상세 페이지를 한 번 더 열어 비어 있는 seller/location 정보만 보강합니다."
+        self.metadata_enrichment_check = CheckBox(
+            "판매자·지역 정보 추가 수집 (검색이 느려집니다)"
         )
-        monitor_layout.addRow("", self.metadata_enrichment_check)
+        self.metadata_enrichment_check.setToolTip(
+            "검색 결과에 판매자나 지역이 없으면 상세 페이지를 열어 채웁니다."
+        )
+        monitor_layout.addRow(self.metadata_enrichment_check)
 
         self.conditional_metadata_enrichment_check = CheckBox(
-            "필터/차단 판단에 필요한 경우만 보강 수집"
+            "지역 필터나 판매자 차단에 필요할 때만 추가 수집"
         )
         self.conditional_metadata_enrichment_check.setToolTip(
-            "지역 필터 또는 차단 판매자 판별에 필요한 seller/location 정보가 비어 있을 때만 제한적으로 보강합니다."
+            "판매자나 지역을 몰라 조건을 확인할 수 없는 매물만 상세 페이지를 엽니다."
         )
-        monitor_layout.addRow("", self.conditional_metadata_enrichment_check)
+        monitor_layout.addRow(self.conditional_metadata_enrichment_check)
 
         scraper_row = QHBoxLayout()
         self.scraper_mode_combo = ComboBox()
         self.scraper_mode_combo.addItem(
-            "Playwright 우선 + Selenium fallback", userData="playwright_primary"
+            "Playwright 우선, 실패하면 Selenium (권장)", userData="playwright_primary"
         )
         self.scraper_mode_combo.addItem(
-            "Selenium 우선 + Playwright fallback", userData="selenium_primary"
+            "Selenium 우선, 실패하면 Playwright", userData="selenium_primary"
         )
-        self.scraper_mode_combo.addItem("Selenium 전용", userData="selenium_only")
+        self.scraper_mode_combo.addItem("Selenium만 사용", userData="selenium_only")
         self.scraper_mode_combo.setMinimumWidth(260)
         scraper_row.addWidget(self.scraper_mode_combo)
         scraper_row.addStretch()
-        monitor_layout.addRow("스크래퍼 엔진", scraper_row)
+        monitor_layout.addRow("검색 방식", scraper_row)
 
         self.fallback_on_empty_check = CheckBox(
-            "기본 엔진 결과가 0개일 때 fallback 사용"
+            "검색 결과가 없으면 다른 방식으로 다시 검색"
         )
-        monitor_layout.addRow("", self.fallback_on_empty_check)
+        monitor_layout.addRow(self.fallback_on_empty_check)
 
         fallback_budget_row = QHBoxLayout()
         self.max_fallback_spin = SpinBox()
         self.max_fallback_spin.setRange(0, 50)
-        self.max_fallback_spin.setSuffix(" 회/사이클")
+        self.max_fallback_spin.setSuffix(" 회")
         self.max_fallback_spin.setMinimumWidth(140)
         self.max_fallback_spin.setMinimumHeight(36)
         fallback_budget_row.addWidget(self.max_fallback_spin)
         fallback_budget_row.addStretch()
-        monitor_layout.addRow("fallback 최대 횟수", fallback_budget_row)
+        monitor_layout.addRow("검색 한 번에 다시 시도할 횟수", fallback_budget_row)
 
         # Theme settings
         theme_row = QHBoxLayout()
         self.theme_combo = ComboBox()
-        self.theme_combo.addItem("다크 모드 (Dark)", userData=ThemeMode.DARK)
-        self.theme_combo.addItem("라이트 모드 (Light)", userData=ThemeMode.LIGHT)
-        self.theme_combo.addItem("시스템 설정 (System)", userData=ThemeMode.SYSTEM)
+        self.theme_combo.addItem("다크", userData=ThemeMode.DARK)
+        self.theme_combo.addItem("라이트", userData=ThemeMode.LIGHT)
+        self.theme_combo.addItem("Windows 설정 따르기", userData=ThemeMode.SYSTEM)
         self.theme_combo.setMinimumWidth(200)
         theme_row.addWidget(self.theme_combo)
         theme_row.addStretch()
 
-        monitor_layout.addRow("테마 설정", theme_row)
+        monitor_layout.addRow("테마", theme_row)
 
         layout.addWidget(monitor_group)
 

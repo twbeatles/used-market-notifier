@@ -1,235 +1,191 @@
-import warnings
+"""통계 차트. 추가 패키지 없이 QPainter로 그려 배포판에서도 보인다."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from datetime import date, timedelta
 from typing import Any
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QVBoxLayout, QWidget
-from qfluentwidgets import CaptionLabel, isDarkTheme
+from PySide6.QtCore import QRectF, Qt
+from PySide6.QtGui import QColor, QPainter, QPainterPath
+from PySide6.QtWidgets import QToolTip, QWidget
+from qfluentwidgets import getFont, isDarkTheme
 
-FigureCanvas: Any = None
-Figure: Any = None
+from gui.market_format import PLATFORM_LABELS
 
-try:
-    import matplotlib
-
-    matplotlib.use("Qt5Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
-    from matplotlib.figure import Figure
-
-    # Configure Korean font
-    plt.rcParams["font.family"] = ["Malgun Gothic", "DejaVu Sans"]
-    plt.rcParams["axes.unicode_minus"] = False
-
-    HAS_MATPLOTLIB = True
-except ImportError:
-    HAS_MATPLOTLIB = False
+_BAR_RADIUS = 4
+_MAX_BAR_WIDTH = 48
+_DAYS = 7
 
 
-def _chart_palette() -> dict:
-    """Theme-aware chart chrome colors (series colors stay fixed)."""
-    if isDarkTheme():
-        return {
-            "bg": "#1e1e2e",
-            "text": "#cdd6f4",
-            "muted": "#7982a9",
-            "edge": "#3b4261",
-            "legend_bg": "#24283b",
-        }
+def _colors() -> dict[str, QColor]:
+    dark = isDarkTheme()
     return {
-        "bg": "#ffffff",
-        "text": "#1e1e2e",
-        "muted": "#6c7086",
-        "edge": "#d0d0d0",
-        "legend_bg": "#f5f5f5",
+        "bar": QColor("#4CA3E8" if dark else "#0067B8"),
+        "hover": QColor("#7ABDF0" if dark else "#004E8C"),
+        "text": QColor("#F2F2F2" if dark else "#1B1B1B"),
+        "muted": QColor("#B8B8B8" if dark else "#5C5C5C"),
+        "axis": QColor("#555555" if dark else "#C8C8C8"),
     }
 
 
-class PlatformChart(QWidget):
-    """Platform distribution pie chart"""
+class _BarChart(QWidget):
+    """단일 계열 막대 차트의 공통 부분 (빈 상태, 마우스 설명)."""
+
+    empty_text = "아직 표시할 데이터가 없습니다"
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setup_ui()
+        self.setFixedHeight(180)
+        self.setMouseTracking(True)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self._values: list[tuple[str, int, str]] = []  # 이름, 값, 설명
+        self._regions: list[QRectF] = []
+        self._hovered = -1
 
-    def setup_ui(self):
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-
-        if HAS_MATPLOTLIB and Figure is not None and FigureCanvas is not None:
-            self.figure = Figure(figsize=(4, 3), facecolor=_chart_palette()["bg"])
-            self.canvas = FigureCanvas(self.figure)
-            layout.addWidget(self.canvas)
-            self._draw_empty()
-        else:
-            label = CaptionLabel("matplotlib 필요\n\npip install matplotlib")
-            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            label.setWordWrap(True)
-            layout.addWidget(label)
-
-    def _draw_empty(self):
-        if not hasattr(self, "figure") or not hasattr(self, "canvas"):
-            return
-        self.figure.clear()
-        ax = self.figure.add_subplot(111)
-        pal = _chart_palette()
-        ax.text(
-            0.5,
-            0.5,
-            "데이터 없음",
-            ha="center",
-            va="center",
-            color=pal["muted"],
-            fontsize=12,
+    def _set_values(self, values: list[tuple[str, int, str]]) -> None:
+        self._values = values if any(value for _, value, _ in values) else []
+        self._hovered = -1
+        self.setAccessibleName(
+            ", ".join(f"{name} {value:,}건" for name, value, _ in self._values)
+            or self.empty_text
         )
-        ax.set_facecolor(_chart_palette()["bg"])
-        ax.axis("off")
-        self.figure.patch.set_facecolor(_chart_palette()["bg"])
-        self.canvas.draw()
+        self.update()
 
-    def update_chart(self, data: dict):
-        if (
-            not HAS_MATPLOTLIB
-            or not hasattr(self, "figure")
-            or not hasattr(self, "canvas")
-        ):
-            return
-
-        if not data or all(v == 0 for v in data.values()):
-            self._draw_empty()
-            return
-
-        self.figure.clear()
-        ax = self.figure.add_subplot(111)
-
-        # Filter out zero values
-        filtered = {k: v for k, v in data.items() if v > 0}
-
-        if not filtered:
-            self._draw_empty()
-            return
-
-        labels = list(filtered.keys())
-        values = list(filtered.values())
-        colors = ["#ff9e64", "#bb9af7", "#9ece6a"][: len(labels)]
-
-        pie_result = ax.pie(
-            values,
-            labels=labels,
-            autopct="%1.1f%%",
-            colors=colors,
-            textprops={"color": _chart_palette()["text"], "fontsize": 10},
-            wedgeprops={"linewidth": 2, "edgecolor": _chart_palette()["bg"]},
+    def mouseMoveEvent(self, event):
+        position = event.position()
+        hovered = next(
+            (i for i, area in enumerate(self._regions) if area.contains(position)), -1
         )
-        autotexts = pie_result[2] if len(pie_result) > 2 else []
+        if hovered != self._hovered:
+            self._hovered = hovered
+            self.update()
+            if hovered >= 0:
+                QToolTip.showText(
+                    event.globalPosition().toPoint(), self._values[hovered][2], self
+                )
+            else:
+                QToolTip.hideText()
 
-        for autotext in autotexts:
-            autotext.set_fontweight("bold")
+    def leaveEvent(self, event):
+        self._hovered = -1
+        self.update()
+        super().leaveEvent(event)
 
-        ax.axis("equal")
-        self.figure.patch.set_facecolor(_chart_palette()["bg"])
-
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", UserWarning)
-            self.figure.tight_layout()
-
-        self.canvas.draw()
-
-
-class DailyChart(QWidget):
-    """Daily stats line/bar chart"""
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setup_ui()
-
-    def setup_ui(self):
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-
-        if HAS_MATPLOTLIB and Figure is not None and FigureCanvas is not None:
-            self.figure = Figure(figsize=(6, 3), facecolor=_chart_palette()["bg"])
-            self.canvas = FigureCanvas(self.figure)
-            layout.addWidget(self.canvas)
-            self._draw_empty()
-        else:
-            label = CaptionLabel("matplotlib 필요", self)
-            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            layout.addWidget(label)
-
-    def _draw_empty(self):
-        if not hasattr(self, "figure") or not hasattr(self, "canvas"):
+    def paintEvent(self, event):
+        _ = event
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setFont(getFont(12))
+        colors = _colors()
+        self._regions = []
+        if not self._values:
+            painter.setPen(colors["muted"])
+            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self.empty_text)
             return
-        self.figure.clear()
-        ax = self.figure.add_subplot(111)
-        pal = _chart_palette()
-        ax.text(
-            0.5,
-            0.5,
-            "데이터 없음",
-            ha="center",
-            va="center",
-            color=pal["muted"],
-            fontsize=12,
-        )
-        ax.set_facecolor(_chart_palette()["bg"])
-        ax.axis("off")
-        self.figure.patch.set_facecolor(_chart_palette()["bg"])
-        self.canvas.draw()
+        self._paint_bars(painter, colors)
 
-    def update_chart(self, data: list):
-        if (
-            not HAS_MATPLOTLIB
-            or not hasattr(self, "figure")
-            or not hasattr(self, "canvas")
-            or not data
-        ):
-            if HAS_MATPLOTLIB and hasattr(self, "figure") and hasattr(self, "canvas"):
-                self._draw_empty()
-            return
+    def _paint_bars(self, painter: QPainter, colors: dict[str, QColor]) -> None:
+        raise NotImplementedError
 
-        self.figure.clear()
-        ax = self.figure.add_subplot(111)
+    def _fill(self, painter: QPainter, bar: QRectF, index: int, colors, clip) -> None:
+        """기준선 쪽은 각지게, 값 쪽 끝만 둥글게 그린다."""
+        painter.save()
+        painter.setClipRect(clip)
+        path = QPainterPath()
+        path.addRoundedRect(bar, _BAR_RADIUS, _BAR_RADIUS)
+        painter.fillPath(path, colors["hover" if index == self._hovered else "bar"])
+        painter.restore()
 
-        dates = [d["date"][-5:] for d in data]  # MM-DD format
-        items_found = [d["items_found"] or 0 for d in data]
-        new_items = [d["new_items"] or 0 for d in data]
 
-        x = range(len(dates))
-        width = 0.35
+class PlatformChart(_BarChart):
+    """플랫폼별 수집 매물 수 (가로 막대)."""
 
-        ax.bar(
-            [i - width / 2 for i in x],
-            items_found,
-            width,
-            label="검색됨",
-            color="#7aa2f7",
-            alpha=0.8,
-        )
-        ax.bar(
-            [i + width / 2 for i in x],
-            new_items,
-            width,
-            label="새 상품",
-            color="#9ece6a",
-            alpha=0.8,
+    def update_chart(self, data: Mapping[str, int]) -> None:
+        total = sum(data.values()) or 1
+        self._set_values(
+            [
+                (label, count, f"{label}: {count:,}건 ({count / total:.0%})")
+                for key, label in PLATFORM_LABELS.items()
+                for count in (int(data.get(key) or 0),)
+            ]
         )
 
-        ax.set_xticks(x)
-        ax.set_xticklabels(dates, color=_chart_palette()["muted"], fontsize=9)
-        ax.tick_params(axis="y", colors=_chart_palette()["muted"])
-        pal = _chart_palette()
-        ax.legend(facecolor=pal["legend_bg"], labelcolor=pal["text"], fontsize=9)
+    def _paint_bars(self, painter: QPainter, colors: dict[str, QColor]) -> None:
+        name_width, value_width = 76, 72
+        row_height = self.height() / len(self._values)
+        track = max(1.0, self.width() - name_width - value_width)
+        largest = max(value for _, value, _ in self._values)
+        for index, (name, value, _) in enumerate(self._values):
+            top = index * row_height
+            self._regions.append(QRectF(0, top, self.width(), row_height))
+            painter.setPen(colors["text"])
+            painter.drawText(
+                QRectF(0, top, name_width, row_height),
+                Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
+                name,
+            )
+            width = track * value / largest
+            bar = QRectF(name_width, top + row_height / 2 - 10, width, 20)
+            self._fill(painter, bar.adjusted(-_BAR_RADIUS, 0, 0, 0), index, colors, bar)
+            painter.setPen(colors["text"])
+            painter.drawText(
+                QRectF(name_width + width + 8, top, value_width, row_height),
+                Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
+                f"{value:,}건",
+            )
 
-        ax.set_facecolor(_chart_palette()["bg"])
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.spines["left"].set_color(_chart_palette()["edge"])
-        ax.spines["bottom"].set_color(_chart_palette()["edge"])
 
-        self.figure.patch.set_facecolor(_chart_palette()["bg"])
+class DailyChart(_BarChart):
+    """최근 7일 새 매물 수 (세로 막대). 검색하지 않은 날은 0으로 채운다."""
 
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", UserWarning)
-            self.figure.tight_layout()
+    def update_chart(self, data: Sequence[Mapping[str, Any]]) -> None:
+        by_day = {str(row.get("date")): row for row in data}
+        if not by_day:
+            self._set_values([])
+            return
+        last = date.fromisoformat(max(by_day))
+        values = []
+        for offset in range(_DAYS - 1, -1, -1):
+            day = last - timedelta(days=offset)
+            row = by_day.get(day.isoformat(), {})
+            new_items = int(row.get("new_items") or 0)
+            found = int(row.get("items_found") or 0)
+            values.append(
+                (
+                    f"{day.month}/{day.day}",
+                    new_items,
+                    f"{day.month}월 {day.day}일: 새 매물 {new_items:,}건, 검색 결과 {found:,}건",
+                )
+            )
+        self._set_values(values)
 
-        self.canvas.draw()
+    def _paint_bars(self, painter: QPainter, colors: dict[str, QColor]) -> None:
+        top_space, bottom_space = 22, 24
+        baseline = self.height() - bottom_space
+        slot = self.width() / len(self._values)
+        width = min(_MAX_BAR_WIDTH, slot * 0.6)
+        largest = max(value for _, value, _ in self._values)
+        painter.setPen(colors["axis"])
+        painter.drawLine(0, baseline, self.width(), baseline)
+        for index, (name, value, _) in enumerate(self._values):
+            left = index * slot
+            self._regions.append(QRectF(left, 0, slot, self.height()))
+            height = (baseline - top_space) * value / largest
+            bar = QRectF(left + (slot - width) / 2, baseline - height, width, height)
+            self._fill(painter, bar.adjusted(0, 0, 0, _BAR_RADIUS), index, colors, bar)
+            painter.setPen(colors["text"])
+            painter.drawText(
+                QRectF(left, bar.top() - top_space, slot, top_space - 2),
+                Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom,
+                f"{value:,}",
+            )
+            painter.setPen(colors["muted"])
+            painter.drawText(
+                QRectF(left, baseline + 2, slot, bottom_space - 2),
+                Qt.AlignmentFlag.AlignCenter,
+                name,
+            )
+
+
+__all__ = ["DailyChart", "PlatformChart"]

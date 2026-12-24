@@ -17,8 +17,7 @@ class MaintenanceMixin(QWidget):
         if getattr(s, "auto_cleanup_enabled", False):
             try:
                 # Prevent racing with monitoring start/clicks.
-                if hasattr(self, "start_btn") and self.start_btn:
-                    self.start_btn.setEnabled(False)
+                self.monitor_page.start_btn.setEnabled(False)
                 self.publish_status("오래된 매물 정리 중...")
                 if hasattr(self, "log_widget") and self.log_widget:
                     self.log_widget.append_log("자동 클린업을 시작합니다...", "INFO")
@@ -57,17 +56,9 @@ class MaintenanceMixin(QWidget):
         except Exception:
             pass
 
-        try:
-            if hasattr(self, "stats_widget") and self.stats_widget:
-                self.stats_widget.refresh_stats(force=True)
-            if hasattr(self, "listings_widget") and self.listings_widget:
-                self.listings_widget.refresh_listings(force=True)
-            self._live_data_dirty = {"stats": False, "listings": False}
-        except Exception:
-            pass
+        self._mark_live_data_dirty(reason="cleanup")
 
-        if hasattr(self, "start_btn") and self.start_btn:
-            self.start_btn.setEnabled(True)
+        self.monitor_page.start_btn.setEnabled(True)
 
         if self.settings_manager.settings.auto_start_monitoring:
             QTimer.singleShot(500, self.start_monitoring)
@@ -77,8 +68,7 @@ class MaintenanceMixin(QWidget):
         self.publish_status(msg)
         if hasattr(self, "log_widget") and self.log_widget:
             self.log_widget.append_log(msg, "WARNING")
-        if hasattr(self, "start_btn") and self.start_btn:
-            self.start_btn.setEnabled(True)
+        self.monitor_page.start_btn.setEnabled(True)
 
         if self.settings_manager.settings.auto_start_monitoring:
             QTimer.singleShot(500, self.start_monitoring)

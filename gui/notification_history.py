@@ -2,21 +2,46 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from typing import Any
+
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
-from PySide6.QtWidgets import (
-    QGridLayout,
-    QGroupBox,
-    QHBoxLayout,
-    QHeaderView,
-    QTableWidget,
-    QTableWidgetItem,
-    QVBoxLayout,
-    QWidget,
+from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
+from qfluentwidgets import (
+    CaptionLabel,
+    ComboBox,
+    PushButton,
+    SimpleCardWidget,
+    StrongBodyLabel,
+    SubtitleLabel,
 )
-from qfluentwidgets import BodyLabel, ComboBox, PushButton, SubtitleLabel
+from qfluentwidgets import FluentIcon as FIF
+
+from gui.components.tables import create_table, text_item
+from gui.design_tokens import DEFAULT_SPACING
+from gui.loading_spinner import EmptyStateWidget
+from gui.market_format import format_db_time, platform_label, relative_time
 
 from .link_utils import open_external_url
+
+CHANNEL_LABELS = {"telegram": "텔레그램", "discord": "디스코드", "slack": "슬랙"}
+NARROW_WIDTH = 760
+
+
+def _health_text(row: Mapping[str, Any]) -> str:
+    """최근 7일 전송 상태를 사용자 말로 요약한다."""
+    success = int(row.get("success_count") or 0)
+    failed = int(row.get("failed_count") or 0)
+    if not success and not failed:
+        return "최근 7일 동안 보낸 알림이 없습니다"
+    lines = [f"최근 7일: 성공 {success:,}건, 실패 {failed:,}건"]
+    if row.get("last_success_at"):
+        lines.append(f"마지막 성공: {relative_time(row['last_success_at'])}")
+    if row.get("last_failure_message"):
+        lines.append(f"마지막 실패 이유: {row['last_failure_message']}")
+    if row.get("last_rate_limited_at"):
+        lines.append(f"전송 한도 초과: {relative_time(row['last_rate_limited_at'])}")
+    return "\n".join(lines)
 
 
 class NotificationHistoryWidget(QWidget):
@@ -28,7 +53,7 @@ class NotificationHistoryWidget(QWidget):
         super().__init__(parent)
         self.engine = engine
         self.db = engine.db
-        self.health_labels: dict[str, BodyLabel] = {}
+        self.health_labels: dict[str, CaptionLabel] = {}
         self.setup_ui()
 
     def set_engine(self, engine):
@@ -43,14 +68,14 @@ class NotificationHistoryWidget(QWidget):
         layout.setSpacing(8)
 
         header_layout = QHBoxLayout()
-        header_layout.addWidget(SubtitleLabel("알림 이력", self))
+        header_layout.addWidget(SubtitleLabel("알림 내역", self))
         header_layout.addStretch()
 
         self.type_filter = ComboBox(self)
-        self.type_filter.addItem("전체 알림", userData="all")
-        self.type_filter.addItem("Telegram", userData="telegram")
-        self.type_filter.addItem("Discord", userData="discord")
-        self.type_filter.addItem("Slack", userData="slack")
+        self.type_filter.addItem("모든 채널", userData="all")
+        self.type_filter.addItem("텔레그램", userData="telegram")
+        self.type_filter.addItem("디스코드", userData="discord")
+        self.type_filter.addItem("슬랙", userData="slack")
         self.type_filter.currentTextChanged.connect(self.refresh_list)
         header_layout.addWidget(self.type_filter)
 
@@ -59,67 +84,56 @@ class NotificationHistoryWidget(QWidget):
         header_layout.addWidget(refresh_btn)
         layout.addLayout(header_layout)
 
-        health_group = QGroupBox("채널 헬스 요약 (최근 7일)", self)
-        health_layout = QGridLayout(health_group)
-        health_layout.setHorizontalSpacing(16)
-        health_layout.setVerticalSpacing(12)
-
-        for index, channel in enumerate(self.CHANNEL_NAMES):
-            label = BodyLabel(self)
+        # 채널별로 "지금 잘 가고 있나"만 먼저 보이게 한다.
+        health_row = QHBoxLayout()
+        health_row.setSpacing(DEFAULT_SPACING)
+        for channel in self.CHANNEL_NAMES:
+            card = SimpleCardWidget(self)
+            card_layout = QVBoxLayout(card)
+            card_layout.setContentsMargins(16, 12, 16, 12)
+            card_layout.setSpacing(4)
+            card_layout.addWidget(StrongBodyLabel(CHANNEL_LABELS[channel], card))
+            label = CaptionLabel("", card)
             label.setWordWrap(True)
             self.health_labels[channel] = label
-            health_layout.addWidget(label, 0, index)
+            card_layout.addWidget(label)
+            card_layout.addStretch()
+            health_row.addWidget(card, 1)
+        layout.addLayout(health_row)
 
-        layout.addWidget(health_group)
-
-        self.table = QTableWidget()
-        self.table.setColumnCount(5)
-        self.table.setHorizontalHeaderLabels(
-            ["시간", "플랫폼", "채널", "제목", "미리보기"]
+        self.table = create_table(
+            ["보낸 때", "플랫폼", "채널", "제목", "내용"],
+            stretch=3,
+            widths={0: 92, 1: 84, 2: 84, 4: 260},
+            parent=self,
         )
-        h_header = self.table.horizontalHeader()
-        if h_header is not None:
-            h_header.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
-        self.table.setColumnWidth(0, 150)
-        self.table.setColumnWidth(1, 100)
-        self.table.setColumnWidth(2, 100)
-        self.table.setColumnWidth(3, 300)
-        self.table.setAlternatingRowColors(True)
-        self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
-        v_header = self.table.verticalHeader()
-        if v_header is not None:
-            v_header.setVisible(False)
-            v_header.setDefaultSectionSize(40)
         self.table.cellDoubleClicked.connect(self.on_double_click)
-        layout.addWidget(self.table)
+        layout.addWidget(self.table, 1)
+
+        self.empty_state = EmptyStateWidget(
+            icon=FIF.HISTORY,
+            title="보낸 알림이 없습니다",
+            message="설정에서 알림 받기를 켜고 텔레그램, 디스코드, 슬랙 중 하나를 연결하면 "
+            "새 매물과 가격 변동을 알려 드립니다.",
+            parent=self,
+        )
+        self.empty_state.hide()
+        layout.addWidget(self.empty_state, 1)
 
         self.refresh_list()
+
+    def resizeEvent(self, a0):
+        super().resizeEvent(a0)
+        narrow = self.width() < NARROW_WIDTH
+        for column in (1, 4):
+            self.table.setColumnHidden(column, narrow)
 
     def refresh_summary(self):
         if not self.db:
             return
         summary = self.db.get_notification_delivery_summary(days=7)
         for channel in self.CHANNEL_NAMES:
-            row = summary.get(channel, {})
-            success_count = int(row.get("success_count") or 0)
-            failed_count = int(row.get("failed_count") or 0)
-            success_rate = float(row.get("success_rate") or 0.0)
-            last_success = row.get("last_success_at") or "-"
-            last_failure_message = row.get("last_failure_message") or "-"
-            last_rate_limited = row.get("last_rate_limited_at") or "-"
-            self.health_labels[channel].setText(
-                "\n".join(
-                    [
-                        channel.capitalize(),
-                        f"성공 {success_count} / 실패 {failed_count}",
-                        f"성공률 {success_rate:.1f}%",
-                        f"마지막 성공: {last_success}",
-                        f"마지막 실패: {last_failure_message}",
-                        f"마지막 429: {last_rate_limited}",
-                    ]
-                )
-            )
+            self.health_labels[channel].setText(_health_text(summary.get(channel, {})))
 
     def refresh_list(self):
         if not self.db:
@@ -131,27 +145,26 @@ class NotificationHistoryWidget(QWidget):
         if filter_type != "all":
             logs = [row for row in logs if row["notification_type"] == filter_type]
 
+        self.table.clearSelection()
         self.table.setRowCount(len(logs))
         for row_index, item in enumerate(logs):
-            self.table.setItem(row_index, 0, QTableWidgetItem(item["sent_at"]))
-            self.table.setItem(row_index, 1, QTableWidgetItem(item.get("platform", "")))
-
-            type_item = QTableWidgetItem(item["notification_type"].capitalize())
-            if item["notification_type"] == "telegram":
-                type_item.setForeground(QColor("#58a6ff"))
-            elif item["notification_type"] == "discord":
-                type_item.setForeground(QColor("#7289da"))
-            elif item["notification_type"] == "slack":
-                type_item.setForeground(QColor("#e01e5a"))
-            self.table.setItem(row_index, 2, type_item)
-
-            title_item = QTableWidgetItem(item.get("title", ""))
+            sent_at = item.get("sent_at")
+            title = item.get("title") or ""
+            preview = item.get("message_preview") or ""
+            channel = item["notification_type"]
+            title_item = text_item(title, tooltip=title)
             title_item.setData(Qt.ItemDataRole.UserRole, item.get("url"))
-            self.table.setItem(row_index, 3, title_item)
-
-            self.table.setItem(
-                row_index, 4, QTableWidgetItem(item.get("message_preview", ""))
+            cells = (
+                text_item(relative_time(sent_at), tooltip=format_db_time(sent_at)),
+                text_item(platform_label(item.get("platform"))),
+                text_item(CHANNEL_LABELS.get(channel, channel)),
+                title_item,
+                text_item(" ".join(preview.split()), tooltip=preview),
             )
+            for column, cell in enumerate(cells):
+                self.table.setItem(row_index, column, cell)
+        self.table.setVisible(bool(logs))
+        self.empty_state.setVisible(not logs)
 
     def on_double_click(self, row, col):
         _ = col

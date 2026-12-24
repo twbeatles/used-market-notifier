@@ -73,13 +73,13 @@ class ShortcutsMixin(QWidget):
 <tr><td><b>Ctrl+S</b></td><td>모니터링 시작/중지</td></tr>
 <tr><td><b>Ctrl+,</b></td><td>설정 열기</td></tr>
 <tr><td><b>Ctrl+N</b></td><td>새 키워드 추가</td></tr>
-<tr><td><b>Ctrl+F</b></td><td>제목 검색 (전체 매물)</td></tr>
+<tr><td><b>Ctrl+F</b></td><td>매물 제목 검색</td></tr>
 <tr><td><b>Ctrl+Q</b></td><td>프로그램 종료</td></tr>
-<tr><td><b>Ctrl+1~7</b></td><td>페이지 전환</td></tr>
+<tr><td><b>Ctrl+1~7</b></td><td>홈, 매물, 즐겨찾기, 키워드, 통계, 알림 내역, 로그</td></tr>
 <tr><td><b>F1</b></td><td>단축키 도움말</td></tr>
 <tr><td><b>F5</b></td><td>현재 페이지 새로고침</td></tr>
-<tr><td><b>Enter</b></td><td>매물 링크 열기 (목록에서)</td></tr>
-<tr><td><b>F</b></td><td>즐겨찾기 추가 (목록에서)</td></tr>
+<tr><td><b>Enter</b></td><td>선택한 매물 페이지 열기 (매물 목록에서)</td></tr>
+<tr><td><b>F</b></td><td>즐겨찾기 추가/해제 (매물 목록에서)</td></tr>
 </table>
         """
         QMessageBox.information(self, "단축키 도움말", help_text)

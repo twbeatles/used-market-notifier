@@ -2,32 +2,96 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QTimer
-from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import QApplication, QWidget
-from qfluentwidgets import Theme, isDarkTheme, setTheme
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QColor, QGuiApplication, QPalette
+from PySide6.QtWidgets import QApplication, QFrame, QScrollArea, QWidget
+from qfluentwidgets import Theme, isDarkTheme, setFontFamilies, setTheme
 
 from models import ThemeMode
 
 _POLL_MS = 3000
 
 
+_active_mode = ThemeMode.SYSTEM
+
+# Fluent 기본 글꼴 목록에는 한글 글꼴이 없어 대체 글꼴에 의존하게 된다.
+FONT_FAMILIES = ["Segoe UI", "Malgun Gothic", "Noto Sans KR"]
+
+
 def setup_app_theme(app: QApplication, mode: ThemeMode = ThemeMode.SYSTEM) -> None:
     """QApplication 생성 직후, 윈도우 생성 전에 호출."""
+    setFontFamilies(FONT_FAMILIES)
+    font = app.font()
+    font.setFamilies(FONT_FAMILIES)
+    app.setFont(font)
     apply_theme_mode(mode)
     _install_theme_watcher(app)
 
 
 def apply_theme_mode(mode: ThemeMode) -> None:
-    """설정의 테마 모드를 Fluent 테마에 반영."""
+    """설정의 테마 모드를 Fluent 테마와 네이티브 Qt 위젯에 반영."""
+    global _active_mode
+    _active_mode = mode
     if mode == ThemeMode.DARK:
         setTheme(Theme.DARK)
-        return
-    if mode == ThemeMode.LIGHT:
+    elif mode == ThemeMode.LIGHT:
         setTheme(Theme.LIGHT)
+    else:
+        setTheme(Theme.AUTO)
+        sync_system_theme()
+    sync_native_palette()
+
+
+def _build_palette(dark: bool) -> QPalette:
+    role = QPalette.ColorRole
+    colors = (
+        {
+            role.Window: "#272727",
+            role.Base: "#2D2D2D",
+            role.AlternateBase: "#323232",
+            role.Button: "#333333",
+            role.ToolTipBase: "#2D2D2D",
+            role.Mid: "#4A4A4A",
+            role.PlaceholderText: "#A6A6A6",
+        }
+        if dark
+        else {
+            role.Window: "#F9F9F9",
+            role.Base: "#FFFFFF",
+            role.AlternateBase: "#F3F3F3",
+            role.Button: "#FBFBFB",
+            role.ToolTipBase: "#FFFFFF",
+            role.Mid: "#C8C8C8",
+            role.PlaceholderText: "#6B6B6B",
+        }
+    )
+    text = "#F2F2F2" if dark else "#1B1B1B"
+    for text_role in (role.WindowText, role.Text, role.ButtonText, role.ToolTipText):
+        colors[text_role] = text
+    colors[role.Highlight] = "#0067B8"
+    colors[role.HighlightedText] = "#FFFFFF"
+    palette = QPalette(QColor(colors[role.Button]), QColor(colors[role.Window]))
+    for color_role, value in colors.items():
+        palette.setColor(color_role, QColor(value))
+    disabled = QColor("#8A8A8A" if dark else "#767676")
+    for text_role in (role.WindowText, role.Text, role.ButtonText):
+        palette.setColor(QPalette.ColorGroup.Disabled, text_role, disabled)
+    return palette
+
+
+def sync_native_palette() -> None:
+    """네이티브 Qt 위젯(대화상자, 메뉴, 그룹 상자)도 앱 테마를 따르게 한다."""
+    app = QApplication.instance()
+    if not isinstance(app, QApplication):
         return
-    setTheme(Theme.AUTO)
-    sync_system_theme()
+    hints = QGuiApplication.styleHints()
+    if hasattr(hints, "setColorScheme"):  # Qt 6.8+
+        scheme = {
+            ThemeMode.DARK: Qt.ColorScheme.Dark,
+            ThemeMode.LIGHT: Qt.ColorScheme.Light,
+        }.get(_active_mode, Qt.ColorScheme.Unknown)
+        hints.setColorScheme(scheme)
+    app.setPalette(_build_palette(isDarkTheme()))
 
 
 def is_system_dark_mode() -> bool:
@@ -57,7 +121,9 @@ def is_system_dark_mode() -> bool:
 
 
 def sync_system_theme() -> None:
-    """OS 다크/라이트 설정을 qfluentwidgets에 반영."""
+    """OS 다크/라이트 설정을 qfluentwidgets에 반영. '시스템' 모드에서만 동작한다."""
+    if _active_mode != ThemeMode.SYSTEM:
+        return
     try:
         import darkdetect
 
@@ -65,10 +131,11 @@ def sync_system_theme() -> None:
     except Exception:  # noqa: BLE001
         return
 
-    if system == "Dark":
-        setTheme(Theme.DARK)
-    elif system == "Light":
-        setTheme(Theme.LIGHT)
+    target = {"Dark": Theme.DARK, "Light": Theme.LIGHT}.get(system or "")
+    if target is None or (target == Theme.DARK) == isDarkTheme():
+        return
+    setTheme(target)
+    sync_native_palette()
 
 
 def _install_theme_watcher(app: QApplication) -> None:
@@ -93,39 +160,18 @@ def configure_fluent_window(window: QWidget) -> None:
             pass
 
 
-def apply_native_widget_style(root: QWidget) -> None:
-    """QCheckBox·QListWidget 등 기본 Qt 위젯 다크모드 가독성 보정."""
-    if isDarkTheme():
-        root.setStyleSheet(
-            root.styleSheet()
-            + """
-            QCheckBox, QLabel, QSpinBox, QDoubleSpinBox, QListWidget, QListWidget::item {
-                color: #E8E8E8;
-                background-color: transparent;
-            }
-            QSpinBox, QDoubleSpinBox, QListWidget {
-                background-color: #2B2B2B;
-                border: 1px solid #3E3E3E;
-                border-radius: 4px;
-                padding: 2px 4px;
-            }
-            QListWidget::item:selected {
-                background-color: #3A3A3A;
-            }
-            QTableWidget {
-                color: #E8E8E8;
-                background-color: #2B2B2B;
-                gridline-color: #3E3E3E;
-            }
-            QHeaderView::section {
-                color: #E8E8E8;
-                background-color: #333333;
-            }
-            """
-        )
-    else:
-        # 라이트모드: 과도한 커스텀 제거 (플랫폼 기본 사용)
-        pass
+def make_scroll_area_seamless(area: QScrollArea) -> None:
+    """스크롤 영역이 페이지 배경 위에 별도 판으로 보이지 않게 한다. setWidget() 뒤에 호출."""
+    area.setFrameShape(QFrame.Shape.NoFrame)
+    area.viewport().setAutoFillBackground(False)
+    content = area.widget()
+    if content is not None:
+        content.setAutoFillBackground(False)
+
+
+def positive_color() -> QColor:
+    """'시세보다 낮음', '목표가 도달'처럼 구매자에게 유리한 상태의 글자색."""
+    return QColor("#7BD88F" if isDarkTheme() else "#0B6A2B")
 
 
 def platform_accent_color(platform: str) -> str:
@@ -138,11 +184,13 @@ def platform_accent_color(platform: str) -> str:
 
 
 __all__ = [
-    "apply_native_widget_style",
     "apply_theme_mode",
     "configure_fluent_window",
     "is_system_dark_mode",
+    "make_scroll_area_seamless",
     "platform_accent_color",
+    "positive_color",
     "setup_app_theme",
+    "sync_native_palette",
     "sync_system_theme",
 ]

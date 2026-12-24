@@ -1,6 +1,7 @@
 # gui/listings_widget.py
 """All listings browser widget - Shows all scraped items"""
 
+import logging
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer
@@ -11,6 +12,9 @@ if TYPE_CHECKING:
     _HostBase_ListingsCoreMixin = ListingsWidget
 else:
     _HostBase_ListingsCoreMixin = object
+
+
+logger = logging.getLogger(__name__)
 
 
 class ListingsCoreMixin(_HostBase_ListingsCoreMixin):
@@ -24,8 +28,13 @@ class ListingsCoreMixin(_HostBase_ListingsCoreMixin):
         self.page_size = 50
         self.total_count = 0
         self.current_platform = "all"
+        self.current_status = "all"
+        self.current_keyword = "all"
+        self.current_sort = "newest"
+        self.price_drop_only = False
         self.search_text = ""
-        self.current_status = "all"  # Status filter: all, for_sale, reserved, sold
+        self._keyword_choices: list[str] = []
+        self._focused_id: int | None = None
         self._pending_refresh = False
         self._last_table_signature = None
 
@@ -37,7 +46,7 @@ class ListingsCoreMixin(_HostBase_ListingsCoreMixin):
         self.refresh_timer.start(60000)  # Refresh every minute
 
         # Search debounce timer
-        self.search_timer = QTimer()
+        self.search_timer = QTimer(self)
         self.search_timer.setSingleShot(True)
         self.search_timer.timeout.connect(self._do_search)
 
@@ -47,8 +56,13 @@ class ListingsCoreMixin(_HostBase_ListingsCoreMixin):
         # Setup keyboard shortcuts
         self._setup_shortcuts()
 
+    def _active_db(self):
+        if self.engine and hasattr(self.engine, "db"):
+            return self.engine.db
+        return self._standalone_db
+
     def _load_initial_listings(self):
-        """Load listings from DB even if engine isn't running"""
+        """모니터링을 시작하기 전에도 저장된 매물을 보여 준다."""
         if not self.engine:
             try:
                 from db import DatabaseManager
@@ -56,9 +70,10 @@ class ListingsCoreMixin(_HostBase_ListingsCoreMixin):
 
                 settings = SettingsManager()
                 self._standalone_db = DatabaseManager(settings.settings.db_path)
-                self.refresh_listings(force=True)
-            except Exception as e:
-                print(f"Could not load initial listings: {e}")
+            except Exception:
+                logger.exception("매물 DB를 열지 못했습니다")
+                return
+        self.refresh_listings(force=True)
 
     def set_engine(self, engine):
         """Set or update the monitor engine"""

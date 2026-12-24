@@ -1,86 +1,122 @@
 """Keyword card widgets (Fluent CardWidget, no custom QSS)."""
 
-from qfluentwidgets import CaptionLabel, CardWidget, StrongBodyLabel
+from qfluentwidgets import (
+    Action,
+    CardWidget,
+    RoundMenu,
+    StrongBodyLabel,
+    SwitchButton,
+    TransparentToolButton,
+)
+
+from gui.market_format import PLATFORM_LABELS, format_won
 
 from .common import *
 
-PLATFORM_SHORT_NAMES = {
-    "danggeun": "당근",
-    "bunjang": "번개",
-    "joonggonara": "중고나라",
-}
-
 
 class KeywordCard(CardWidget):
-    """Individual keyword card (selection shown by status text)."""
+    """키워드 1개의 조건과 동작. 모든 동작은 이 카드의 키워드에 적용된다."""
 
     clicked = Signal(int)
     double_clicked = Signal(int)
+    toggled = Signal(int, bool)
+    view_requested = Signal(int)
+    edit_requested = Signal(int)
+    move_requested = Signal(int, int)  # index, -1 | +1
+    delete_requested = Signal(int)
 
     def __init__(self, index: int, keyword: SearchKeyword, parent=None):
         super().__init__(parent)
         self.index = index
         self.keyword = keyword
         self.selected = False
-        self.setClickEnabled(True)
         self.setup_ui()
         super().clicked.connect(lambda: self.clicked.emit(self.index))
 
     def setup_ui(self):
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-
-        layout = QVBoxLayout(self)
+        layout = QHBoxLayout(self)
         layout.setSpacing(8)
-        layout.setContentsMargins(16, 12, 16, 12)
+        layout.setContentsMargins(16, 12, 12, 12)
 
-        # Header row
-        header = QHBoxLayout()
+        texts = QVBoxLayout()
+        texts.setSpacing(4)
+        self.name_label = StrongBodyLabel(self.keyword.keyword, self)
+        self.details_label = CaptionLabel(self._details_text(), self)
+        self.market_label = CaptionLabel("", self)
+        for label in (self.name_label, self.details_label, self.market_label):
+            label.setWordWrap(True)
+            texts.addWidget(label)
+        layout.addLayout(texts, 1)
 
-        self.status_label = CaptionLabel(self._status_text(), self)
-        header.addWidget(self.status_label)
+        name = self.keyword.keyword
+        self.view_btn = PushButton("매물 보기", self)
+        self.view_btn.setAccessibleName(f"{name} 매물 보기")
+        self.view_btn.clicked.connect(lambda: self.view_requested.emit(self.index))
+        layout.addWidget(self.view_btn)
 
-        name_label = StrongBodyLabel(self.keyword.keyword, self)
-        header.addWidget(name_label, 1)
+        self.edit_btn = TransparentToolButton(FIF.EDIT, self)
+        self.edit_btn.setToolTip("수정")
+        self.edit_btn.setAccessibleName(f"{name} 수정")
+        self.edit_btn.clicked.connect(lambda: self.edit_requested.emit(self.index))
+        layout.addWidget(self.edit_btn)
 
-        for platform in self.keyword.platforms:
-            header.addWidget(
-                CaptionLabel(PLATFORM_SHORT_NAMES.get(platform, platform), self)
-            )
+        self.more_btn = TransparentToolButton(FIF.MORE, self)
+        self.more_btn.setToolTip("순서 변경, 삭제")
+        self.more_btn.setAccessibleName(f"{name} 더보기")
+        self.more_btn.clicked.connect(self._show_more_menu)
+        layout.addWidget(self.more_btn)
 
-        layout.addLayout(header)
+        self.switch = SwitchButton(self)
+        self.switch.setOnText("켜짐")
+        self.switch.setOffText("꺼짐")
+        self.switch.setAccessibleName(f"{name} 모니터링")
+        self.switch.setChecked(self.keyword.enabled)
+        self.switch.checkedChanged.connect(
+            lambda checked: self.toggled.emit(self.index, checked)
+        )
+        layout.addWidget(self.switch)
 
-        # Details row
-        details = QHBoxLayout()
-        details.setSpacing(16)
+    def _show_more_menu(self) -> None:
+        menu = RoundMenu(parent=self)
+        for icon, text, handler in (
+            (FIF.UP, "위로 이동", lambda: self.move_requested.emit(self.index, -1)),
+            (FIF.DOWN, "아래로 이동", lambda: self.move_requested.emit(self.index, 1)),
+            (FIF.DELETE, "삭제", lambda: self.delete_requested.emit(self.index)),
+        ):
+            action = Action(icon, text, menu)
+            action.triggered.connect(handler)
+            menu.addAction(action)
+        menu.exec(self.more_btn.mapToGlobal(self.more_btn.rect().bottomLeft()))
 
-        parts: list[str] = []
-        if self.keyword.min_price or self.keyword.max_price:
-            min_str = f"{self.keyword.min_price:,}" if self.keyword.min_price else "0"
-            max_str = f"{self.keyword.max_price:,}" if self.keyword.max_price else "∞"
-            parts.append(f"{min_str} ~ {max_str}원")
-        if self.keyword.location:
-            parts.append(str(self.keyword.location))
-        if self.keyword.exclude_keywords:
-            parts.append(f"{len(self.keyword.exclude_keywords)}개 제외")
-        notify_enabled = getattr(self.keyword, "notify_enabled", True)
-        parts.append("알림 켜짐" if notify_enabled else "알림 꺼짐")
+    def _details_text(self) -> str:
+        keyword = self.keyword
+        parts = [", ".join(PLATFORM_LABELS.get(p, p) for p in keyword.platforms)]
+        if keyword.min_price and keyword.max_price:
+            parts.append(f"{keyword.min_price:,}~{keyword.max_price:,}원")
+        elif keyword.min_price:
+            parts.append(f"{keyword.min_price:,}원 이상")
+        elif keyword.max_price:
+            parts.append(f"{keyword.max_price:,}원 이하")
+        if keyword.location:
+            parts.append(str(keyword.location))
+        if keyword.exclude_keywords:
+            parts.append(f"제외어 {len(keyword.exclude_keywords)}개")
+        if not keyword.notify_enabled:
+            parts.append("알림 끔")
+        return " / ".join(parts)
 
-        details_label = CaptionLabel(" · ".join(parts), self)
-        details.addWidget(details_label, 1)
-        layout.addLayout(details)
-
-    def _status_text(self) -> str:
-        state = "사용 중" if self.keyword.enabled else "사용 안 함"
-        if self.selected:
-            return f"{state} · 선택됨"
-        return state
-
-    def update_style(self):
-        self.status_label.setText(self._status_text())
+    def set_market_info(self, total: int, summary: dict | None) -> None:
+        if not total:
+            text = "아직 수집한 매물이 없습니다"
+        elif summary:
+            text = f"수집 {total:,}건, 중간 가격 {format_won(summary['median'])}"
+        else:
+            text = f"수집 {total:,}건"
+        self.market_label.setText(text)
+        self.view_btn.setEnabled(total > 0)
 
     def set_selected(self, selected: bool):
         self.selected = selected
-        self.update_style()
 
     def mouseDoubleClickEvent(self, a0):
         self.double_clicked.emit(self.index)

@@ -6,6 +6,7 @@
 미상속 → getattr 폴백으로 스킵). 업데이트는 하단 Navigation의 UpdatePage가 담당.
 """
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QStackedWidget,
@@ -19,10 +20,13 @@ from qfluentwidgets import (
     PrimaryPushButton,
     PushButton,
     ScrollArea,
+    SingleDirectionScrollArea,
     SubtitleLabel,
 )
 
 from backup_manager import BackupManager
+from gui.design_tokens import DEFAULT_SPACING, PAGE_MARGIN
+from gui.fluent_theme import make_scroll_area_seamless
 from gui.settings_panels.mixins import (
     AutoTaggingSettingsMixin,
     GeneralSettingsMixin,
@@ -55,10 +59,10 @@ class SettingsPage(
         ("discord", "디스코드", "create_discord_tab"),
         ("slack", "슬랙", "create_slack_tab"),
         ("schedule", "스케줄", "create_schedule_tab"),
-        ("seller", "차단 관리", "create_seller_tab"),
-        ("maintenance", "유지보수", "create_maintenance_tab"),
+        ("seller", "차단 판매자", "create_seller_tab"),
+        ("maintenance", "백업·정리", "create_maintenance_tab"),
         ("tagging", "자동 태깅", "create_auto_tagging_tab"),
-        ("templates", "메시지 템플릿", "create_message_templates_tab"),
+        ("templates", "문의 문구", "create_message_templates_tab"),
     )
 
     def __init__(self, settings_manager, parent=None):
@@ -70,28 +74,41 @@ class SettingsPage(
         self._message_templates: list[MessageTemplate] = []
 
         self.setWidgetResizable(True)
-        from PySide6.QtCore import Qt
-
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         container = QWidget()
-        self.setWidget(container)
-
         layout = QVBoxLayout(container)
-        layout.setContentsMargins(24, 24, 24, 24)
-        layout.setSpacing(8)
-
-        layout.addWidget(SubtitleLabel("설정"))
-
-        pivot_row = QHBoxLayout()
-        pivot_row.setSpacing(8)
-        self.pivot = Pivot(self)
-        pivot_row.addWidget(self.pivot)
-        pivot_row.addStretch()
-        layout.addLayout(pivot_row)
-
+        layout.setContentsMargins(PAGE_MARGIN, 0, PAGE_MARGIN, PAGE_MARGIN)
         self.stacked = QStackedWidget(self)
         layout.addWidget(self.stacked, 1)
+
+        # 탭과 저장 버튼은 스크롤과 함께 사라지지 않도록 뷰포트 밖에 고정한다.
+        self.header = QWidget(self)
+        header_layout = QVBoxLayout(self.header)
+        header_layout.setContentsMargins(PAGE_MARGIN, PAGE_MARGIN, PAGE_MARGIN, 8)
+        header_layout.setSpacing(DEFAULT_SPACING)
+
+        title_row = QHBoxLayout()
+        title_row.setSpacing(DEFAULT_SPACING)
+        title_row.addWidget(SubtitleLabel("설정", self))
+        title_row.addStretch()
+        self.reload_btn = PushButton("변경 취소", self)
+        self.reload_btn.setToolTip(
+            "저장하지 않은 변경을 버리고 저장된 설정을 불러옵니다"
+        )
+        self.reload_btn.clicked.connect(self._on_reload_clicked)
+        title_row.addWidget(self.reload_btn)
+        self.save_btn = PrimaryPushButton("저장", self)
+        self.save_btn.clicked.connect(self._on_save_clicked)
+        title_row.addWidget(self.save_btn)
+        header_layout.addLayout(title_row)
+
+        self.pivot = Pivot(self)
+        pivot_area = SingleDirectionScrollArea(self, Qt.Orientation.Horizontal)
+        pivot_area.setWidgetResizable(True)
+        pivot_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        pivot_area.setFixedHeight(48)
+        header_layout.addWidget(pivot_area)
 
         self._tab_keys: list[str] = []
         for key, title, builder_name in self._TABS:
@@ -103,18 +120,23 @@ class SettingsPage(
         self.pivot.setCurrentItem(self._tab_keys[0])
         self.pivot.currentItemChanged.connect(self._on_pivot_changed)
 
-        button_row = QHBoxLayout()
-        button_row.setSpacing(8)
-        button_row.addStretch()
-        self.reload_btn = PushButton("다시 불러오기", self)
-        self.reload_btn.clicked.connect(self._on_reload_clicked)
-        button_row.addWidget(self.reload_btn)
-        self.save_btn = PrimaryPushButton("저장", self)
-        self.save_btn.clicked.connect(self._on_save_clicked)
-        button_row.addWidget(self.save_btn)
-        layout.addLayout(button_row)
+        pivot_area.setWidget(self.pivot)
+        make_scroll_area_seamless(pivot_area)
+        self.setWidget(container)
+        make_scroll_area_seamless(self)
+        self._place_header()
 
         self.load_settings()
+
+    def _place_header(self) -> None:
+        height = self.header.sizeHint().height()
+        self.setViewportMargins(0, height, 0, 0)
+        self.header.setGeometry(0, 0, self.width(), height)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if hasattr(self, "header"):
+            self._place_header()
 
     # -- internal -------------------------------------------------------------
     def _get_parent_db(self):
@@ -125,6 +147,7 @@ class SettingsPage(
     def _on_pivot_changed(self, key: str) -> None:
         if key in self._tab_keys:
             self.stacked.setCurrentIndex(self._tab_keys.index(key))
+            self.verticalScrollBar().setValue(0)
         if key == "seller":
             # Sellers can be blocked from other pages; refresh when the tab is shown.
             self.load_blocked_sellers()
@@ -133,7 +156,7 @@ class SettingsPage(
         self.load_settings()
         InfoBar.info(
             "설정",
-            "저장된 설정을 다시 불러왔습니다.",
+            "저장된 설정으로 되돌렸습니다.",
             parent=self.window(),
             position=InfoBarPosition.TOP,
         )

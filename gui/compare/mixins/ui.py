@@ -3,12 +3,10 @@
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QHeaderView,
-    QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
 )
@@ -19,8 +17,12 @@ from qfluentwidgets import (
     PushButton,
     StrongBodyLabel,
     SubtitleLabel,
+    TableWidget,
     TextEdit,
 )
+
+from gui.fluent_theme import positive_color
+from gui.market_format import format_db_time
 
 if TYPE_CHECKING:
     from gui.compare.dialog import CompareDialog
@@ -128,7 +130,7 @@ class CompareUiMixin(_HostBase_CompareUiMixin):
         layout.addWidget(price_frame)
 
         # Comparison table (rows = attributes, columns = items)
-        self.table = QTableWidget()
+        self.table = TableWidget(self)
         self.table.setColumnCount(len(self.listings))
         self.table.setRowCount(
             8
@@ -141,7 +143,7 @@ class CompareUiMixin(_HostBase_CompareUiMixin):
             "가격",
             "판매자",
             "지역",
-            "등록일",
+            "발견",
             "상태",
             "링크",
         ]
@@ -181,21 +183,20 @@ class CompareUiMixin(_HostBase_CompareUiMixin):
             # Row 2: Price
             price_item = QTableWidgetItem(item.get("price", ""))
             if prices[col] == min_price and min_price > 0:
-                price_item.setBackground(QColor("#2a4d3e"))
+                price_item.setForeground(positive_color())
                 price_item.setText(f"{item.get('price', '')} (최저가)")
             self.table.setItem(2, col, price_item)
 
             # Row 3: Seller
-            self.table.setItem(3, col, QTableWidgetItem(item.get("seller", "-")))
+            self.table.setItem(3, col, QTableWidgetItem(item.get("seller") or "-"))
 
             # Row 4: Location
-            self.table.setItem(4, col, QTableWidgetItem(item.get("location", "-")))
+            self.table.setItem(4, col, QTableWidgetItem(item.get("location") or "-"))
 
             # Row 5: Date
-            created = item.get("created_at", "")
-            if created:
-                created = created[:10]  # Just the date part
-            self.table.setItem(5, col, QTableWidgetItem(created or "-"))
+            self.table.setItem(
+                5, col, QTableWidgetItem(format_db_time(item.get("created_at")))
+            )
 
             # Row 6: Status
             status_map = {
@@ -222,7 +223,7 @@ class CompareUiMixin(_HostBase_CompareUiMixin):
             v_header.setDefaultSectionSize(45)
         self.table.cellDoubleClicked.connect(self._on_cell_clicked)
 
-        layout.addWidget(self.table)
+        layout.addWidget(self.table, 1)
 
         # Notes section
         notes_frame = QFrame(self)

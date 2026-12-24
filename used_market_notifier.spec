@@ -9,8 +9,7 @@ Notes:
 - This spec bundles Python modules for both Selenium and Playwright paths.
 - Playwright Chromium runtime binaries are not bundled in the EXE.
   Install them on target machines with: `python -m playwright install chromium`.
-- `matplotlib` is intentionally excluded to keep onefile size small.
-  Chart widgets degrade gracefully to a fallback label when matplotlib is unavailable.
+- `matplotlib` is excluded: charts are painted with Qt and do not need it.
 - Runtime-local recovery artifacts such as `settings.broken-*.json`, `backup/`,
   `notifier.log*`, `debug_output/`, and workspace-local temp dirs such as `.tmp/`
   are not bundled and remain local-only.

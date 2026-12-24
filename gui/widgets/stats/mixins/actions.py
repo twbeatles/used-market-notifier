@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (
 )
 
 from export_manager import ExportManager
+from gui.feedback import notify
+from gui.market_format import platform_label
 from models import Item
 
 from ....link_utils import open_external_url
@@ -88,7 +90,11 @@ class StatsActionsMixin(_HostBase_StatsActionsMixin):
 
         db = self._get_active_db()
         if db is None:
-            QMessageBox.warning(self, "실패", "데이터베이스 연결을 찾지 못했습니다.")
+            QMessageBox.warning(
+                self,
+                "차단 실패",
+                "데이터베이스에 연결하지 못했습니다. 앱을 다시 시작해 주세요.",
+            )
             return
 
         listing_id = item.data(Qt.ItemDataRole.UserRole + 1)
@@ -118,8 +124,8 @@ class StatsActionsMixin(_HostBase_StatsActionsMixin):
             except Exception as e:
                 QMessageBox.warning(
                     self,
-                    "보강 실패",
-                    f"seller/location 보강 중 오류가 발생했습니다.\n{e}",
+                    "판매자 정보 조회 실패",
+                    f"판매자 정보를 가져오지 못했습니다.\n{e}",
                 )
                 return
 
@@ -128,19 +134,19 @@ class StatsActionsMixin(_HostBase_StatsActionsMixin):
                 self,
                 "판매자 정보 없음",
                 "이 항목에는 판매자 정보가 없어 차단할 수 없습니다.\n"
-                "설정에서 seller/location 보강 수집을 켜면 가능한 플랫폼에서는 상세 페이지에서 한 번 더 시도합니다.",
+                "설정 > 일반에서 '판매자·지역 정보 추가 수집'을 켜면 상세 페이지에서 다시 찾아봅니다.",
             )
             return
 
         confirm = QMessageBox.question(
             self,
             "판매자 차단",
-            f"판매자 '{seller}' ({platform})를 차단할까요?\n이후 이 판매자의 상품은 알림에서 제외됩니다.",
+            f"판매자 '{seller}' ({platform_label(platform)})을(를) 차단할까요?\n이후 이 판매자의 상품은 알림에서 제외됩니다.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         if confirm == QMessageBox.StandardButton.Yes and self.engine:
             self.engine.db.add_seller_filter(seller, platform, is_blocked=True)
-            QMessageBox.information(self, "완료", "판매자를 차단했습니다.")
+            notify(self, "판매자를 차단했습니다", str(seller))
 
     def add_to_favorites(self, row):
         item = self.recent_table.item(row, 0)
@@ -150,9 +156,9 @@ class StatsActionsMixin(_HostBase_StatsActionsMixin):
         listing_id = item.data(Qt.ItemDataRole.UserRole + 1)
         if listing_id and self.engine:
             if self.engine.db.add_favorite(listing_id):
-                QMessageBox.information(self, "성공", "즐겨찾기에 추가했습니다.")
+                notify(self, "즐겨찾기에 추가했습니다")
             else:
-                QMessageBox.warning(self, "알림", "이미 즐겨찾기에 등록된 상품입니다.")
+                notify(self, "이미 즐겨찾기에 있습니다", level="info")
 
     def show_export_menu(self):
         btn = self.sender()

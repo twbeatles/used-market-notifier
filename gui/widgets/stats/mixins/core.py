@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer
@@ -12,6 +13,9 @@ if TYPE_CHECKING:
     _HostBase_StatsCoreMixin = StatsWidget
 else:
     _HostBase_StatsCoreMixin = object
+
+
+logger = logging.getLogger(__name__)
 
 
 class StatsCoreMixin(_HostBase_StatsCoreMixin):
@@ -38,6 +42,7 @@ class StatsCoreMixin(_HostBase_StatsCoreMixin):
     def _load_initial_stats(self):
         """Load stats from DB even if engine isn't running."""
         if self.engine:
+            self.refresh_stats(force=True)
             return
         try:
             from db import DatabaseManager
@@ -47,7 +52,7 @@ class StatsCoreMixin(_HostBase_StatsCoreMixin):
             self._standalone_db = DatabaseManager(settings.settings.db_path)
             self.refresh_stats(force=True)
         except Exception as e:
-            print(f"Could not load initial stats: {e}")
+            logger.warning("통계 DB를 열지 못했습니다: %s", e)
 
     def set_engine(self, engine):
         """Set or update the monitor engine."""

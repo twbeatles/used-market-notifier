@@ -734,7 +734,7 @@ This section is the latest baseline and overrides older text in this document if
 - Type-check command:
   - `pyright .`
 - `used_market_notifier.spec` now collects Playwright Python modules.
-- PyInstaller onefile build intentionally excludes `matplotlib`; chart widgets fall back to placeholder mode.
+- PyInstaller onefile build excludes `matplotlib` (unused since 2026-12; charts are painted with Qt).
 - Chromium runtime binaries are not embedded in onefile output.
 - On runtime unavailability, monitor engine logs warning and degrades to Selenium path.
 
@@ -987,6 +987,33 @@ Source of truth: `PROJECT_AUDIT.md` (2026-09-28) and `specs/001-audit-remediatio
 - Export: `export_manager.sanitize_cell()` prefixes `= + - @ \t \r` with `'`; xlsx text cells are forced to string type.
 - Verification: `python -m unittest discover -s tests -q` → `Ran 218 tests` / `OK`; `pyright .` → 0 errors.
 
+## 2026-12 UI/UX Overhaul (specs/002-ui-ux-overhaul, v1.3.0)
+
+This section is the latest baseline for GUI behavior and overrides older text if any conflict exists.
+Findings, plan and task status: `specs/002-ui-ux-overhaul/`.
+
+- Navigation order (also `Ctrl+1~7`): 홈, 매물, 즐겨찾기, 키워드, 통계, 알림 내역, 로그. `MonitorPage` is the home page.
+  Cross-page entry points on `MainWindow`: `show_listing_detail(id)`, `show_listings_with(filters)`.
+- Saved data must be visible without monitoring: listings/stats/favorites/home load from the DB at startup.
+- Formatting SSOT is `gui/market_format.py` (no Qt): DB timestamps are UTC and shown in local time; market position compares
+  with a **median** and is shown only with `MIN_MARKET_SAMPLE` (5) or more priced listings.
+- Price reference: always use `db.get_market_reference(title, keyword)`. It compares the same model + storage, then the same model
+  (`storage/market_model.py` parses titles). A known model with too few samples is never compared with other models.
+- `DatabaseManager.lock` is a plain `Lock`: never call another locking DB method while holding it.
+- Thumbnails (`gui/thumbnails.py`) use the existing `listings.thumbnail` URL, only https on allowlisted marketplace image hosts,
+  no redirects, memory cache only, visible rows only. Use `urllib`: `PySide6.QtNetwork` is excluded from the exe.
+  In tests wait with a real `QEventLoop`; `QTest.qWait` can starve worker threads.
+- Browse queries live in `storage/stats_sections/market.py` (every search word must match, unknown prices sort last).
+  `get_listings_for_export` must accept the same filters as the listings page. `get_favorites()` returns `listing_id`.
+- Tables: use `gui/components/tables.py` (`create_table`, `text_item(sort_key=...)`). `TableWidget.setBorderRadius()`
+  replaces the custom style sheet, so padding and radius are set together there.
+- Short results use `gui/feedback.notify()` (InfoBar); keep dialogs for confirmation and input errors.
+- Theme: an explicit light/dark mode is never overridden by the OS poll; `sync_native_palette()` keeps native widgets readable.
+- Charts are painted with `QPainter` (`gui/charts.py`); matplotlib is no longer used or declared.
+- Register window-wide shortcuts once in `window_mixins/shortcuts.py`; a duplicate makes Qt drop both.
+- `KeywordEditDialog.get_keyword()` uses `dataclasses.replace` so fields without a widget survive an edit.
+- Verification: `python -m unittest discover -s tests -q` → 244 tests; `tests/test_ui_ux_overhaul.py` covers the above.
+
 ## Spec Kit / Spec-Driven Development (AI 에이전트 필독)
 
 > 이 블록은 GitHub Spec Kit 활성화 및 기능 명세 작업 결과를 AI 에이전트가 바로 쓰도록 정리한 안내입니다.
@@ -997,7 +1024,7 @@ Source of truth: `PROJECT_AUDIT.md` (2026-09-28) and `specs/001-audit-remediatio
 - **프로젝트**: `used-market-notifier`
 - **Spec Kit 초기화**: `.specify/ 있음`
 - **에이전트 스킬**: Grok=True, Claude=True, Codex/Agy(.agents)=True
-- **활성 기능**: 아직 `specs/` 기능 명세 없음 — `.specify/` 만 준비된 상태
+- **활성 기능**: `specs/002-ui-ux-overhaul` (이전: `specs/001-audit-remediation`)
 
 ### 에이전트가 먼저 읽을 파일
 

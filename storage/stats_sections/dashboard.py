@@ -81,12 +81,12 @@ class StatsDashboardMixin:
             cursor.execute(
                 """
                 SELECT
-                    DATE(checked_at) as date,
+                    DATE(checked_at, 'localtime') as date,
                     SUM(items_found) as items_found,
                     SUM(new_items) as new_items
                 FROM search_stats
                 WHERE checked_at >= datetime('now', ?)
-                GROUP BY DATE(checked_at)
+                GROUP BY DATE(checked_at, 'localtime')
                 ORDER BY date
             """,
                 (f"-{daily_days} days",),

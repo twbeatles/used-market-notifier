@@ -99,7 +99,7 @@ class FavoritesNotesMixin(_HostBase_FavoritesNotesMixin):
         with self.lock:
             cursor = self.conn.cursor()
             cursor.execute("""
-                SELECT l.*, f.notes, f.target_price, f.added_at as fav_added_at
+                SELECT l.*, f.listing_id, f.notes, f.target_price, f.added_at as fav_added_at
                 FROM favorites f
                 JOIN listings l ON f.listing_id = l.id
                 ORDER BY f.added_at DESC

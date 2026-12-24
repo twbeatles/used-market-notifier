@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
+from gui.market_format import local_day_range_to_db
+
 if TYPE_CHECKING:
     from gui.export.dialog import ExportDialog
 
@@ -69,17 +71,22 @@ class ExportActionsMixin(_HostBase_ExportActionsMixin):
             status = self.current_filters.get("status")
             include_sold = self.current_filters.get("include_sold", True)
             search = self.current_filters.get("search")
+            keyword = self.current_filters.get("keyword")
+            price_drop_only = bool(self.current_filters.get("price_drop_only"))
         else:
             platform = platform_map.get(self.platform_combo.currentText())
             status = status_map.get(self.status_combo.currentText())
             include_sold = self.include_sold.isChecked()
             search = None
+            keyword = None
+            price_drop_only = False
 
         date_from = None
         date_to = None
         if self.use_date_range.isChecked():
-            date_from = self.date_from.date().toString("yyyy-MM-dd")
-            date_to = self.date_to.date().toString("yyyy-MM-dd")
+            date_from, date_to = local_day_range_to_db(
+                self.date_from.date().toPython(), self.date_to.date().toPython()
+            )
 
         # Get data from database
         try:
@@ -93,6 +100,8 @@ class ExportActionsMixin(_HostBase_ExportActionsMixin):
                 date_from=date_from,
                 date_to=date_to,
                 include_sold=include_sold,
+                keyword=keyword,
+                price_drop_only=price_drop_only,
             )
 
             self.progress.setValue(50)

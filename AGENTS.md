@@ -1,7 +1,7 @@
 # AGENTS.md
 
 This repository's agent instructions live in [CLAUDE.md](CLAUDE.md). Read it before changing code; the
-dated sections near the end (latest: "2026-09 Audit Remediation") override older text.
+dated sections near the end (latest: "2026-12 UI/UX Overhaul") override older text.
 
 Quick reference:
 

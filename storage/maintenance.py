@@ -2,6 +2,7 @@
 """MaintenanceMixin for DatabaseManager."""
 
 from .common import *
+from .stats_sections.market import search_conditions
 
 _LAST_SEEN_EXPR = (
     "COALESCE((SELECT last_seen_at FROM listing_last_seen "
@@ -218,6 +219,8 @@ class MaintenanceMixin:
         date_from: str | None = None,
         date_to: str | None = None,
         include_sold: bool = True,
+        keyword: str | None = None,
+        price_drop_only: bool = False,
     ) -> list:
         """Get listings with all filters for export"""
         with self.lock:
@@ -248,9 +251,23 @@ class MaintenanceMixin:
                 query += " AND l.platform = ?"
                 params.append(platform)
 
-            if search:
-                query += " AND l.title LIKE ?"
-                params.append(f"%{search}%")
+            conditions, search_params = search_conditions(search, "l.title")
+            for condition in conditions:
+                query += f" AND {condition}"
+            params.extend(search_params)
+
+            if keyword:
+                query += " AND l.keyword = ?"
+                params.append(keyword)
+
+            if price_drop_only:
+                query += """ AND EXISTS (
+                    SELECT 1 FROM price_history ph
+                    WHERE ph.id = (
+                        SELECT MAX(id) FROM price_history WHERE listing_id = l.id
+                    ) AND ph.old_price_numeric > 0
+                      AND ph.new_price_numeric < ph.old_price_numeric
+                )"""
 
             if status and status != "all":
                 query += " AND l.sale_status = ?"

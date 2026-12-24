@@ -1,5 +1,7 @@
 """Keyword edit dialog."""
 
+from dataclasses import replace
+
 from .common import *
 
 
@@ -17,7 +19,7 @@ class KeywordEditDialog(QDialog):
 
     def setup_ui(self):
         self.setWindowTitle("키워드 설정")
-        self.setMinimumWidth(500)
+        self.setMinimumWidth(560)
 
         layout = QVBoxLayout(self)
         layout.setSpacing(16)
@@ -91,16 +93,14 @@ class KeywordEditDialog(QDialog):
         location_group = QGroupBox("지역 (당근)")
         location_layout = QVBoxLayout(location_group)
         self.location_edit = LineEdit(self)
-        self.location_edit.setPlaceholderText(
-            "예: 역삼동 (비우면 설정의 당근 검색 지역)"
-        )
+        self.location_edit.setPlaceholderText("예: 역삼동")
         self.location_edit.setToolTip(
             "이 키워드의 당근 검색 지역입니다. 매물 지역명에 같은 글자가 있는 것만 남깁니다."
         )
         location_layout.addWidget(self.location_edit)
         location_note = CaptionLabel(
-            "적으면 그 동네를 중심으로 검색하고, 매물 지역명에 그 글자가 포함된 것만 알립니다. "
-            "주변 동까지 보려면 여기는 비우고 설정의 당근 검색 지역만 지정하세요."
+            "매물 지역명에 이 글자가 있는 것만 남깁니다. "
+            "주변 동까지 보려면 비우고 설정에서 지역을 정하세요."
         )
         location_note.setWordWrap(True)
         location_layout.addWidget(location_note)
@@ -154,6 +154,8 @@ class KeywordEditDialog(QDialog):
         button_layout.addWidget(save_btn)
 
         layout.addLayout(button_layout)
+        # 자동 줄바꿈 글의 높이까지 반영해 위쪽 입력 칸이 눌리지 않게 한다.
+        self.resize(560, max(layout.totalHeightForWidth(560), self.sizeHint().height()))
 
     def _validate_and_accept(self):
         """Validate input before accepting dialog"""
@@ -297,7 +299,9 @@ class KeywordEditDialog(QDialog):
         exclude_text = self.exclude_edit.toPlainText().strip()
         exclude_keywords = [k.strip() for k in exclude_text.split("\n") if k.strip()]
 
-        return SearchKeyword(
+        # 이 창에 없는 값(그룹, 개별 주기, 목표가)은 그대로 둔다.
+        return replace(
+            self.keyword,
             keyword=self.keyword_edit.text().strip(),
             min_price=self.min_price_spin.value()
             if self.min_price_spin.value() > 0

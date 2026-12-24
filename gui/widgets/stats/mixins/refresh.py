@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (
-    QTableWidgetItem,
+
+from gui.components.tables import text_item
+from gui.market_format import (
+    format_db_time,
+    format_won,
+    platform_label,
+    relative_time,
+    status_label,
 )
 
 if TYPE_CHECKING:
@@ -15,6 +22,9 @@ if TYPE_CHECKING:
     _HostBase_StatsRefreshMixin = StatsWidget
 else:
     _HostBase_StatsRefreshMixin = object
+
+
+logger = logging.getLogger(__name__)
 
 
 class StatsRefreshMixin(_HostBase_StatsRefreshMixin):
@@ -45,16 +55,9 @@ class StatsRefreshMixin(_HostBase_StatsRefreshMixin):
             for row in changes
         )
 
-    def _signature_analysis(self, analysis: list[dict]):
+    def _signature_analysis(self, analysis: dict[str, dict]):
         return tuple(
-            (
-                row.get("keyword"),
-                row.get("count"),
-                row.get("min_price"),
-                row.get("avg_price"),
-                row.get("max_price"),
-            )
-            for row in analysis
+            (keyword, *sorted(row.items())) for keyword, row in analysis.items()
         )
 
     def _signature_status_history(self, history: list[dict]):
@@ -90,20 +93,20 @@ class StatsRefreshMixin(_HostBase_StatsRefreshMixin):
             by_platform = snap["by_platform"]
             recent = snap["recent"]
             changes = snap["price_changes"]
-            analysis = snap["analysis"]
+            analysis = db.get_market_price_breakdown()
             daily_stats = snap["daily_stats"]
             status_history = snap.get("status_history", [])
 
-            self.total_card.set_value(str(total))
-            self.danggeun_card.set_value(str(by_platform.get("danggeun", 0)))
-            self.bunjang_card.set_value(str(by_platform.get("bunjang", 0)))
-            self.joonggonara_card.set_value(str(by_platform.get("joonggonara", 0)))
+            self.total_card.set_value(f"{total:,}")
+            self.danggeun_card.set_value(f"{by_platform.get('danggeun', 0):,}")
+            self.bunjang_card.set_value(f"{by_platform.get('bunjang', 0):,}")
+            self.joonggonara_card.set_value(f"{by_platform.get('joonggonara', 0):,}")
 
             recent_sig = self._signature_recent(recent)
             if force or recent_sig != self._last_recent_signature:
                 self.recent_table.setRowCount(len(recent))
                 for row_index, item in enumerate(recent):
-                    platform_item = QTableWidgetItem(item.get("platform", ""))
+                    platform_item = text_item(platform_label(item.get("platform")))
                     platform_item.setData(Qt.ItemDataRole.UserRole, item.get("url"))
                     platform_item.setData(Qt.ItemDataRole.UserRole + 1, item.get("id"))
                     platform_item.setData(
@@ -112,23 +115,15 @@ class StatsRefreshMixin(_HostBase_StatsRefreshMixin):
                     platform_item.setData(
                         Qt.ItemDataRole.UserRole + 3, item.get("platform")
                     )
-                    self.recent_table.setItem(row_index, 0, platform_item)
-                    self.recent_table.setItem(
-                        row_index, 1, QTableWidgetItem(item.get("title", ""))
-                    )
-                    self.recent_table.setItem(
-                        row_index, 2, QTableWidgetItem(item.get("price", ""))
-                    )
-                    self.recent_table.setItem(
-                        row_index, 3, QTableWidgetItem(item.get("keyword", ""))
-                    )
-                    created = item.get("created_at", "")
-                    self.recent_table.setItem(
+                    title = item.get("title") or ""
+                    self._set_row(
+                        self.recent_table,
                         row_index,
-                        4,
-                        QTableWidgetItem(
-                            created[11:16] if len(created) > 16 else created
-                        ),
+                        platform_item,
+                        text_item(title, tooltip=title),
+                        text_item(item.get("price") or "-", right=True),
+                        text_item(item.get("keyword") or "-"),
+                        self._time_item(item.get("created_at")),
                     )
                 self._last_recent_signature = recent_sig
 
@@ -136,52 +131,31 @@ class StatsRefreshMixin(_HostBase_StatsRefreshMixin):
             if force or changes_sig != self._last_changes_signature:
                 self.price_table.setRowCount(len(changes))
                 for row_index, change in enumerate(changes):
-                    title_item = QTableWidgetItem(change.get("title", "")[:40])
+                    title = change.get("title") or ""
+                    title_item = text_item(title, tooltip=title)
                     title_item.setData(Qt.ItemDataRole.UserRole, change.get("url"))
-                    self.price_table.setItem(row_index, 0, title_item)
-                    self.price_table.setItem(
-                        row_index, 1, QTableWidgetItem(str(change.get("old_price", "")))
-                    )
-                    self.price_table.setItem(
-                        row_index, 2, QTableWidgetItem(str(change.get("new_price", "")))
-                    )
-                    changed_at = change.get("changed_at", "")
-                    self.price_table.setItem(
+                    self._set_row(
+                        self.price_table,
                         row_index,
-                        3,
-                        QTableWidgetItem(
-                            changed_at[11:16] if len(changed_at) > 16 else changed_at
-                        ),
+                        title_item,
+                        text_item(change.get("old_price") or "-", right=True),
+                        text_item(change.get("new_price") or "-", right=True),
+                        self._time_item(change.get("changed_at")),
                     )
                 self._last_changes_signature = changes_sig
 
             analysis_sig = self._signature_analysis(analysis)
             if force or analysis_sig != self._last_analysis_signature:
                 self.analysis_table.setRowCount(len(analysis))
-                for row_index, row in enumerate(analysis):
-                    self.analysis_table.setItem(
-                        row_index, 0, QTableWidgetItem(row.get("keyword", ""))
-                    )
-                    self.analysis_table.setItem(
-                        row_index, 1, QTableWidgetItem(str(row.get("count", 0)))
-                    )
-                    min_p = row.get("min_price", 0)
-                    avg_p = row.get("avg_price", 0)
-                    max_p = row.get("max_price", 0)
-                    self.analysis_table.setItem(
+                for row_index, (keyword, row) in enumerate(analysis.items()):
+                    self._set_row(
+                        self.analysis_table,
                         row_index,
-                        2,
-                        QTableWidgetItem(f"{min_p:,}원" if min_p else "-"),
-                    )
-                    self.analysis_table.setItem(
-                        row_index,
-                        3,
-                        QTableWidgetItem(f"{avg_p:,}원" if avg_p else "-"),
-                    )
-                    self.analysis_table.setItem(
-                        row_index,
-                        4,
-                        QTableWidgetItem(f"{max_p:,}원" if max_p else "-"),
+                        text_item(keyword, tooltip=keyword),
+                        text_item(f"{row['count']:,}건", right=True),
+                        text_item(format_won(row["low"]), right=True),
+                        text_item(format_won(row["median"]), right=True),
+                        text_item(format_won(row["high"]), right=True),
                     )
                 self._last_analysis_signature = analysis_sig
 
@@ -189,20 +163,17 @@ class StatsRefreshMixin(_HostBase_StatsRefreshMixin):
             if force or status_sig != self._last_status_signature:
                 self.status_history_table.setRowCount(len(status_history))
                 for row_index, row in enumerate(status_history):
-                    platform_item = QTableWidgetItem(row.get("platform", ""))
+                    platform_item = text_item(platform_label(row.get("platform")))
                     platform_item.setData(Qt.ItemDataRole.UserRole, row.get("url"))
-                    self.status_history_table.setItem(row_index, 0, platform_item)
-                    self.status_history_table.setItem(
-                        row_index, 1, QTableWidgetItem(row.get("title", ""))
-                    )
-                    self.status_history_table.setItem(
-                        row_index, 2, QTableWidgetItem(str(row.get("old_status", "")))
-                    )
-                    self.status_history_table.setItem(
-                        row_index, 3, QTableWidgetItem(str(row.get("new_status", "")))
-                    )
-                    self.status_history_table.setItem(
-                        row_index, 4, QTableWidgetItem(row.get("changed_at", ""))
+                    title = row.get("title") or ""
+                    self._set_row(
+                        self.status_history_table,
+                        row_index,
+                        platform_item,
+                        text_item(title, tooltip=title),
+                        text_item(status_label(row.get("old_status"))),
+                        text_item(status_label(row.get("new_status"))),
+                        self._time_item(row.get("changed_at")),
                     )
                 self._last_status_signature = status_sig
 
@@ -218,8 +189,14 @@ class StatsRefreshMixin(_HostBase_StatsRefreshMixin):
                 self.daily_chart.update_chart(daily_stats)
                 self._last_daily_signature = daily_sig
             self._pending_refresh = False
-        except Exception as e:
-            print(f"Error refreshing stats: {e}")
-            import traceback
+        except Exception:
+            logger.exception("통계 조회 실패")
 
-            traceback.print_exc()
+    @staticmethod
+    def _time_item(value: object):
+        return text_item(relative_time(value), tooltip=format_db_time(value))
+
+    @staticmethod
+    def _set_row(table, row: int, *items) -> None:
+        for column, item in enumerate(items):
+            table.setItem(row, column, item)

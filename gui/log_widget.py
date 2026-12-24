@@ -93,7 +93,7 @@ class LogWidget(QWidget):
         self.log_text.setFont(QFont("Consolas", 9))
         self.log_text.setStyleSheet("""
             QPlainTextEdit {
-                font-family: 'Consolas', 'D2Coding', monospace;
+                font-family: 'Consolas', 'D2Coding', 'Malgun Gothic', monospace;
                 font-size: 9pt;
                 background-color: #1e1e2e;
                 border: 2px solid #45475a;

@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QMessageBox
 
 if TYPE_CHECKING:
     from gui.widgets.listings.browser import ListingsWidget
@@ -19,46 +18,20 @@ class ListingsShortcutsMixin(_HostBase_ListingsShortcutsMixin):
     """Shortcuts behavior."""
 
     def _setup_shortcuts(self):
-        """Setup keyboard shortcuts for listing interactions"""
-        # Enter: Open selected item link
-        shortcut_open = QShortcut(QKeySequence(Qt.Key.Key_Return), self)
-        shortcut_open.activated.connect(self._open_selected)
+        """목록에 포커스가 있을 때만 동작하는 단축키.
 
-        # Ctrl+F: Focus search box (common convention)
-        shortcut_find = QShortcut(QKeySequence("Ctrl+F"), self)
-        shortcut_find.activated.connect(self._focus_search)
-
-        # F: Add to favorites
-        shortcut_fav = QShortcut(QKeySequence(Qt.Key.Key_F), self)
-        shortcut_fav.activated.connect(self._add_selected_to_favorites)
+        Ctrl+F는 메인 창이 등록한다. 여기서 또 등록하면 Qt가 모호한 단축키로
+        보고 둘 다 실행하지 않는다.
+        """
+        for keys, handler in (
+            (Qt.Key.Key_Return, self._open_detail),
+            (Qt.Key.Key_Enter, self._open_detail),
+            (Qt.Key.Key_F, self._toggle_detail_favorite),
+        ):
+            shortcut = QShortcut(QKeySequence(keys), self.table)
+            shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+            shortcut.activated.connect(handler)
 
     def _focus_search(self):
-        try:
-            self.search_input.setFocus()
-            self.search_input.selectAll()
-        except Exception:
-            pass
-
-    def _open_selected(self):
-        """Open currently selected item"""
-        row = self.table.currentRow()
-        if row >= 0:
-            self.on_row_double_click(row, 0)
-
-    def _add_selected_to_favorites(self):
-        """Add currently selected item to favorites"""
-        row = self.table.currentRow()
-        if row >= 0:
-            item = self.table.item(row, 0)
-            if item:
-                listing_id = item.data(Qt.ItemDataRole.UserRole + 1)
-                db = self.engine.db if self.engine else self._standalone_db
-                if listing_id and db:
-                    if db.add_favorite(listing_id):
-                        QMessageBox.information(
-                            self, "성공", "즐겨찾기에 추가되었습니다."
-                        )
-                    else:
-                        QMessageBox.warning(
-                            self, "알림", "이미 즐겨찾기에 등록된 상품입니다."
-                        )
+        self.search_input.setFocus()
+        self.search_input.selectAll()

@@ -11,7 +11,7 @@ class FavoritesEditDialog(QDialog):
     def __init__(self, notes: str, target_price: int | None, parent=None):
         super().__init__(parent)
         self.setWindowTitle("즐겨찾기 수정")
-        self.setFixedWidth(300)
+        self.setMinimumWidth(360)
 
         layout = QVBoxLayout(self)
 
@@ -19,8 +19,10 @@ class FavoritesEditDialog(QDialog):
 
         self.target_price_spin = SpinBox(self)
         self.target_price_spin.setRange(0, 1000000000)
-        self.target_price_spin.setSingleStep(1000)
-        self.target_price_spin.setSpecialValueText("설정 안함")
+        self.target_price_spin.setSingleStep(10000)
+        self.target_price_spin.setSuffix(" 원")
+        self.target_price_spin.setGroupSeparatorShown(True)
+        self.target_price_spin.setSpecialValueText("정하지 않음")
         self.target_price_spin.setValue(target_price if target_price else 0)
 
         self.notes_edit = TextEdit(self)

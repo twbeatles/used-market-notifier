@@ -102,6 +102,7 @@ class EmptyStateWidget(QWidget):
         msg_label = CaptionLabel(message, self)
         msg_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         msg_label.setWordWrap(True)
+        msg_label.setMinimumWidth(420)
         layout.addWidget(msg_label)
 
         # Action button

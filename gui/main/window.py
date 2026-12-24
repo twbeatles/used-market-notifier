@@ -71,15 +71,20 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         self.engine = MonitorEngine(self.settings_manager, db=self.db)
         self.monitor_thread = None
         self._is_quitting = False
-        self._live_data_dirty = {"stats": False, "listings": False}
+        self._live_data_dirty = {
+            "home": False,
+            "listings": False,
+            "favorites": False,
+            "stats": False,
+        }
         self._ui_refresh_request_count = 0
+        self._ui_refresh_timer = QTimer(self)
+        self._ui_refresh_timer.setSingleShot(True)
+        self._ui_refresh_timer.timeout.connect(self._flush_live_data_refresh)
 
         self.setup_ui()
         self.setup_tray()
         self.setup_shortcuts()
-        self._ui_refresh_timer = QTimer(self)
-        self._ui_refresh_timer.setSingleShot(True)
-        self._ui_refresh_timer.timeout.connect(self._flush_live_data_refresh)
 
         if self.settings_manager.settings.start_minimized:
             self.hide()

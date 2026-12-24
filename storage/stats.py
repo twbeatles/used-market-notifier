@@ -11,6 +11,7 @@ from .common import *
 from .stats_sections import (
     StatsDailyMixin,
     StatsDashboardMixin,
+    StatsMarketMixin,
     StatsPriceMixin,
     StatsQueryMixin,
     StatsRecordMixin,
@@ -23,5 +24,6 @@ class StatisticsMixin(
     StatsPriceMixin,
     StatsDailyMixin,
     StatsDashboardMixin,
+    StatsMarketMixin,
 ):
     """Statistics queries composed from focused section mixins."""

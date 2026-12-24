@@ -8,17 +8,26 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPixmap
 from PySide6.QtWidgets import (
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QSizePolicy,
-    QTableWidget,
     QTabWidget,
     QVBoxLayout,
     QWidget,
 )
-from qfluentwidgets import CaptionLabel, PushButton, ScrollArea, SubtitleLabel
+from qfluentwidgets import (
+    CaptionLabel,
+    PushButton,
+    ScrollArea,
+    SimpleCardWidget,
+    SubtitleLabel,
+)
+
+from gui.components.tables import create_table
+from gui.fluent_theme import make_scroll_area_seamless, platform_accent_color
 
 from ....charts import DailyChart, PlatformChart
+
+NARROW_WIDTH = 760
 
 if TYPE_CHECKING:
     from gui.widgets.stats.dashboard import StatsWidget
@@ -28,7 +37,7 @@ else:
     _HostBase_StatsUiMixin = object
 
 
-class _SummaryCard(QWidget):
+class _SummaryCard(SimpleCardWidget):
     """Fluent summary card: identity dot + title + value (QSS-free)."""
 
     def __init__(self, title: str, value: str, unit: str, accent: str, parent=None):
@@ -77,7 +86,7 @@ class StatsUiMixin(_HostBase_StatsUiMixin):
         layout.setSpacing(8)
 
         header_layout = QHBoxLayout()
-        header_layout.addWidget(SubtitleLabel("통계 대시보드", self))
+        header_layout.addWidget(SubtitleLabel("통계", self))
         header_layout.addStretch()
 
         export_btn = PushButton("내보내기", self)
@@ -91,10 +100,16 @@ class StatsUiMixin(_HostBase_StatsUiMixin):
 
         cards_layout = QHBoxLayout()
         cards_layout.setSpacing(16)
-        self.total_card = _SummaryCard("전체 상품", "0", "건", "#7aa2f7")
-        self.danggeun_card = _SummaryCard("당근마켓", "0", "건", "#ff9e64")
-        self.bunjang_card = _SummaryCard("번개장터", "0", "건", "#bb9af7")
-        self.joonggonara_card = _SummaryCard("중고나라", "0", "건", "#9ece6a")
+        self.total_card = _SummaryCard("전체 매물", "0", "건", "#0078D4")
+        self.danggeun_card = _SummaryCard(
+            "당근마켓", "0", "건", platform_accent_color("danggeun")
+        )
+        self.bunjang_card = _SummaryCard(
+            "번개장터", "0", "건", platform_accent_color("bunjang")
+        )
+        self.joonggonara_card = _SummaryCard(
+            "중고나라", "0", "건", platform_accent_color("joonggonara")
+        )
         cards_layout.addWidget(self.total_card)
         cards_layout.addWidget(self.danggeun_card)
         cards_layout.addWidget(self.bunjang_card)
@@ -102,26 +117,13 @@ class StatsUiMixin(_HostBase_StatsUiMixin):
         layout.addLayout(cards_layout)
 
         charts_tabs = QTabWidget()
-        charts_tabs.setMinimumHeight(220)
         charts_tabs.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
         )
-
-        platform_widget = QWidget()
-        platform_layout = QVBoxLayout(platform_widget)
-        platform_layout.setContentsMargins(12, 12, 12, 12)
-        self.platform_chart = PlatformChart()
-        self.platform_chart.setMinimumHeight(180)
-        platform_layout.addWidget(self.platform_chart)
-        charts_tabs.addTab(platform_widget, "플랫폼 분포")
-
-        daily_widget = QWidget()
-        daily_layout = QVBoxLayout(daily_widget)
-        daily_layout.setContentsMargins(12, 12, 12, 12)
         self.daily_chart = DailyChart()
-        self.daily_chart.setMinimumHeight(180)
-        daily_layout.addWidget(self.daily_chart)
-        charts_tabs.addTab(daily_widget, "최근 7일 추이")
+        charts_tabs.addTab(self._padded(self.daily_chart), "최근 7일 새 매물")
+        self.platform_chart = PlatformChart()
+        charts_tabs.addTab(self._padded(self.platform_chart), "플랫폼별 매물")
         layout.addWidget(charts_tabs)
 
         tables_tabs = QTabWidget()
@@ -130,71 +132,61 @@ class StatsUiMixin(_HostBase_StatsUiMixin):
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding
         )
 
-        self.recent_table = self._create_table(
-            ["플랫폼", "제목", "가격", "키워드", "시간"], stretch_col=1
+        # 사용자가 가장 자주 찾는 시세를 첫 탭에 둔다.
+        self.analysis_table = create_table(
+            ["키워드", "가격 정보", "하위 25%", "중간 가격", "상위 25%"],
+            stretch=0,
+            widths={1: 90, 2: 120, 3: 120, 4: 120},
+            right_aligned=(1, 2, 3, 4),
         )
-        self.recent_table.setColumnWidth(0, 90)
-        self.recent_table.setColumnWidth(2, 120)
-        self.recent_table.setColumnWidth(3, 140)
-        self.recent_table.setColumnWidth(4, 80)
+        tables_tabs.addTab(self._padded(self.analysis_table), "키워드 시세")
+
+        self.price_table = create_table(
+            ["제목", "이전 가격", "현재 가격", "변동"],
+            stretch=0,
+            widths={1: 120, 2: 120, 3: 100},
+            right_aligned=(1, 2),
+        )
+        self.price_table.cellDoubleClicked.connect(self.on_table_double_click)
+        tables_tabs.addTab(self._padded(self.price_table), "가격 변동")
+
+        self.status_history_table = create_table(
+            ["플랫폼", "제목", "이전 상태", "현재 상태", "변경"],
+            stretch=1,
+            widths={0: 84, 2: 100, 3: 100, 4: 100},
+        )
+        self.status_history_table.cellDoubleClicked.connect(self.on_table_double_click)
+        tables_tabs.addTab(self._padded(self.status_history_table), "판매 상태 변경")
+
+        self.recent_table = create_table(
+            ["플랫폼", "제목", "가격", "키워드", "발견"],
+            stretch=1,
+            widths={0: 84, 2: 116, 3: 140, 4: 92},
+            right_aligned=(2,),
+        )
         self.recent_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.recent_table.customContextMenuRequested.connect(self.show_context_menu)
         self.recent_table.cellDoubleClicked.connect(self.on_table_double_click)
-        tables_tabs.addTab(self._table_tab(self.recent_table), "최근 발견 상품")
-
-        self.price_table = self._create_table(
-            ["상품", "이전 가격", "현재 가격", "시간"], stretch_col=0
-        )
-        self.price_table.setColumnWidth(1, 120)
-        self.price_table.setColumnWidth(2, 120)
-        self.price_table.setColumnWidth(3, 120)
-        self.price_table.cellDoubleClicked.connect(self.on_table_double_click)
-        tables_tabs.addTab(self._table_tab(self.price_table), "가격 변동")
-
-        self.analysis_table = self._create_table(
-            ["키워드", "매물 수", "최저가", "평균가", "최고가"], stretch_col=0
-        )
-        self.analysis_table.setColumnWidth(1, 80)
-        self.analysis_table.setColumnWidth(2, 120)
-        self.analysis_table.setColumnWidth(3, 120)
-        self.analysis_table.setColumnWidth(4, 120)
-        tables_tabs.addTab(self._table_tab(self.analysis_table), "키워드 시세")
-
-        self.status_history_table = self._create_table(
-            ["플랫폼", "제목", "이전 상태", "현재 상태", "시간"],
-            stretch_col=1,
-        )
-        self.status_history_table.setColumnWidth(0, 90)
-        self.status_history_table.setColumnWidth(2, 110)
-        self.status_history_table.setColumnWidth(3, 110)
-        self.status_history_table.setColumnWidth(4, 150)
-        self.status_history_table.cellDoubleClicked.connect(self.on_table_double_click)
-        tables_tabs.addTab(self._table_tab(self.status_history_table), "판매 상태 변경")
+        tables_tabs.addTab(self._padded(self.recent_table), "최근 발견")
 
         layout.addWidget(tables_tabs, 1)
 
         scroll.setWidget(content_widget)
+        make_scroll_area_seamless(scroll)
         main_layout.addWidget(scroll)
 
-    def _create_table(self, headers: list[str], stretch_col: int) -> QTableWidget:
-        table = QTableWidget()
-        table.setColumnCount(len(headers))
-        table.setHorizontalHeaderLabels(headers)
-        h_header = table.horizontalHeader()
-        if h_header is not None:
-            h_header.setSectionResizeMode(stretch_col, QHeaderView.ResizeMode.Stretch)
-        table.setAlternatingRowColors(True)
-        table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
-        v_header = table.verticalHeader()
-        if v_header is not None:
-            v_header.setVisible(False)
-            v_header.setDefaultSectionSize(40)
-        return table
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # 좁은 창에서는 키워드 이름과 중간 가격을 먼저 보여준다.
+        narrow = self.width() < NARROW_WIDTH
+        self.analysis_table.setColumnHidden(1, narrow)
+        for column in (2, 3, 4):
+            self.analysis_table.setColumnWidth(column, 104 if narrow else 120)
 
-    def _table_tab(self, table: QTableWidget) -> QWidget:
-        widget = QWidget()
-        layout = QVBoxLayout(widget)
-        layout.setContentsMargins(8, 12, 8, 8)
-        layout.addWidget(table)
-        return widget
+    @staticmethod
+    def _padded(content: QWidget) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.addWidget(content)
+        return page

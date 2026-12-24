@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QWidget
 from qfluentwidgets import InfoBar, InfoBarPosition
 
 from gui.main.threads import MonitorThread
+from gui.market_format import platform_label
 from monitor_engine import MonitorEngine
 
 
@@ -189,7 +190,8 @@ class MonitoringMixin(QWidget):
         # (first cycle, new-search baseline, burst limit); keep the tray consistent.
         if not getattr(item, "notification_suppressed", False):
             self.tray_icon.show_notification(
-                f"새 상품 - {item.platform}", f"{item.title}\n{item.price}"
+                f"새 매물 - {platform_label(item.platform)}",
+                f"{item.title}\n{item.price}",
             )
 
         self._mark_live_data_dirty(reason="new_item")
@@ -222,6 +224,7 @@ class MonitoringMixin(QWidget):
 
         # Update keywords
         self.keyword_widget.refresh_list()
+        self._refresh_home()
 
         # Restart if running (non-blocking; the new engine starts after the old thread exits)
         if self.monitor_thread and self.monitor_thread.isRunning():

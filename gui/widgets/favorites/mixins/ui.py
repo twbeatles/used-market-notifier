@@ -5,9 +5,13 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Qt
 
 # gui/favorites_widget.py
-from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QTableWidget, QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout, QTableWidget, QVBoxLayout
+from qfluentwidgets import CaptionLabel, PushButton, SubtitleLabel
 from qfluentwidgets import FluentIcon as FIF
-from qfluentwidgets import PushButton, SubtitleLabel
+
+from gui.components.tables import create_table
+from gui.design_tokens import DEFAULT_SPACING, PAGE_MARGIN
+from gui.loading_spinner import EmptyStateWidget
 
 if TYPE_CHECKING:
     from gui.widgets.favorites.widget import FavoritesWidget
@@ -16,64 +20,84 @@ if TYPE_CHECKING:
 else:
     _HostBase_FavoritesUiMixin = object
 
+COL_PLATFORM, COL_TITLE, COL_PRICE, COL_TARGET, COL_NOTES, COL_ADDED = range(6)
+# 이보다 좁으면 플랫폼·메모·추가한 때를 숨겨 제목 폭을 지킨다.
+NARROW_WIDTH = 760
+
 
 class FavoritesUiMixin(_HostBase_FavoritesUiMixin):
     """Ui behavior."""
 
     def setup_ui(self):
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(24, 24, 24, 24)
-        layout.setSpacing(8)
+        layout.setContentsMargins(PAGE_MARGIN, PAGE_MARGIN, PAGE_MARGIN, PAGE_MARGIN)
+        layout.setSpacing(DEFAULT_SPACING)
 
-        # Header
         header_layout = QHBoxLayout()
+        header_layout.setSpacing(DEFAULT_SPACING)
         header_layout.addWidget(SubtitleLabel("즐겨찾기", self))
-
+        self.count_label = CaptionLabel("0건", self)
+        header_layout.addWidget(self.count_label)
         header_layout.addStretch()
 
-        refresh_btn = PushButton("새로고침", self)
-        refresh_btn.clicked.connect(self.refresh_list)
-        header_layout.addWidget(refresh_btn)
-
+        self.open_btn = PushButton("매물 페이지 열기", self)
+        self.open_btn.clicked.connect(lambda: self.open_link(self.table.currentRow()))
+        self.edit_btn = PushButton("목표가·메모 수정", self)
+        self.edit_btn.clicked.connect(
+            lambda: self.edit_favorite(self.table.currentRow())
+        )
+        self.delete_btn = PushButton("삭제", self)
+        self.delete_btn.clicked.connect(
+            lambda: self.delete_favorite(self.table.currentRow())
+        )
+        for button in (self.open_btn, self.edit_btn, self.delete_btn):
+            header_layout.addWidget(button)
         layout.addLayout(header_layout)
 
-        # Table
-        self.table = QTableWidget()
-        self.table.setColumnCount(6)
-        self.table.setHorizontalHeaderLabels(
-            ["플랫폼", "제목", "가격", "목표가", "메모", "등록일"]
+        self.table = create_table(
+            ["플랫폼", "제목", "가격", "목표가", "메모", "추가한 때"],
+            stretch=COL_TITLE,
+            widths={
+                COL_PLATFORM: 84,
+                COL_PRICE: 116,
+                COL_TARGET: 170,
+                COL_NOTES: 160,
+                COL_ADDED: 100,
+            },
+            right_aligned=(COL_PRICE, COL_TARGET),
+            parent=self,
         )
-        h_header = self.table.horizontalHeader()
-        if h_header is not None:
-            h_header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-
-        # Table style
-        self.table.setAlternatingRowColors(True)
-        self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
-        v_header = self.table.verticalHeader()
-        if v_header is not None:
-            v_header.setVisible(False)
-            v_header.setDefaultSectionSize(40)
-        self.table.setSortingEnabled(True)  # Enable column sorting
-
-        layout.addWidget(self.table)
-
-        # Empty state placeholder
-        from gui.loading_spinner import EmptyStateWidget
+        self.table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
+        self.table.setSortingEnabled(True)
+        self.table.horizontalHeader().setSortIndicator(
+            COL_ADDED, Qt.SortOrder.DescendingOrder
+        )
+        self.table.itemSelectionChanged.connect(self._sync_actions)
+        layout.addWidget(self.table, 1)
 
         self.empty_state = EmptyStateWidget(
             icon=FIF.HEART,
-            title="즐겨찾기가 비어있습니다",
-            message="관심있는 매물을 즐겨찾기에 추가해보세요.\n매물 목록에서 우클릭 → '즐겨찾기 추가'",
+            title="즐겨찾기가 비어 있습니다",
+            message="매물 화면에서 매물을 고르고 '즐겨찾기 추가'를 누르세요.\n"
+            "목표가를 정해 두면 그 가격 이하로 내려왔을 때 표시해 드립니다.",
             parent=self,
         )
         self.empty_state.hide()
-        layout.addWidget(self.empty_state)
+        layout.addWidget(self.empty_state, 1)
 
-        # Context menu
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self.show_context_menu)
         self.table.cellDoubleClicked.connect(self.on_double_click)
 
         self.refresh_list()
+
+    def _sync_actions(self) -> None:
+        has_row = bool(self.table.selectedItems())
+        for button in (self.open_btn, self.edit_btn, self.delete_btn):
+            button.setEnabled(has_row)
+
+    def resizeEvent(self, a0):
+        super().resizeEvent(a0)
+        narrow = self.width() < NARROW_WIDTH
+        for column in (COL_PLATFORM, COL_NOTES, COL_ADDED):
+            self.table.setColumnHidden(column, narrow)
