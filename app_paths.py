@@ -33,4 +33,19 @@ def ensure_app_root_cwd() -> Path:
     return root
 
 
-__all__ = ["app_root", "ensure_app_root_cwd"]
+def use_installed_playwright_browsers() -> None:
+    """Let the frozen exe use browsers from ``playwright install``.
+
+    Playwright looks for browsers inside the bundle when ``sys.frozen`` is set,
+    but the exe does not ship them. An explicit user setting is kept.
+    """
+    if not getattr(sys, "frozen", False):
+        return
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        os.environ.setdefault(
+            "PLAYWRIGHT_BROWSERS_PATH", str(Path(local_app_data) / "ms-playwright")
+        )
+
+
+__all__ = ["app_root", "ensure_app_root_cwd", "use_installed_playwright_browsers"]

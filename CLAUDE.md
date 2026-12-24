@@ -1040,6 +1040,19 @@ Site survey and evidence: `specs/003-marketplace-refresh/research.md`.
   unresolved lazy import.
 - Verification: `python -m unittest discover -s tests -q` → 261 tests. Released as **v1.4.0**.
 
+## 2026-12 Frozen Exe Fixes (after v1.4.0)
+
+- `used_market_notifier.spec` filters unused Qt DLLs, non-Korean Qt translations and macOS/Linux Selenium Manager after `Analysis`
+  ("Size trimming"). The build fails when a remaining Qt binary still links to a removed DLL.
+- Selenium loads `selenium.webdriver.chrome.webdriver` lazily; it must stay in `hiddenimports`. Do not use
+  `collect_submodules("selenium.webdriver")`: it conflicts with the excluded `distutils`.
+- Playwright looks for browsers inside the bundle when frozen. `app_paths.use_installed_playwright_browsers()` points it to
+  `%LOCALAPPDATA%\ms-playwright` unless `PLAYWRIGHT_BROWSERS_PATH` is already set.
+- `UiSetupMixin.resizeEvent` can run before `navigationInterface` exists on a real display; offscreen tests do not show this.
+- `--smoke` only imports modules. Before a release also run the exe with `--cli` and open its window.
+- PySide6 6.12.0 collapses the text field of `qfluentwidgets.SpinBox` to 1px (values look blank). Use the version pinned in
+  `requirements.txt` (6.12.1) for builds and local runs.
+
 ## Spec Kit / Spec-Driven Development (AI 에이전트 필독)
 
 > 이 블록은 GitHub Spec Kit 활성화 및 기능 명세 작업 결과를 AI 에이전트가 바로 쓰도록 정리한 안내입니다.

@@ -36,6 +36,27 @@ class AppPathsTest(unittest.TestCase):
                 os.chdir(old)
 
 
+class PlaywrightBrowsersPathTest(unittest.TestCase):
+    def _run(self, frozen: bool, **env: str) -> str | None:
+        with (
+            mock.patch.object(sys, "frozen", frozen, create=True),
+            mock.patch.dict(os.environ, env, clear=True),
+        ):
+            app_paths.use_installed_playwright_browsers()
+            return os.environ.get("PLAYWRIGHT_BROWSERS_PATH")
+
+    def test_frozen_exe_uses_installed_browsers(self):
+        self.assertEqual(
+            self._run(True, LOCALAPPDATA="base"), str(Path("base") / "ms-playwright")
+        )
+
+    def test_user_setting_and_source_runs_are_untouched(self):
+        self.assertEqual(
+            self._run(True, LOCALAPPDATA="base", PLAYWRIGHT_BROWSERS_PATH="own"), "own"
+        )
+        self.assertIsNone(self._run(False, LOCALAPPDATA="base"))
+
+
 class SetupLoggingTest(unittest.TestCase):
     def setUp(self):
         self._root_handlers = list(logging.getLogger().handlers)

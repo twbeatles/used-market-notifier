@@ -400,6 +400,24 @@ class MainWindowFlowTest(_TempDbTest):
         self.assertEqual((edited.custom_interval, edited.group_name), (15, "노트북"))
 
 
+class EarlyResizeTest(unittest.TestCase):
+    """A real display sends a resize event before the navigation bar exists."""
+
+    def test_resize_before_navigation_is_ignored(self):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtCore import QSize
+        from PySide6.QtGui import QResizeEvent
+        from PySide6.QtWidgets import QApplication
+
+        from gui.main.window_mixins.ui_setup import UiSetupMixin
+
+        app = QApplication.instance() or QApplication([])
+        self.assertIsNotNone(app)
+        widget = UiSetupMixin()
+        widget.resizeEvent(QResizeEvent(QSize(800, 600), QSize(0, 0)))
+        widget.deleteLater()
+
+
 class ThemeModeTest(unittest.TestCase):
     def test_explicit_mode_is_not_overridden_by_system_poll(self):
         from unittest import mock

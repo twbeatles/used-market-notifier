@@ -45,11 +45,15 @@ class UiSetupMixin(QWidget):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        # 실제 화면에서는 창 생성 도중, 내비게이션이 생기기 전에도 호출된다.
+        navigation = getattr(self, "navigationInterface", None)
+        if navigation is None:
+            return
         compact = self.height() < NAV_FULL_HEIGHT
         # 비어 있는 가운데 스크롤 영역이 버튼 자리를 차지하지 않게 한다.
-        self.navigationInterface.scrollArea.setMinimumHeight(1)
+        navigation.scrollArea.setMinimumHeight(1)
         size = NAV_COMPACT_BUTTON_SIZE if compact else NAV_BUTTON_SIZE
-        for button in self.navigationInterface.items.values():
+        for button in navigation.items.values():
             if button.height() != size[1]:
                 button.setFixedSize(*size)
 

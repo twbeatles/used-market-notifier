@@ -73,10 +73,14 @@ Notes:
 - Data-integrity features added in 2026-03 (metadata enrichment, delivery logs,
   sale-status history, settings recovery) are source/database changes only and
   do not require extra PyInstaller hidden imports.
+- Unused Qt DLLs, non-Korean Qt translations and the macOS/Linux Selenium
+  Manager binaries are filtered out after `Analysis` (see "Size trimming").
+  If the GUI starts using QtNetwork/QtQml/QtPdf, update `_UNUSED_QT_DLLS`.
 """
 
 import os
 import sys
+from PyInstaller.depend.bindepend import get_imports
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 block_cipher = None
@@ -107,6 +111,9 @@ hiddenimports = [
     "selenium",
     "selenium.webdriver",
     "selenium.webdriver.chrome",
+    # Selenium loads the driver class lazily by name; without this entry the
+    # frozen exe cannot start Chrome.
+    "selenium.webdriver.chrome.webdriver",
     "selenium.webdriver.chrome.service",
     "selenium.webdriver.chrome.options",
     "selenium.webdriver.common.by",
@@ -380,6 +387,56 @@ _py3t_dest = 'python3t.dll'
 if os.path.isfile(_py3t_dll) and not any(
         (b[0] or '').lower() == _py3t_dest for b in a.binaries):
     a.binaries.append((_py3t_dest, _py3t_dll, 'BINARY'))
+
+# --- Size trimming -------------------------------------------------------
+# `excludes` only drops Python modules. Qt plugins still pull these DLLs in,
+# although the app uses QtCore/Gui/Widgets/Svg/SvgWidgets/Xml only.
+_UNUSED_QT_DLLS = {
+    "qt6network.dll",
+    "qt6opengl.dll",
+    "qt6pdf.dll",
+    "qt6qml.dll",
+    "qt6qmlmeta.dll",
+    "qt6qmlmodels.dll",
+    "qt6qmlworkerscript.dll",
+    "qt6quick.dll",
+    "qt6virtualkeyboard.dll",
+    # Plugins that need the DLLs above (PDF images, on-screen keyboard, TUIO).
+    "qpdf.dll",
+    "qtvirtualkeyboardplugin.dll",
+    "qtuiotouchplugin.dll",
+}
+
+
+def _is_unused_entry(dest_name):
+    path = dest_name.replace("\\", "/").lower()
+    name = path.rsplit("/", 1)[-1]
+    if path.startswith("pyside6/"):
+        if name in _UNUSED_QT_DLLS:
+            return True
+        # Keep the Korean Qt translations only.
+        return "/translations/" in path and not name.endswith("_ko.qm")
+    # Selenium Manager for other operating systems.
+    return path.startswith("selenium/") and name == "selenium-manager"
+
+
+a.binaries = [entry for entry in a.binaries if not _is_unused_entry(entry[0])]
+a.datas = [entry for entry in a.datas if not _is_unused_entry(entry[0])]
+
+if not any(entry[0] == "selenium.webdriver.chrome.webdriver" for entry in a.pure):
+    raise SystemExit("selenium.webdriver.chrome.webdriver was not collected")
+
+# Fail the build if a bundled Qt binary still links to a removed DLL
+# (a new Qt version or another CPU architecture may differ).
+_broken_links = sorted(
+    f"{dest_name} -> {library}"
+    for dest_name, source, _kind in a.binaries
+    if dest_name.lower().startswith(("pyside6", "shiboken6"))
+    for library, _resolved in get_imports(source)
+    if os.path.basename(library).lower() in _UNUSED_QT_DLLS
+)
+if _broken_links:
+    raise SystemExit("Removed Qt DLLs are still required: " + "; ".join(_broken_links))
 
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 

@@ -158,12 +158,13 @@ def run_check_update() -> int:
 
 def main():
     """Main entry point."""
-    from app_paths import ensure_app_root_cwd
+    from app_paths import ensure_app_root_cwd, use_installed_playwright_browsers
     from version import __version__
 
     # Relative data paths (settings.json, listings.db, notifier.log, backup/) must not
     # depend on where the app was launched from.
     ensure_app_root_cwd()
+    use_installed_playwright_browsers()
 
     parser = argparse.ArgumentParser(description="Used Market Notifier")
     parser.add_argument("--cli", action="store_true", help="Run without the GUI")
