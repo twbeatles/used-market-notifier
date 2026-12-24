@@ -1,10 +1,10 @@
 {
   "payload": {
-    "artifact_url": "https://github.com/twbeatles/used-market-notifier/releases/download/v1.4.0/UsedMarketNotifier-v1.4.0.exe",
-    "expires_at": "2027-12-24T12:04:28Z",
-    "sha256": "e312faffeee14a26f7285b9650336861b549d8604efef95c7960defc876efd4c",
-    "size": 112108869,
-    "version": "1.4.0"
+    "artifact_url": "https://github.com/twbeatles/used-market-notifier/releases/download/v1.4.1/UsedMarketNotifier-v1.4.1.exe",
+    "expires_at": "2027-12-24T12:40:40Z",
+    "sha256": "fccca5a5efdc3ddb91ead1311aac064c8c74f1ae5044545883df2d24a6a14121",
+    "size": 91532446,
+    "version": "1.4.1"
   },
-  "signature": "ccylzLUUKFiJSFNlQWxltQiR3tMLXxq1x7CKsE6Rbq+xUuLqUC2YxWbjjhIq9h5kRiWnOJMNSa/w9yCUft44Bg=="
+  "signature": "xPtWeAlFju03E1FeoHzVZHZT0/huTfI3OWVVBAV0ynMzRtTQS44SB2oEi8zv1z5bSTEnFiZiw1Xo0bOQJG53Cg=="
 }
