@@ -17,4 +17,4 @@
 - [x] T005 README 테스트 수 갱신, CLAUDE.md dated note 추가
 - [x] T006 전체 게이트 (unittest + pyright + ruff) — 아래 T008 전 재확인
 - [x] T007 버전 1.4.2 bump + 커밋 2건 + main 푸시 + 태그 푸시
-- [ ] T008 CI 릴리즈 확인 + 로컬 pyinstaller 빌드 검증
+- [x] T008 CI 릴리즈 확인 + 로컬 pyinstaller 빌드 검증 (Release 성공, v1.4.2 Latest, manifest 8e9d20f)
