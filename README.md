@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Playwright-1.50+-2EAD33?style=flat-square&logo=playwright&logoColor=white" alt="Playwright">
   <img src="https://img.shields.io/badge/Selenium-4.x-43B02A?style=flat-square&logo=selenium&logoColor=white" alt="Selenium">
   <img src="https://img.shields.io/badge/SQLite3-WAL_Mode-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite3">
-  <img src="https://img.shields.io/badge/Tests-218%20Passed-brightgreen?style=flat-square" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-284%20Passed-brightgreen?style=flat-square" alt="Tests">
   <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License">
 </p>
 
@@ -48,7 +48,7 @@
 | **중고나라** (`joonggonara` / Cafe) | 네이버 카페 최신순 검색 + `cafe_main` iframe 파싱 | ✅ 지원 | 텔레그램 / 디스코드 / 슬랙 | 거래지역 메타데이터 보강 | 🟢 **2026-12 검증 완료** (정상 동작) |
 
 > ⚠️ **유지보수 및 사이트 구조 변경 안내:**  
-> 웹 스크래핑 특성상 각 거래 플랫폼의 프론트엔드 DOM 구조 변경, 보안 정책 업데이트 시 일시적으로 검색이 실패할 수 있습니다. 본 프로젝트는 261개 단위/통합 회귀 테스트와 라이브 스모크 테스트(`scripts/live_smoke.py`) 파이프라인을 유지하며 지속적으로 업데이트되고 있습니다. 이상 동작 발견 시 [Issues](https://github.com/twbeatles/used-market-notifier/issues)에 제보해 주시면 빠르게 패치됩니다.
+> 웹 스크래핑 특성상 각 거래 플랫폼의 프론트엔드 DOM 구조 변경, 보안 정책 업데이트 시 일시적으로 검색이 실패할 수 있습니다. 본 프로젝트는 284개 단위/통합 회귀 테스트와 라이브 스모크 테스트(`scripts/live_smoke.py`) 파이프라인을 유지하며 지속적으로 업데이트되고 있습니다. 이상 동작 발견 시 [Issues](https://github.com/twbeatles/used-market-notifier/issues)에 제보해 주시면 빠르게 패치됩니다.
 
 ---
 
@@ -407,8 +407,8 @@ used-market-notifier/
 
 ### 1. 테스트 실행
 ```bash
-# 전체 단위/통합 회귀 테스트 실행 (218개 테스트 케이스)
-python -m unittest discover -s tests -q
+# 전체 단위/통합 회귀 테스트 실행 (284개 테스트 케이스, 프로젝트 .venv 기준)
+.\.venv\Scripts\python.exe -m unittest discover -s tests -q
 ```
 
 ### 2. 정적 타입 검사

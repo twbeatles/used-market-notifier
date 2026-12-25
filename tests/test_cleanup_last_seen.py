@@ -66,6 +66,28 @@ class CleanupLastSeenTest(unittest.TestCase):
         )
         self.assertEqual(preview["delete_count"], 0)
 
+    def test_cleanup_prunes_ancient_search_stats_but_keeps_recent(self):
+        self.db.record_search_stats("old-kw", "bunjang", 3, 0)
+        self.db.conn.execute(
+            "UPDATE search_stats SET checked_at = datetime('now', '-91 days') "
+            "WHERE keyword = 'old-kw'"
+        )
+        self.db.conn.commit()
+        self.db.record_search_stats("new-kw", "bunjang", 3, 0)
+
+        self.db.cleanup_old_listings(
+            days=30, exclude_favorites=True, exclude_noted=True
+        )
+
+        rows = {
+            row[0]: row[1]
+            for row in self.db.conn.execute(
+                "SELECT keyword, COUNT(*) FROM search_stats GROUP BY keyword"
+            )
+        }
+        self.assertNotIn("old-kw", rows)
+        self.assertEqual(rows.get("new-kw"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

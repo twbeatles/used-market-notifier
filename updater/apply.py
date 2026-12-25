@@ -9,6 +9,13 @@ import time
 from updater.installer import apply_staged_update, write_update_result
 from updater.process import is_process_running
 
+# 부모 프로세스는 정상 종료에 최대 60초를 쓸 수 있다
+# (gui/main/window_mixins/updater.py: stop_monitoring(wait=True, timeout_ms=60000)).
+# 헬퍼가 먼저 포기하면 업데이트가 실패하므로 여유 있게 기다린다.
+_PARENT_EXIT_WAIT_SECONDS = 70.0
+_PARENT_EXIT_POLL_INTERVAL_SECONDS = 0.1
+_PARENT_EXIT_POLLS = int(_PARENT_EXIT_WAIT_SECONDS / _PARENT_EXIT_POLL_INTERVAL_SECONDS)
+
 
 def handle_apply_update(args) -> int:
     target = args.update_target
@@ -20,10 +27,10 @@ def handle_apply_update(args) -> int:
     result_file = args.update_result_file
 
     if parent_pid and parent_pid > 0:
-        for _ in range(150):
+        for _ in range(_PARENT_EXIT_POLLS):
             if not is_process_running(parent_pid):
                 break
-            time.sleep(0.1)
+            time.sleep(_PARENT_EXIT_POLL_INTERVAL_SECONDS)
         if is_process_running(parent_pid):
             error_message = (
                 f"부모 프로세스 종료 대기 시간을 초과했습니다: pid={parent_pid}"

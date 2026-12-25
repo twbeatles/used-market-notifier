@@ -9,6 +9,11 @@ _LAST_SEEN_EXPR = (
     "WHERE listing_last_seen.listing_id = listings.id), listings.created_at)"
 )
 
+# 검색 통계 보존 기간(일). 사이클마다 쌓이므로 오래된 행은 정리한다.
+# 90일은 개별 검색 주기(custom_interval, 분 단위)의 현실적 상한을 넉넉히 넘으며,
+# 알림 기준선(search_baselines)과 최근 통계 조회에는 영향을 주지 않는다.
+SEARCH_STATS_RETENTION_DAYS = 90
+
 
 class MaintenanceMixin:
     def add_search_history(self, keyword: str):
@@ -172,6 +177,16 @@ class MaintenanceMixin:
             """
             cursor.execute(delete_query, params)
             deleted_count = cursor.rowcount
+
+            # 검색 통계는 사이클마다 쌓이므로 보존 기간이 지난 행을 함께 정리한다.
+            # (알림 기준선 search_baselines는 유지된다.)
+            cursor.execute(
+                """
+                DELETE FROM search_stats
+                WHERE checked_at < datetime('now', ?)
+                """,
+                (f"-{SEARCH_STATS_RETENTION_DAYS} days",),
+            )
 
             self.conn.commit()
             self._invalidate_cache()

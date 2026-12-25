@@ -1053,6 +1053,27 @@ Site survey and evidence: `specs/003-marketplace-refresh/research.md`.
 - PySide6 6.12.0 collapses the text field of `qfluentwidgets.SpinBox` to 1px (values look blank). Use the version pinned in
   `requirements.txt` (6.12.1) for builds and local runs.
 
+## 2026-12 Follow-up Fixes (specs/004-audit-followup, specs/005-followup-fixes)
+
+This section records behavior changes after v1.4.1 and overrides older text if any conflict exists.
+
+- Settings save is checked: `persist_settings_form()` returns `bool`; both save paths
+  (`gui/pages/settings_page.py`, `gui/settings_panels/mixins/persistence.py`) show a
+  failure InfoBar and skip follow-up apply on failure.
+- `custom_interval` is consumed only when a cycle has at least one `search_ok` platform
+  (`engine/search_flow.py: _last_search_any_ok`); failed cycles retry via `search_stats`.
+- `SingleInstanceGuard.degraded` marks fail-open lock errors; the app warns and the
+  window skips auto-start for that session (`gui/app.py`, `gui/main/window.py`,
+  `gui/main/window_mixins/maintenance.py:_auto_start_allowed`).
+- Sold listings never trigger price-change notifications (stored status decides).
+- Burst-suppressed notifications are logged as `skipped_burst_limit` telemetry.
+- Fuzzy dedupe matches on `price_numeric`, not the display string.
+- Keyword dialog warns on gu/si-level location input (`looks_like_above_dong_level`).
+- CLI start/close share one event loop (`main.py: _run_cli_session`).
+- Update helper waits 70s for parent exit (covers the 60s graceful-stop budget).
+- `cleanup_old_listings` prunes `search_stats` older than 90 days (`SEARCH_STATS_RETENTION_DAYS`).
+- Canonical test env is the project `.venv` (`QT_QPA_PLATFORM=offscreen` for GUI tests).
+
 ## Spec Kit / Spec-Driven Development (AI 에이전트 필독)
 
 > 이 블록은 GitHub Spec Kit 활성화 및 기능 명세 작업 결과를 AI 에이전트가 바로 쓰도록 정리한 안내입니다.

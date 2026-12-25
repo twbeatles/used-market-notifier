@@ -340,19 +340,19 @@ class MonitorThread(QThread):
 
 ### 비동기 + QThread 패턴
 ```python
-# Windows에서 asyncio 정책 설정 (버전 호환)
-if sys.platform == "win32":
-    selector_policy = getattr(asyncio, "WindowsSelectorEventLoopPolicy", None)
-    if selector_policy is not None:
-        asyncio.set_event_loop_policy(selector_policy())
+# ❌ asyncio.set_event_loop_policy 사용 금지 (AGENTS.md).
+# Windows Selector 루프는 subprocess를 지원하지 않아 Playwright가 기동하지 못한다.
 
-# QThread 내 asyncio 실행
-def run(self):
+# ✅ QThread 내 asyncio 실행 (gui/main/threads.py: new_engine_event_loop)
+def new_engine_event_loop():
     if sys.platform == "win32":
-        proactor_policy = getattr(asyncio, "WindowsProactorEventLoopPolicy", None)
-        if proactor_policy is not None:
-            asyncio.set_event_loop_policy(proactor_policy())
-    self.loop = asyncio.new_event_loop()
+        proactor = getattr(asyncio, "ProactorEventLoop", None)
+        if proactor is not None:
+            return proactor()
+    return asyncio.new_event_loop()
+
+def run(self):
+    self.loop = new_engine_event_loop()
     asyncio.set_event_loop(self.loop)
     try:
         self.loop.run_until_complete(self.engine.start())
