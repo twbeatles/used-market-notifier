@@ -154,6 +154,50 @@ class SettingsHostTest(unittest.TestCase):
         self.assertEqual(state["calls"], [True])
         worker.return_value.start.assert_called_once()
 
+    def test_degraded_guard_skips_auto_start(self):
+        self.manager.settings.auto_start_monitoring = True
+        self.manager.settings.auto_cleanup_enabled = False
+        self.window.instance_guard_degraded = True
+        with mock.patch("gui.main.window_mixins.maintenance.QTimer") as timer:
+            self.window._run_startup_maintenance()
+        timer.singleShot.assert_not_called()
+
+    def test_healthy_guard_keeps_auto_start(self):
+        self.manager.settings.auto_start_monitoring = True
+        self.manager.settings.auto_cleanup_enabled = False
+        with mock.patch("gui.main.window_mixins.maintenance.QTimer") as timer:
+            self.window._run_startup_maintenance()
+        timer.singleShot.assert_called_once_with(1000, self.window.start_monitoring)
+
+    def test_persist_settings_form_returns_save_result(self):
+        with mock.patch.object(self.manager, "save", return_value=False):
+            self.assertIs(self.page.persist_settings_form(), False)
+        with mock.patch.object(self.manager, "save", return_value=True):
+            self.assertIs(self.page.persist_settings_form(), True)
+
+    def test_save_failure_shows_error_and_skips_apply(self):
+        with (
+            mock.patch.object(self.manager, "save", return_value=False),
+            mock.patch("gui.pages.settings_page.InfoBar") as bar,
+            mock.patch.object(self.window, "_apply_settings_after_save") as apply_after,
+        ):
+            self.page._on_save_clicked()
+
+        bar.error.assert_called_once()
+        bar.success.assert_not_called()
+        apply_after.assert_not_called()
+
+    def test_save_success_shows_success_and_applies(self):
+        with (
+            mock.patch("gui.pages.settings_page.InfoBar") as bar,
+            mock.patch.object(self.window, "_apply_settings_after_save") as apply_after,
+        ):
+            self.page._on_save_clicked()
+
+        bar.success.assert_called_once()
+        bar.error.assert_not_called()
+        apply_after.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

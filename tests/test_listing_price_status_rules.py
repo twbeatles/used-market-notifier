@@ -117,6 +117,30 @@ class ListingPriceStatusRulesTest(unittest.TestCase):
         self.db.add_listing(_bj(None))
         self.assertEqual(self._row("555")["sale_status"], "for_sale")
 
+    def test_fuzzy_duplicate_matches_same_numeric_price_format_variants(self):
+        base = Item(
+            platform="bunjang",
+            article_id="f1",
+            title="아이폰 15 프로 128GB",
+            price="500,000원",
+            link="https://m.bunjang.co.kr/products/900001",
+            keyword="아이폰",
+        )
+        self.db.add_listing(base)
+        for price in ("500000원", "50만원"):
+            variant = Item(
+                platform="bunjang",
+                article_id="f9",
+                title="아이폰 15 프로 128GB",
+                price=price,
+                link="https://m.bunjang.co.kr/products/900002",
+                keyword="아이폰",
+            )
+            self.assertTrue(
+                self.db.is_fuzzy_duplicate(variant),
+                f"same numeric price written as {price!r} should fuzzy-match",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

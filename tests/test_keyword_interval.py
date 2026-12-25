@@ -44,6 +44,34 @@ class KeywordIntervalTest(unittest.TestCase):
             )
         )
 
+    def test_failed_search_does_not_consume_interval(self):
+        import asyncio
+        from unittest import mock
+
+        kw = SearchKeyword(keyword="아이폰", platforms=["bunjang"], custom_interval=30)
+        self.engine.settings.settings.keywords = [kw]
+        key = self.engine._keyword_interval_key(kw)
+        with mock.patch.object(
+            self.engine, "search_keyword", side_effect=RuntimeError("boom")
+        ):
+            asyncio.run(self.engine.run_cycle())
+        self.assertNotIn(key, self.engine._keyword_last_run)
+
+    def test_all_platforms_failing_does_not_consume_interval(self):
+        import asyncio
+
+        kw = SearchKeyword(keyword="아이폰", platforms=["bunjang"], custom_interval=30)
+        self.engine.settings.settings.keywords = [kw]
+        key = self.engine._keyword_interval_key(kw)
+
+        async def _never_ready(platform: str, use_fallback: bool = False):
+            _ = (platform, use_fallback)
+            return False
+
+        self.engine._ensure_scraper = _never_ready
+        asyncio.run(self.engine.run_cycle())
+        self.assertNotIn(key, self.engine._keyword_last_run)
+
     def test_interval_keys_differ_by_location_and_platforms(self):
         a = SearchKeyword(keyword="아이폰", platforms=["danggeun"], location="강남")
         b = SearchKeyword(keyword="아이폰", platforms=["danggeun"], location="역삼동")

@@ -165,7 +165,7 @@ class SettingsPersistenceMixin(_HostBase_SettingsPersistenceMixin):
         except Exception:
             pass
 
-    def persist_settings_form(self) -> None:
+    def persist_settings_form(self) -> bool:
         """폼 값을 설정에 기록하고 저장 (UI 피드백 없음, 페이지/다이얼로그 공용)."""
         s = self.settings.settings
 
@@ -241,10 +241,16 @@ class SettingsPersistenceMixin(_HostBase_SettingsPersistenceMixin):
         s.tag_rules = list(self._tag_rules or [])
         s.message_templates = list(self._message_templates or [])
 
-        self.settings.save()
+        return bool(self.settings.save())
 
     def save_settings(self):
-        self.persist_settings_form()
+        if not self.persist_settings_form():
+            QMessageBox.warning(
+                self,
+                "저장 실패",
+                "설정을 저장하지 못했습니다. 디스크 여유 공간과 파일 권한을 확인한 뒤 다시 시도하세요.",
+            )
+            return
         QMessageBox.information(
             self,
             "저장 완료",

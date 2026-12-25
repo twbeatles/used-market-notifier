@@ -10,6 +10,17 @@ from gui.main.threads import MaintenanceCleanupThread
 class MaintenanceMixin(QWidget):
     """Runs one-shot startup cleanup/backup after the UI is shown."""
 
+    def _auto_start_allowed(self) -> bool:
+        """Session-only gate for automatic monitoring start."""
+        if not getattr(self.settings_manager.settings, "auto_start_monitoring", False):
+            return False
+        if getattr(self, "instance_guard_degraded", False):
+            self.publish_status(
+                "단일 실행 보호가 없어 자동 모니터링을 시작하지 않습니다."
+            )
+            return False
+        return True
+
     def _run_startup_maintenance(self):
         s = self.settings_manager.settings
 
@@ -40,7 +51,7 @@ class MaintenanceMixin(QWidget):
                 self._on_startup_cleanup_failed(str(e))
 
         # No cleanup, proceed with auto-start if enabled.
-        if s.auto_start_monitoring:
+        if self._auto_start_allowed():
             QTimer.singleShot(1000, self.start_monitoring)
 
     def _on_startup_cleanup_done(self, deleted_count: int):
@@ -60,7 +71,7 @@ class MaintenanceMixin(QWidget):
 
         self.monitor_page.start_btn.setEnabled(True)
 
-        if self.settings_manager.settings.auto_start_monitoring:
+        if self._auto_start_allowed():
             QTimer.singleShot(500, self.start_monitoring)
 
     def _on_startup_cleanup_failed(self, error: str):
@@ -70,7 +81,7 @@ class MaintenanceMixin(QWidget):
             self.log_widget.append_log(msg, "WARNING")
         self.monitor_page.start_btn.setEnabled(True)
 
-        if self.settings_manager.settings.auto_start_monitoring:
+        if self._auto_start_allowed():
             QTimer.singleShot(500, self.start_monitoring)
 
     def _check_auto_backup(self):

@@ -162,8 +162,16 @@ class SettingsPage(
         )
 
     def _on_save_clicked(self) -> None:
-        self.persist_settings_form()
-        self.settings.save()
+        ok = self.persist_settings_form()
+        ok = bool(self.settings.save()) and ok
+        if not ok:
+            InfoBar.error(
+                "저장 실패",
+                "설정을 저장하지 못했습니다. 디스크 여유 공간과 파일 권한을 확인한 뒤 다시 시도하세요.",
+                parent=self.window(),
+                position=InfoBarPosition.TOP,
+            )
+            return
         InfoBar.success(
             "저장 완료",
             "설정을 저장했습니다. 자동 태깅 규칙은 모니터링 재시작 시 적용됩니다.",

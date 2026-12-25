@@ -494,6 +494,101 @@ class TestMonitorEngineBehaviors(unittest.IsolatedAsyncioTestCase):
         if engine._executor is not None:
             engine._executor.shutdown(wait=True, cancel_futures=True)
 
+    async def test_sold_price_change_does_not_notify(self):
+        existing = Item(
+            platform="danggeun",
+            article_id="s1",
+            title="test phone",
+            price="10,000원",
+            link="https://example.com/s1",
+            keyword="test",
+        )
+        self.db.add_listing(existing)
+
+        engine = await self._make_engine(notifications_enabled=True)
+        scraper = _FakeScraper(items=[existing])
+        engine.primary_scrapers["danggeun"] = scraper
+        engine.primary_scraper_kind["danggeun"] = "playwright"
+        kw = SearchKeyword(keyword="test", platforms=["danggeun"])
+        await engine.search_keyword(kw, blocked_set=set())  # baseline
+        engine.is_first_run = False
+
+        changed = Item(
+            platform="danggeun",
+            article_id="s1",
+            title="test phone",
+            price="9,000원",
+            link="https://example.com/s1",
+            keyword="test",
+            sale_status="sold",
+        )
+        scraper.items = [changed]
+        send_calls = []
+
+        async def _capture(*args, **kwargs):
+            send_calls.append((args, kwargs))
+
+        engine.send_notifications = _capture
+        await engine.search_keyword(kw, blocked_set=set())
+
+        self.assertEqual(send_calls, [])
+        with self.db.lock:
+            cur = self.db.conn.cursor()
+            cur.execute("SELECT COUNT(*) AS c FROM sale_status_history")
+            self.assertGreater(cur.fetchone()["c"], 0)
+
+        if engine._executor is not None:
+            engine._executor.shutdown(wait=True, cancel_futures=True)
+
+    async def test_burst_overflow_records_skip_telemetry(self):
+        engine = await self._make_engine(notifications_enabled=True)
+        seed = Item(
+            platform="danggeun",
+            article_id="seed-0",
+            title="seed item",
+            price="50,000원",
+            link="https://example.com/seed-0",
+            keyword="test",
+        )
+        scraper = _FakeScraper(items=[seed])
+        engine.primary_scrapers["danggeun"] = scraper
+        engine.primary_scraper_kind["danggeun"] = "playwright"
+        kw = SearchKeyword(keyword="test", platforms=["danggeun"])
+        await engine.search_keyword(kw, blocked_set=set())  # baseline
+        engine.is_first_run = False
+
+        overflow = engine.NOTIFICATION_BURST_LIMIT + 1
+        scraper.items = [
+            Item(
+                platform="danggeun",
+                article_id=f"b{i}",
+                title=f"burst item number {i}",
+                price=f"{100_000 + i:,}원",
+                link=f"https://example.com/b{i}",
+                keyword="test",
+            )
+            for i in range(overflow)
+        ]
+        send_calls = []
+
+        async def _capture(*args, **kwargs):
+            send_calls.append((args, kwargs))
+
+        engine.send_notifications = _capture
+        await engine.search_keyword(kw, blocked_set=set())
+
+        self.assertEqual(len(send_calls), engine.NOTIFICATION_BURST_LIMIT)
+        with self.db.lock:
+            cur = self.db.conn.cursor()
+            cur.execute(
+                "SELECT COUNT(*) AS c FROM notification_delivery_log "
+                "WHERE status = 'skipped_burst_limit'"
+            )
+            self.assertEqual(cur.fetchone()["c"], 1)
+
+        if engine._executor is not None:
+            engine._executor.shutdown(wait=True, cancel_futures=True)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,6 +15,10 @@ class SingleInstanceGuard:
 
     def __init__(self, lock_path: str | Path):
         self.lock_path = str(lock_path)
+        # True when the lock could not be created for a reason other than a
+        # live instance (e.g. read-only folder): the app runs without
+        # duplicate-instance protection and must not auto-start monitoring.
+        self.degraded = False
         self._lock = QLockFile(self.lock_path)
         # 0 = never time out a live owner; a lock left by a crashed process is
         # detected as stale through its PID and taken over automatically.
@@ -34,6 +38,7 @@ class SingleInstanceGuard:
         logging.getLogger("SingleInstance").warning(
             f"Instance lock unavailable ({error}); continuing without single-instance guard"
         )
+        self.degraded = True
         return True
 
     def release(self) -> None:

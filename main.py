@@ -75,15 +75,19 @@ def run_cli(settings_manager=None):
     engine.on_new_item = lambda item: logger.info(f"New item: {item.title}")
     engine.on_error = lambda error: logger.error(error)
 
-    try:
-        # Keep the platform default loop (Proactor on Windows): Playwright needs
-        # subprocess support, which the Windows Selector loop does not provide.
-        asyncio.run(engine.start())
-    except KeyboardInterrupt:
-        logger.info("Stopping...")
-    finally:
-        asyncio.run(engine.close())
-        logger.info("Goodbye.")
+    async def _run_cli_session() -> None:
+        try:
+            await engine.start()
+        except KeyboardInterrupt:
+            logger.info("Stopping...")
+        finally:
+            await engine.close()
+            logger.info("Goodbye.")
+
+    # Keep the platform default loop (Proactor on Windows): Playwright needs
+    # subprocess support, which the Windows Selector loop does not provide.
+    # start()와 close()는 같은 루프에서 실행한다 (두 번의 asyncio.run() 금지).
+    asyncio.run(_run_cli_session())
 
 
 def run_gui(settings_manager=None):

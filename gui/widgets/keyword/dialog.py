@@ -1,8 +1,26 @@
 """Keyword edit dialog."""
 
+import re
 from dataclasses import replace
 
 from .common import *
+
+_ABOVE_DONG_SUFFIX_RE = re.compile(r"(구|시|군|도)$")
+_DONG_LIKE_SUFFIX_RE = re.compile(r"(동|읍|면|리)\d*$")
+
+
+def looks_like_above_dong_level(location: str | None) -> bool:
+    """구·시·군·도 단위 입력인지 추정한다.
+
+    당근 매물에는 동(읍·면·리) 이름만 나오므로, 동 이하 단위가 없는 지역
+    입력과는 매칭되는 매물이 없다. 저장을 막지는 않고 확인만 받는다.
+    """
+    text = (location or "").strip()
+    if not text:
+        return False
+    if _DONG_LIKE_SUFFIX_RE.search(text):
+        return False
+    return bool(_ABOVE_DONG_SUFFIX_RE.search(text))
 
 
 class KeywordEditDialog(QDialog):
@@ -194,6 +212,21 @@ class KeywordEditDialog(QDialog):
             )
             self.min_price_spin.setFocus()
             return
+
+        location = self.location_edit.text().strip()
+        if self.danggeun_check.isChecked() and looks_like_above_dong_level(location):
+            confirm = QMessageBox.question(
+                self,
+                "지역 확인",
+                "당근 매물에는 동 이름만 나옵니다. 구·시 단위 지역은 매물이 하나도 "
+                f"검색되지 않을 수 있습니다.\n입력: {location}\n"
+                "동 이름(예: 역삼동)으로 바꾸려면 '아니오'를 누르세요. "
+                "그대로 저장하려면 '예'를 누르세요.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            )
+            if confirm != QMessageBox.StandardButton.Yes:
+                self.location_edit.setFocus()
+                return
 
         self.accept()
 

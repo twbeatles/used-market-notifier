@@ -339,16 +339,17 @@ class ListingPersistenceMixin(_HostBase_ListingPersistenceMixin):
         """
         with self.lock:
             cursor = self.conn.cursor()
-            # Optimized: First filter by exact price match (reduces candidates significantly)
+            # 표시 문자열이 아닌 수치 가격으로 후보를 고른다: "500,000원"과
+            # "500000원"/"50만원"은 같은 매물로 취급한다.
             cursor.execute(
                 """
                 SELECT title FROM listings
                 WHERE platform = ?
-                AND price = ?
+                AND price_numeric = ?
                 AND created_at >= datetime('now', '-3 days')
                 LIMIT 20
             """,
-                (item.platform, item.price),
+                (item.platform, item.parse_price()),
             )
 
             candidates = cursor.fetchall()

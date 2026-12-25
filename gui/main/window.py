@@ -70,6 +70,9 @@ class MainWindow(  # pyright: ignore[reportIncompatibleMethodOverride]
         self.db = DatabaseManager(self.settings_manager.settings.db_path)
         self.engine = MonitorEngine(self.settings_manager, db=self.db)
         self.monitor_thread = None
+        # True when the single-instance lock was unavailable at startup:
+        # auto-monitoring stays off for this session (see gui/app.py).
+        self.instance_guard_degraded = False
         self._is_quitting = False
         self._live_data_dirty = {
             "home": False,

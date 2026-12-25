@@ -134,6 +134,19 @@ def _acquire_single_instance():
 
     guard = SingleInstanceGuard(app_root() / LOCK_FILE_NAME)
     if guard.acquire():
+        if getattr(guard, "degraded", False):
+            logging.getLogger("Main").warning(
+                "Single-instance lock unavailable; running without "
+                "duplicate-instance protection. Auto-monitoring is disabled "
+                "for this session."
+            )
+            QMessageBox.warning(
+                None,
+                "중고거래 알리미",
+                "단일 실행 잠금을 만들지 못했습니다.\n"
+                "중복 실행 보호 없이 시작합니다. 이번 실행에서는 자동 "
+                "모니터링을 시작하지 않습니다.",
+            )
         return guard
     logging.getLogger("Main").info("Another instance is already running; exiting")
     QMessageBox.information(
@@ -173,6 +186,7 @@ def main(settings_manager=None) -> None:
     setup_app_theme(app, manager.settings.theme_mode)
 
     window = MainWindow(settings_manager=manager)
+    window.instance_guard_degraded = bool(getattr(guard, "degraded", False))
     window.show()
     logging.getLogger("Main").info("main window shown (visible=%s)", window.isVisible())
 

@@ -291,6 +291,7 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                     )
                 platform_results[platform] = items_raw
 
+        self._last_search_any_ok = False
         for platform in active_platforms:
             if self._stop_requested():
                 self.logger.info(
@@ -299,6 +300,8 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                 break
             items_raw = platform_results.get(platform) or []
             search_ok = platform_search_ok.get(platform, False)
+            if search_ok:
+                self._last_search_any_ok = True
             # 기준선이 없는 (검색 조건, 플랫폼)의 결과는 알림 없이 저장만 한다.
             baseline_ready = self.db.has_search_baseline(signature, platform)
             raw_count = len(items_raw)
@@ -412,6 +415,14 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                     if wants_notify and notified >= self.NOTIFICATION_BURST_LIMIT:
                         overflow_new += 1
                         wants_notify = False
+                        self._log_notification_skip(
+                            NotificationJob(
+                                item=item,
+                                listing_id=listing_id,
+                            ),
+                            "skipped_burst_limit",
+                            "notification burst limit exceeded",
+                        )
                     item.notification_suppressed = not wants_notify
 
                     if self.settings.settings.auto_tagging_enabled and listing_id:
@@ -454,13 +465,31 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                             item, price_change["old_price"], price_change["new_price"]
                         )
 
-                    if (
+                    # 이미 거래가 끝난 매물의 가격 변동은 저장만 하고 알리지 않는다.
+                    # add_listing이 확정 지은 실제 저장 상태를 기준으로 삼는다.
+                    stored_status = None
+                    if listing_id is not None:
+                        stored = self.db.get_listing_by_id(listing_id)
+                        stored_status = (stored or {}).get("sale_status")
+                    price_wants_notify = (
                         not self.is_first_run
                         and notify_enabled
-                        and notified >= self.NOTIFICATION_BURST_LIMIT
-                    ):
+                        and stored_status != "sold"
+                    )
+                    if price_wants_notify and notified >= self.NOTIFICATION_BURST_LIMIT:
                         overflow_price += 1
-                    elif not self.is_first_run and notify_enabled:
+                        self._log_notification_skip(
+                            NotificationJob(
+                                item=item,
+                                is_price_change=True,
+                                old_price=price_change["old_price"],
+                                new_price=new_price_display,
+                                listing_id=listing_id,
+                            ),
+                            "skipped_burst_limit",
+                            "notification burst limit exceeded",
+                        )
+                    elif price_wants_notify:
                         notified += 1
                         await self.send_notifications(
                             item,
@@ -565,9 +594,13 @@ class SearchFlowMixin(_HostBase_SearchFlowMixin):
                     total_new += await self.search_keyword(
                         kw, blocked_set=self._cycle_blocked_set
                     )
+                    if self._last_search_any_ok:
+                        self._keyword_last_run[interval_key] = time.monotonic()
+                    # 모두 실패한 사이클은 시계를 소모하지 않는다: 다음 사이클에
+                    # DB 기록(search_stats) 기준으로 재시도 여부를 다시 판정한다.
                 except Exception as e:
+                    # 예외로 중단된 검색도 시계를 소모하지 않는다.
                     self.logger.error(f"Error processing keyword '{kw.keyword}': {e}")
-                self._keyword_last_run[interval_key] = time.monotonic()
 
                 await self._sleep_or_stop(2)
 

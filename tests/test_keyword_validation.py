@@ -30,6 +30,57 @@ class TestKeywordValidation(unittest.TestCase):
         finally:
             dialog.close()
 
+    def test_above_dong_level_location_is_detected(self):
+        from gui.widgets.keyword.dialog import looks_like_above_dong_level
+
+        for location in ("강남구", "수원시", "서울특별시 강남구", "경기도"):
+            self.assertTrue(
+                looks_like_above_dong_level(location), f"{location} should warn"
+            )
+        for location in (
+            "",
+            "역삼동",
+            "역삼1동",
+            "서울특별시 강남구 역삼동",
+            "역삼동-6035",
+            "행당동",
+        ):
+            self.assertFalse(
+                looks_like_above_dong_level(location), f"{location} should not warn"
+            )
+
+    def test_gu_level_location_asks_before_accepting(self):
+        from PySide6.QtWidgets import QMessageBox
+
+        from gui.widgets.keyword.dialog import KeywordEditDialog
+
+        dialog = KeywordEditDialog()
+        try:
+            dialog.keyword_edit.setText("아이폰")
+            dialog.location_edit.setText("강남구")
+            with patch(
+                "gui.widgets.keyword.dialog.QMessageBox.question",
+                return_value=QMessageBox.StandardButton.No,
+            ) as question:
+                dialog._validate_and_accept()
+            question.assert_called_once()
+            self.assertEqual(dialog.result(), 0)
+
+            dialog2 = KeywordEditDialog()
+            try:
+                dialog2.keyword_edit.setText("아이폰")
+                dialog2.location_edit.setText("강남구")
+                with patch(
+                    "gui.widgets.keyword.dialog.QMessageBox.question",
+                    return_value=QMessageBox.StandardButton.Yes,
+                ):
+                    dialog2._validate_and_accept()
+                self.assertEqual(dialog2.result(), 1)  # QDialog.Accepted
+            finally:
+                dialog2.close()
+        finally:
+            dialog.close()
+
     def test_unknown_price_still_passes_price_filter(self):
         keyword = SearchKeyword(keyword="아이폰", min_price=100_000, max_price=200_000)
         item = Item(
